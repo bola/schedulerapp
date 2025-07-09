@@ -1,0 +1,118 @@
+{
+  "format": 1,
+  "restore": {
+    "/mnt/c/sandbox/schedulerapp/src/ComponentTest/ComponentTest.csproj": {}
+  },
+  "projects": {
+    "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/WellnessSpa.Core.Entities.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/WellnessSpa.Core.Entities.csproj",
+        "projectName": "WellnessSpa.Core.Entities",
+        "projectPath": "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/WellnessSpa.Core.Entities.csproj",
+        "packagesPath": "/home/botusheso/.nuget/packages/",
+        "outputPath": "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/home/botusheso/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.117/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/mnt/c/sandbox/schedulerapp/src/ComponentTest/ComponentTest.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/mnt/c/sandbox/schedulerapp/src/ComponentTest/ComponentTest.csproj",
+        "projectName": "ComponentTest",
+        "projectPath": "/mnt/c/sandbox/schedulerapp/src/ComponentTest/ComponentTest.csproj",
+        "packagesPath": "/home/botusheso/.nuget/packages/",
+        "outputPath": "/mnt/c/sandbox/schedulerapp/src/ComponentTest/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/home/botusheso/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/WellnessSpa.Core.Entities.csproj": {
+                "projectPath": "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/WellnessSpa.Core.Entities.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.117/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

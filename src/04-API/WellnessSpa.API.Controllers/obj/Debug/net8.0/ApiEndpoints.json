@@ -1,0 +1,1641 @@
+[
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "CreateBookingAsync",
+    "RelativePath": "api/v1/bookings",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "WellnessSpa.Business.DTOs.Requests.CreateBookingRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Business.DTOs.Responses.BookingResponse, WellnessSpa.Business.DTOs, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "GetBookingsAsync",
+    "RelativePath": "api/v1/bookings",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "size",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IPaginatedResult\u00601[[WellnessSpa.Business.DTOs.Responses.BookingResponse, WellnessSpa.Business.DTOs, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "GetBookingAsync",
+    "RelativePath": "api/v1/bookings/{id}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Business.DTOs.Responses.BookingResponse, WellnessSpa.Business.DTOs, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "UpdateBookingAsync",
+    "RelativePath": "api/v1/bookings/{id}",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "WellnessSpa.Business.DTOs.Requests.CreateBookingRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Business.DTOs.Responses.BookingResponse, WellnessSpa.Business.DTOs, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "DeleteBookingAsync",
+    "RelativePath": "api/v1/bookings/{id}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "CancelBookingAsync",
+    "RelativePath": "api/v1/bookings/{id}/cancel",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "reason",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "UpdateBookingStatusAsync",
+    "RelativePath": "api/v1/bookings/{id}/status",
+    "HttpMethod": "PATCH",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "status",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "CheckAvailabilityAsync",
+    "RelativePath": "api/v1/bookings/check-availability",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "serviceId",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "staffId",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "date",
+        "Type": "System.DateTime",
+        "IsRequired": false
+      },
+      {
+        "Name": "time",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "GetBookingsByClientAsync",
+    "RelativePath": "api/v1/bookings/client/{clientId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "clientId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Business.DTOs.Responses.BookingResponse, WellnessSpa.Business.DTOs, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "GetBookingsByDateRangeAsync",
+    "RelativePath": "api/v1/bookings/date-range",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "startDate",
+        "Type": "System.DateTime",
+        "IsRequired": false
+      },
+      {
+        "Name": "endDate",
+        "Type": "System.DateTime",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Business.DTOs.Responses.BookingResponse, WellnessSpa.Business.DTOs, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "GetBookingsByStaffAsync",
+    "RelativePath": "api/v1/bookings/staff/{staffId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "staffId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "date",
+        "Type": "System.DateTime",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Business.DTOs.Responses.BookingResponse, WellnessSpa.Business.DTOs, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.BookingController",
+    "Method": "GetTodaysBookingsAsync",
+    "RelativePath": "api/v1/bookings/today",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Business.DTOs.Responses.BookingResponse, WellnessSpa.Business.DTOs, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "CreateClientAsync",
+    "RelativePath": "api/v1/clients",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "client",
+        "Type": "WellnessSpa.Core.Entities.Clients.Client",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Clients.Client, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "GetClientsAsync",
+    "RelativePath": "api/v1/clients",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "size",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IPaginatedResult\u00601[[WellnessSpa.Core.Entities.Clients.Client, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "GetClientAsync",
+    "RelativePath": "api/v1/clients/{id}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Clients.Client, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "UpdateClientAsync",
+    "RelativePath": "api/v1/clients/{id}",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "client",
+        "Type": "WellnessSpa.Core.Entities.Clients.Client",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Clients.Client, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "DeleteClientAsync",
+    "RelativePath": "api/v1/clients/{id}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "GetClientNotesAsync",
+    "RelativePath": "api/v1/clients/{id}/notes",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Clients.ClientNote, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "AddClientNoteAsync",
+    "RelativePath": "api/v1/clients/{id}/notes",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "note",
+        "Type": "WellnessSpa.Core.Entities.Clients.ClientNote",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Clients.ClientNote, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "GetClientProfileAsync",
+    "RelativePath": "api/v1/clients/{id}/profile",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Clients.ClientProfile, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "UpdateClientProfileAsync",
+    "RelativePath": "api/v1/clients/{id}/profile",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "profile",
+        "Type": "WellnessSpa.Core.Entities.Clients.ClientProfile",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Clients.ClientProfile, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "GetNewClientsAsync",
+    "RelativePath": "api/v1/clients/new",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "days",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Clients.Client, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "SearchClientsAsync",
+    "RelativePath": "api/v1/clients/search",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "searchTerm",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Clients.Client, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.ClientController",
+    "Method": "GetVipClientsAsync",
+    "RelativePath": "api/v1/clients/vip",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Clients.Client, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "CreatePaymentAsync",
+    "RelativePath": "api/v1/payments",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "payment",
+        "Type": "WellnessSpa.Core.Entities.Payments.Payment",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "GetPaymentsAsync",
+    "RelativePath": "api/v1/payments",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "size",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IPaginatedResult\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "ProcessRefundAsync",
+    "RelativePath": "api/v1/payments",
+    "HttpMethod": "",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "paymentId",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "amount",
+        "Type": "System.Decimal",
+        "IsRequired": false
+      },
+      {
+        "Name": "reason",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Payments.Refund, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "GetPaymentAsync",
+    "RelativePath": "api/v1/payments/{id}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "UpdatePaymentAsync",
+    "RelativePath": "api/v1/payments/{id}",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "payment",
+        "Type": "WellnessSpa.Core.Entities.Payments.Payment",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "UpdatePaymentStatusAsync",
+    "RelativePath": "api/v1/payments/{id}/status",
+    "HttpMethod": "PATCH",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "status",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "ProcessRefundAsync",
+    "RelativePath": "api/v1/payments/{paymentId}/refund",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "paymentId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "WellnessSpa.API.Controllers.Controllers.RefundRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Payments.Refund, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "VerifyBankTransferAsync",
+    "RelativePath": "api/v1/payments/{paymentId}/verify-bank-transfer",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "paymentId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "WellnessSpa.API.Controllers.Controllers.BankTransferVerificationRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "CreateBankTransferPaymentAsync",
+    "RelativePath": "api/v1/payments/bank-transfer",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "WellnessSpa.API.Controllers.Controllers.BankTransferRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "GetPaymentsByClientAsync",
+    "RelativePath": "api/v1/payments/client/{clientId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "clientId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "GetPaymentsByDateRangeAsync",
+    "RelativePath": "api/v1/payments/date-range",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "startDate",
+        "Type": "System.DateTime",
+        "IsRequired": false
+      },
+      {
+        "Name": "endDate",
+        "Type": "System.DateTime",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "GetOutstandingAmountAsync",
+    "RelativePath": "api/v1/payments/outstanding",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Decimal, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "CreatePartialPaymentAsync",
+    "RelativePath": "api/v1/payments/partial",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "WellnessSpa.API.Controllers.Controllers.PartialPaymentRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "GetPendingPaymentsAsync",
+    "RelativePath": "api/v1/payments/pending",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "GetTotalRevenueAsync",
+    "RelativePath": "api/v1/payments/revenue",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "startDate",
+        "Type": "System.DateTime",
+        "IsRequired": false
+      },
+      {
+        "Name": "endDate",
+        "Type": "System.DateTime",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Decimal, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.PaymentController",
+    "Method": "GetTodaysPaymentsAsync",
+    "RelativePath": "api/v1/payments/today",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Payments.Payment, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.TenantController",
+    "Method": "CheckSubdomainAsync",
+    "RelativePath": "api/v1/tenants/check-subdomain/{subdomain}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "subdomain",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.API.Controllers.Controllers.SubdomainCheckResponse, WellnessSpa.API.Controllers, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.TenantController",
+    "Method": "OnboardTenantAsync",
+    "RelativePath": "api/v1/tenants/onboard",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "WellnessSpa.API.Controllers.Controllers.OnboardingRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.API.Controllers.Controllers.OnboardingResponse, WellnessSpa.API.Controllers, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.TenantController",
+    "Method": "ResolveTenantAsync",
+    "RelativePath": "api/v1/tenants/resolve/{subdomain}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "subdomain",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.API.Controllers.Controllers.TenantInfo, WellnessSpa.API.Controllers, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "CreateVisitAsync",
+    "RelativePath": "api/v1/visits",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "visit",
+        "Type": "WellnessSpa.Core.Entities.Bookings.Visit",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "GetVisitsAsync",
+    "RelativePath": "api/v1/visits",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "size",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IPaginatedResult\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "GetVisitAsync",
+    "RelativePath": "api/v1/visits/{id}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "UpdateVisitAsync",
+    "RelativePath": "api/v1/visits/{id}",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "visit",
+        "Type": "WellnessSpa.Core.Entities.Bookings.Visit",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "CheckOutClientAsync",
+    "RelativePath": "api/v1/visits/{id}/checkout",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "CompleteVisitAsync",
+    "RelativePath": "api/v1/visits/{id}/complete",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "GetVisitNotesAsync",
+    "RelativePath": "api/v1/visits/{id}/notes",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Bookings.VisitNote, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "AddVisitNoteAsync",
+    "RelativePath": "api/v1/visits/{id}/notes",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "note",
+        "Type": "WellnessSpa.Core.Entities.Bookings.VisitNote",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Bookings.VisitNote, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "StartServiceAsync",
+    "RelativePath": "api/v1/visits/{id}/start",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "UpdateVisitStatusAsync",
+    "RelativePath": "api/v1/visits/{id}/status",
+    "HttpMethod": "PATCH",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "status",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "GetActiveVisitsAsync",
+    "RelativePath": "api/v1/visits/active",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "CheckInVisitAsync",
+    "RelativePath": "api/v1/visits/check-in/{bookingId}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "bookingId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "GetVisitsByClientAsync",
+    "RelativePath": "api/v1/visits/client/{clientId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "clientId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "GetVisitsByStaffAsync",
+    "RelativePath": "api/v1/visits/staff/{staffId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "staffId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "GetTodaysVisitsAsync",
+    "RelativePath": "api/v1/visits/today",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[System.Collections.Generic.IEnumerable\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "WellnessSpa.API.Controllers.Controllers.VisitController",
+    "Method": "CreateWalkInVisitAsync",
+    "RelativePath": "api/v1/visits/walk-in",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "WellnessSpa.API.Controllers.Controllers.WalkInRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "WellnessSpa.API.Interfaces.Common.IApiResult\u00601[[WellnessSpa.Core.Entities.Bookings.Visit, WellnessSpa.Core.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "Program\u002B\u003C\u003Ec",
+    "Method": "\u003C\u003CMain\u003E$\u003Eb__0_7",
+    "RelativePath": "health",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "EndpointName": "HealthCheck"
+  }
+]

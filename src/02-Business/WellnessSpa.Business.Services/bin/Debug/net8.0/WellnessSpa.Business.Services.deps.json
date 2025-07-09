@@ -1,0 +1,90 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "WellnessSpa.Business.Services/1.0.0": {
+        "dependencies": {
+          "WellnessSpa.Business.DTOs": "1.0.0",
+          "WellnessSpa.Core.Entities": "1.0.0",
+          "WellnessSpa.Core.Interfaces": "1.0.0",
+          "WellnessSpa.Data.Interfaces": "1.0.0"
+        },
+        "runtime": {
+          "WellnessSpa.Business.Services.dll": {}
+        }
+      },
+      "WellnessSpa.Business.DTOs/1.0.0": {
+        "dependencies": {
+          "WellnessSpa.Core.Entities": "1.0.0"
+        },
+        "runtime": {
+          "WellnessSpa.Business.DTOs.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "WellnessSpa.Core.Entities/1.0.0": {
+        "runtime": {
+          "WellnessSpa.Core.Entities.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "WellnessSpa.Core.Interfaces/1.0.0": {
+        "dependencies": {
+          "WellnessSpa.Core.Entities": "1.0.0"
+        },
+        "runtime": {
+          "WellnessSpa.Core.Interfaces.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "WellnessSpa.Data.Interfaces/1.0.0": {
+        "dependencies": {
+          "WellnessSpa.Core.Entities": "1.0.0"
+        },
+        "runtime": {
+          "WellnessSpa.Data.Interfaces.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "WellnessSpa.Business.Services/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "WellnessSpa.Business.DTOs/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "WellnessSpa.Core.Entities/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "WellnessSpa.Core.Interfaces/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "WellnessSpa.Data.Interfaces/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

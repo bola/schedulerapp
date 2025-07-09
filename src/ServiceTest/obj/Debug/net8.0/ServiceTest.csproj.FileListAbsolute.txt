@@ -1,0 +1,6 @@
+/mnt/c/sandbox/schedulerapp/src/ServiceTest/obj/Debug/net8.0/ServiceTest.csproj.AssemblyReference.cache
+/mnt/c/sandbox/schedulerapp/src/ServiceTest/obj/Debug/net8.0/ServiceTest.GeneratedMSBuildEditorConfig.editorconfig
+/mnt/c/sandbox/schedulerapp/src/ServiceTest/obj/Debug/net8.0/ServiceTest.AssemblyInfoInputs.cache
+/mnt/c/sandbox/schedulerapp/src/ServiceTest/obj/Debug/net8.0/ServiceTest.AssemblyInfo.cs
+/mnt/c/sandbox/schedulerapp/src/ServiceTest/obj/Debug/net8.0/ServiceTest.csproj.CoreCompileInputs.cache
+/mnt/c/sandbox/schedulerapp/src/ServiceTest/obj/Debug/net8.0/ServiceTest.sourcelink.json

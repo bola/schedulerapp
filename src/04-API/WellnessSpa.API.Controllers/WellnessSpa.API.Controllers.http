@@ -1,0 +1,6 @@
+@WellnessSpa.API.Controllers_HostAddress = http://localhost:5117
+
+GET {{WellnessSpa.API.Controllers_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

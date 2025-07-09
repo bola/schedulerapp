@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\01-Core\WellnessSpa.Core.Interfaces\WellnessSpa.Core.Interfaces.csproj" />
+    <ProjectReference Include="..\..\01-Core\WellnessSpa.Core.Entities\WellnessSpa.Core.Entities.csproj" />
+    <ProjectReference Include="..\..\03-Data\WellnessSpa.Data.Interfaces\WellnessSpa.Data.Interfaces.csproj" />
+    <ProjectReference Include="..\WellnessSpa.Business.DTOs\WellnessSpa.Business.DTOs.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

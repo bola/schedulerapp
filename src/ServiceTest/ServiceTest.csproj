@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../01-Core/WellnessSpa.Core.Entities/WellnessSpa.Core.Entities.csproj" />
+    <ProjectReference Include="../01-Core/WellnessSpa.Core.Interfaces/WellnessSpa.Core.Interfaces.csproj" />
+    <ProjectReference Include="../02-Business/WellnessSpa.Business.Services/WellnessSpa.Business.Services.csproj" />
+    <ProjectReference Include="../03-Data/WellnessSpa.Data.Interfaces/WellnessSpa.Data.Interfaces.csproj" />
+  </ItemGroup>
+
+</Project>

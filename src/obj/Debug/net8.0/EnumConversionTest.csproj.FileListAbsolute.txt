@@ -1,0 +1,6 @@
+/mnt/c/sandbox/schedulerapp/src/obj/Debug/net8.0/EnumConversionTest.csproj.AssemblyReference.cache
+/mnt/c/sandbox/schedulerapp/src/obj/Debug/net8.0/EnumConversionTest.GeneratedMSBuildEditorConfig.editorconfig
+/mnt/c/sandbox/schedulerapp/src/obj/Debug/net8.0/EnumConversionTest.AssemblyInfoInputs.cache
+/mnt/c/sandbox/schedulerapp/src/obj/Debug/net8.0/EnumConversionTest.AssemblyInfo.cs
+/mnt/c/sandbox/schedulerapp/src/obj/Debug/net8.0/EnumConversionTest.csproj.CoreCompileInputs.cache
+/mnt/c/sandbox/schedulerapp/src/obj/Debug/net8.0/EnumConversionTest.sourcelink.json
