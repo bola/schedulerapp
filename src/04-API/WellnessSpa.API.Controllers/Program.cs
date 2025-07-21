@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
+using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using System.Text.Json.Serialization;
+using System.Text;
 using Asp.Versioning;
 using WellnessSpa.API.Controllers.Middleware;
+using WellnessSpa.API.Controllers.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,12 +55,21 @@ builder.Services.AddCors(options =>
 });
 
 // Authentication
+var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        // JWT configuration will be added here
-        options.Authority = builder.Configuration["Authentication:Authority"];
-        options.Audience = builder.Configuration["Authentication:Audience"];
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtSettings["Issuer"],
+            ValidAudience = jwtSettings["Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Key"])),
+            ClockSkew = TimeSpan.Zero
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -100,6 +112,7 @@ builder.Services.AddSwaggerGen(c =>
 
 // Database Infrastructure
 builder.Services.AddScoped<WellnessSpa.Data.Repositories.Infrastructure.IDbConnectionFactory, WellnessSpa.Data.Repositories.Infrastructure.DbConnectionFactory>();
+builder.Services.AddScoped<DatabaseInitializationService>();
 
 // Repository Services
 builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IBookingRepository, WellnessSpa.Data.Repositories.BookingRepository>();
@@ -115,6 +128,9 @@ builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IResourceRepository, Well
 builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IUserRepository, WellnessSpa.Data.Repositories.UserRepository>();
 builder.Services.AddScoped<WellnessSpa.Data.Interfaces.ITenantRepository, WellnessSpa.Data.Repositories.TenantRepository>();
 
+// Tenant Context Services
+builder.Services.AddScoped<WellnessSpa.API.Controllers.Services.ITenantContext, WellnessSpa.API.Controllers.Services.TenantContext>();
+
 // Business Services
 builder.Services.AddScoped<WellnessSpa.Core.Interfaces.Business.IBookingService, WellnessSpa.Business.Services.BookingService>();
 builder.Services.AddScoped<WellnessSpa.Core.Interfaces.Business.IClientService, WellnessSpa.Business.Services.ClientService>();
@@ -128,6 +144,13 @@ builder.Services.AddScoped<WellnessSpa.Core.Interfaces.Business.IResourceService
 builder.Services.AddScoped<WellnessSpa.Core.Interfaces.Business.IServiceChangeService, WellnessSpa.Business.Services.ServiceChangeService>();
 
 var app = builder.Build();
+
+// Initialize the database
+using (var scope = app.Services.CreateScope())
+{
+    var dbInitializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializationService>();
+    await dbInitializer.InitializeAsync();
+}
 
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
@@ -145,6 +168,9 @@ app.UseCors("AllowAll");
 
 // Add global exception handling middleware
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
+
+// Add tenant resolution middleware (before authentication)
+app.UseMiddleware<WellnessSpa.API.Controllers.Middleware.TenantResolutionMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();

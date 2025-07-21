@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management - Wellness Spa Admin</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <script src="../shared/api-client.js"></script>
+    <script src="../shared/subdomain-manager.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .staff-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .staff-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+        }
+        .staff-card:hover {
+            border-color: var(--primary-500);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .staff-card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .staff-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            color: white;
+        }
+        .staff-info {
+            flex: 1;
+        }
+        .staff-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 0.25rem;
+        }
+        .staff-role {
+            color: var(--primary-600);
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+        .staff-contact {
+            color: var(--gray-500);
+            font-size: 0.8rem;
+        }
+        .staff-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .staff-stat {
+            text-align: center;
+            padding: 0.75rem;
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+        }
+        .staff-stat-number {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-600);
+        }
+        .staff-stat-label {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+        .staff-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .status-indicator.available {
+            background-color: var(--success-500);
+        }
+        .status-indicator.busy {
+            background-color: var(--warning-500);
+        }
+        .status-indicator.offline {
+            background-color: var(--error-500);
+        }
+        .staff-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+        }
+        .btn-small:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: var(--bg-primary);
+            margin: 2% auto;
+            padding: 0;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-light);
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .staff-360 {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+        .staff-profile {
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+        }
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+            color: white;
+        }
+        .profile-name {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .profile-details {
+            margin-top: 1.5rem;
+        }
+        .profile-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .profile-detail:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+        .detail-value {
+            color: var(--gray-800);
+            font-weight: 500;
+        }
+        .staff-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--gray-500);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+        }
+        .tab-btn.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-600);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .schedule-item {
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-light);
+        }
+        .schedule-info {
+            flex: 1;
+        }
+        .schedule-time {
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        .schedule-client {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        .performance-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .metric-card {
+            background-color: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+            border: 1px solid var(--border-light);
+        }
+        .metric-number {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary-600);
+            margin-bottom: 0.25rem;
+        }
+        .metric-label {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        .permission-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+            color: var(--gray-700);
+        }
+        .permission-toggle {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background-color: var(--gray-300);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .permission-toggle.active {
+            background-color: var(--primary-500);
+        }
+        .permission-toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+        .permission-toggle.active::after {
+            transform: translateX(26px);
+        }
+        @media (max-width: 768px) {
+            .staff-360 {
+                grid-template-columns: 1fr;
+            }
+            .staff-grid {
+                grid-template-columns: 1fr;
+            }
+            .staff-stats {
+                grid-template-columns: 1fr;
+            }
+            .performance-metrics {
+                grid-template-columns: 1fr;
+            }
+            .permissions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html" class="active">Staff</a></li>
+                    <li><a href="bookings.html">Bookings</a></li>
+                    <li><a href="clients.html">Clients</a></li>
+                    <li><a href="visits.html">Visits</a></li>
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="packages.html">Packages</a></li>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="quick-sale.html">Quick Sale</a></li>
+                    <li><a href="inventory.html">Inventory</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="staff-header">
+            <h1>Staff Management</h1>
+            <button class="btn btn-primary" onclick="openAddStaffModal()">+ Add New Staff</button>
+        </div>
+
+        <!-- Staff Cards Grid -->
+        <div class="staff-grid" id="staff-grid">
+            <!-- Staff cards will be dynamically generated -->
+        </div>
+    </main>
+
+    <!-- Staff 360� Modal -->
+    <div id="staff-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Staff Profile</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="staff-360">
+                    <!-- Staff Profile Sidebar -->
+                    <div class="staff-profile">
+                        <div class="profile-avatar" id="profile-avatar">LC</div>
+                        <div class="profile-name" id="profile-name">Lisa Chen</div>
+                        
+                        <div class="profile-details">
+                            <div class="profile-detail">
+                                <span class="detail-label">Role:</span>
+                                <span class="detail-value" id="profile-role">Senior Massage Therapist</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Email:</span>
+                                <span class="detail-value" id="profile-email">lisa@wellnessspa.com</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Phone:</span>
+                                <span class="detail-value" id="profile-phone">+234 801 234 5678</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Hire Date:</span>
+                                <span class="detail-value" id="profile-hire-date">January 15, 2023</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Specialties:</span>
+                                <span class="detail-value" id="profile-specialties">Deep Tissue, Swedish, Hot Stone</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value" id="profile-status">Available</span>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.5rem;">
+                            <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="editStaff()">Edit Profile</button>
+                            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem;" onclick="viewSchedule()">View Schedule</button>
+                            <button class="btn btn-success" style="width: 100%;" onclick="sendMessage()">Send Message</button>
+                        </div>
+                    </div>
+
+                    <!-- Staff Details Tabs -->
+                    <div>
+                        <div class="staff-tabs">
+                            <button class="tab-btn active" onclick="showTab('schedule')">Today's Schedule</button>
+                            <button class="tab-btn" onclick="showTab('performance')">Performance</button>
+                            <button class="tab-btn" onclick="showTab('permissions')">Permissions</button>
+                        </div>
+
+                        <!-- Schedule Tab -->
+                        <div class="tab-content active" id="schedule-tab">
+                            <h4 style="margin-bottom: 1rem; color: #ff1493;">Today's Appointments</h4>
+                            <div class="schedule-item">
+                                <div class="schedule-info">
+                                    <div class="schedule-time">9:00 AM - 10:00 AM</div>
+                                    <div class="schedule-client">Sarah Johnson - Deep Tissue Massage</div>
+                                </div>
+                                <span class="btn-small btn-success">Completed</span>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="schedule-info">
+                                    <div class="schedule-time">11:00 AM - 12:00 PM</div>
+                                    <div class="schedule-client">Mike Rodriguez - Swedish Massage</div>
+                                </div>
+                                <span class="btn-small btn-primary">In Progress</span>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="schedule-info">
+                                    <div class="schedule-time">2:00 PM - 3:00 PM</div>
+                                    <div class="schedule-client">Emma Wilson - Hot Stone Massage</div>
+                                </div>
+                                <span class="btn-small btn-secondary">Scheduled</span>
+                            </div>
+                        </div>
+
+                        <!-- Performance Tab -->
+                        <div class="tab-content" id="performance-tab">
+                            <h4 style="margin-bottom: 1rem; color: #ff1493;">Performance Metrics</h4>
+                            <div class="performance-metrics">
+                                <div class="metric-card">
+                                    <div class="metric-number">98%</div>
+                                    <div class="metric-label">Client Satisfaction</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-number">�125K</div>
+                                    <div class="metric-label">Monthly Revenue</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-number">156</div>
+                                    <div class="metric-label">Appointments This Month</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-number">4.9</div>
+                                    <div class="metric-label">Average Rating</div>
+                                </div>
+                            </div>
+                            
+                            <h5 style="color: #ff1493; margin-bottom: 1rem;">Recent Reviews</h5>
+                            <div style="background-color: #222; padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem;">
+                                <div style="color: #fff; font-weight: bold;">Sarah Johnson</div>
+                                <div style="color: #ffc107; margin: 0.25rem 0;"></div>
+                                <div style="color: #ccc; font-size: 0.9rem;">"Excellent massage! Lisa is very professional and skilled."</div>
+                            </div>
+                        </div>
+
+                        <!-- Permissions Tab -->
+                        <div class="tab-content" id="permissions-tab">
+                            <h4 style="margin-bottom: 1rem; color: #ff1493;">Staff Permissions</h4>
+                            <div class="permissions-grid">
+                                <div class="permission-item">
+                                    <span>View Client Information</span>
+                                    <div class="permission-toggle active" onclick="togglePermission(this)"></div>
+                                </div>
+                                <div class="permission-item">
+                                    <span>Book Appointments</span>
+                                    <div class="permission-toggle active" onclick="togglePermission(this)"></div>
+                                </div>
+                                <div class="permission-item">
+                                    <span>Cancel Appointments</span>
+                                    <div class="permission-toggle" onclick="togglePermission(this)"></div>
+                                </div>
+                                <div class="permission-item">
+                                    <span>View Reports</span>
+                                    <div class="permission-toggle" onclick="togglePermission(this)"></div>
+                                </div>
+                                <div class="permission-item">
+                                    <span>Manage Inventory</span>
+                                    <div class="permission-toggle" onclick="togglePermission(this)"></div>
+                                </div>
+                                <div class="permission-item">
+                                    <span>Process Payments</span>
+                                    <div class="permission-toggle active" onclick="togglePermission(this)"></div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" style="margin-top: 1rem;">Save Permissions</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let staff = [
+            {
+                id: 1,
+                name: 'Lisa Chen',
+                role: 'Senior Massage Therapist',
+                email: 'lisa@wellnessspa.com',
+                phone: '+234 801 234 5678',
+                avatar: 'LC',
+                status: 'available',
+                hireDate: '2023-01-15',
+                specialties: ['Deep Tissue', 'Swedish', 'Hot Stone'],
+                todayAppointments: 8,
+                monthlyRevenue: 125000,
+                clientSatisfaction: 98,
+                averageRating: 4.9
+            },
+            {
+                id: 2,
+                name: 'John Smith',
+                role: 'Fitness Instructor',
+                email: 'john@wellnessspa.com',
+                phone: '+234 803 456 7890',
+                avatar: 'JS',
+                status: 'busy',
+                hireDate: '2023-03-20',
+                specialties: ['Personal Training', 'Yoga', 'Pilates'],
+                todayAppointments: 6,
+                monthlyRevenue: 98000,
+                clientSatisfaction: 95,
+                averageRating: 4.7
+            },
+            {
+                id: 3,
+                name: 'Maria Garcia',
+                role: 'Beauty Specialist',
+                email: 'maria@wellnessspa.com',
+                phone: '+234 805 678 9012',
+                avatar: 'MG',
+                status: 'available',
+                hireDate: '2023-02-10',
+                specialties: ['Facials', 'Skincare', 'Eyebrow Threading'],
+                todayAppointments: 5,
+                monthlyRevenue: 87500,
+                clientSatisfaction: 97,
+                averageRating: 4.8
+            },
+            {
+                id: 4,
+                name: 'Chris Lee',
+                role: 'Wellness Coach',
+                email: 'chris@wellnessspa.com',
+                phone: '+234 807 890 1234',
+                avatar: 'CL',
+                status: 'offline',
+                hireDate: '2023-05-15',
+                specialties: ['Nutrition Counseling', 'Life Coaching', 'Meditation'],
+                todayAppointments: 7,
+                monthlyRevenue: 112000,
+                clientSatisfaction: 96,
+                averageRating: 4.6
+            }
+        ];
+
+        function renderStaff() {
+            const container = document.getElementById('staff-grid');
+            container.innerHTML = '';
+
+            staff.forEach(member => {
+                const staffCard = document.createElement('div');
+                staffCard.className = 'staff-card';
+                staffCard.onclick = () => openStaffModal(member);
+                
+                staffCard.innerHTML = `
+                    <div class="staff-card-header">
+                        <div class="staff-avatar">${member.avatar}</div>
+                        <div class="staff-info">
+                            <div class="staff-name">${member.name}</div>
+                            <div class="staff-role">${member.role}</div>
+                            <div class="staff-contact">${member.email}</div>
+                        </div>
+                    </div>
+                    <div class="staff-status">
+                        <div class="status-indicator ${member.status}"></div>
+                        <span style="color: #ccc; text-transform: capitalize;">${member.status}</span>
+                    </div>
+                    <div class="staff-stats">
+                        <div class="staff-stat">
+                            <div class="staff-stat-number">${member.todayAppointments}</div>
+                            <div class="staff-stat-label">Today</div>
+                        </div>
+                        <div class="staff-stat">
+                            <div class="staff-stat-number">�${member.monthlyRevenue.toLocaleString()}</div>
+                            <div class="staff-stat-label">Monthly</div>
+                        </div>
+                        <div class="staff-stat">
+                            <div class="staff-stat-number">${member.clientSatisfaction}%</div>
+                            <div class="staff-stat-label">Satisfaction</div>
+                        </div>
+                    </div>
+                    <div class="staff-actions">
+                        <button class="btn-small btn-primary" onclick="event.stopPropagation(); openStaffModal(staff.find(s => s.id === ${member.id}))">View Profile</button>
+                        <button class="btn-small btn-secondary" onclick="event.stopPropagation(); editStaff(${member.id})">Edit</button>
+                        <button class="btn-small btn-success" onclick="event.stopPropagation(); viewSchedule(${member.id})">Schedule</button>
+                    </div>
+                `;
+                
+                container.appendChild(staffCard);
+            });
+        }
+
+        function openStaffModal(member) {
+            document.getElementById('profile-avatar').textContent = member.avatar;
+            document.getElementById('profile-name').textContent = member.name;
+            document.getElementById('profile-role').textContent = member.role;
+            document.getElementById('profile-email').textContent = member.email;
+            document.getElementById('profile-phone').textContent = member.phone;
+            document.getElementById('profile-hire-date').textContent = new Date(member.hireDate).toLocaleDateString();
+            document.getElementById('profile-specialties').textContent = member.specialties.join(', ');
+            document.getElementById('profile-status').textContent = member.status.charAt(0).toUpperCase() + member.status.slice(1);
+            
+            document.getElementById('staff-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        function togglePermission(toggle) {
+            toggle.classList.toggle('active');
+        }
+
+        function openAddStaffModal() {
+            alert('Add Staff functionality would open here');
+        }
+
+        function editStaff(staffId) {
+            alert('Edit staff functionality would open here');
+        }
+
+        function viewSchedule(staffId) {
+            window.location.href = 'bookings.html?staff=' + staffId;
+        }
+
+        function sendMessage() {
+            alert('Send message functionality would open here');
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderStaff();
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

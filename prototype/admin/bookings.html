@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookings Management - Scheduling System</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <script src="../shared/api-client.js"></script>
+    <script src="../shared/subdomain-manager.js"></script>
+    <script src="../shared/tenant-utils.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .calendar-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .sidebar {
+            background-color: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            border: 1px solid var(--border-light);
+            height: fit-content;
+            box-shadow: var(--shadow-md);
+        }
+        .calendar-main {
+            background-color: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        .daily-schedule {
+            display: none;
+        }
+        .daily-schedule.active {
+            display: block;
+        }
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: 80px repeat(4, 1fr);
+            gap: 0;
+        }
+        .staff-header {
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            text-align: center;
+            font-weight: 600;
+            border-right: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .time-slot-row {
+            display: contents;
+        }
+        .time-label {
+            padding: 1rem 0.5rem;
+            background-color: var(--bg-tertiary);
+            border-right: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+        }
+        .staff-time-slot {
+            min-height: 60px;
+            padding: 0.5rem;
+            border-right: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+            background-color: var(--bg-primary);
+            position: relative;
+            transition: all 0.2s ease-in-out;
+        }
+        .staff-time-slot:hover {
+            background-color: var(--primary-50);
+            cursor: pointer;
+        }
+        .staff-time-slot.has-appointment:hover {
+            background-color: var(--bg-tertiary);
+        }
+        .daily-appointment {
+            background: linear-gradient(135deg, var(--primary-100), var(--accent-100));
+            border: 1px solid var(--primary-300);
+            border-radius: var(--radius-md);
+            padding: 0.5rem;
+            margin-bottom: 0.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            color: var(--primary-800);
+        }
+        .daily-appointment:hover {
+            border-color: #ff1493;
+        }
+        .daily-appointment.scheduled {
+            border-left: 4px solid #17a2b8;
+        }
+        .daily-appointment.in-progress {
+            border-left: 4px solid #ffc107;
+        }
+        .daily-appointment.completed {
+            border-left: 4px solid #28a745;
+        }
+        .daily-appointment.no-show {
+            border-left: 4px solid #dc3545;
+        }
+        .daily-appointment.cancelled {
+            border-left: 4px solid #6c757d;
+            opacity: 0.6;
+        }
+        .appointment-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+        .appointment-client-name {
+            font-weight: bold;
+            color: #ff1493;
+        }
+        .appointment-staff {
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+        .appointment-service-daily {
+            font-size: 0.85rem;
+            color: #fff;
+        }
+        .calendar-header {
+            background-color: #222;
+            padding: 1.5rem;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            border-bottom: 1px solid #333;
+        }
+        .calendar-day-header {
+            padding: 1rem;
+            text-align: center;
+            background-color: #222;
+            border-right: 1px solid #333;
+            font-weight: bold;
+            color: #ff1493;
+        }
+        .calendar-day-header:last-child {
+            border-right: none;
+        }
+        .calendar-day {
+            min-height: 120px;
+            border-right: 1px solid #333;
+            border-bottom: 1px solid #333;
+            padding: 0.5rem;
+            position: relative;
+        }
+        .calendar-day:last-child {
+            border-right: none;
+        }
+        .calendar-day.other-month {
+            background-color: #0a0a0a;
+            color: #666;
+        }
+        .calendar-day.today {
+            background-color: #1a1a2e;
+        }
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .appointment-slot {
+            background-color: #333;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+            margin-bottom: 0.25rem;
+            font-size: 0.8rem;
+            cursor: move;
+            transition: all 0.3s;
+        }
+        .appointment-slot:hover {
+            transform: scale(1.02);
+            border-color: #ff1493;
+        }
+        .appointment-slot.scheduled {
+            border-left: 4px solid #17a2b8;
+        }
+        .appointment-slot.in-progress {
+            border-left: 4px solid #ffc107;
+        }
+        .appointment-slot.completed {
+            border-left: 4px solid #28a745;
+        }
+        .appointment-slot.no-show {
+            border-left: 4px solid #dc3545;
+        }
+        .appointment-slot.cancelled {
+            border-left: 4px solid #6c757d;
+            opacity: 0.6;
+        }
+        .appointment-time {
+            font-weight: bold;
+            color: #ff1493;
+        }
+        .appointment-client {
+            color: #fff;
+        }
+        .appointment-service {
+            color: #ccc;
+            font-size: 0.7rem;
+        }
+        .view-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .create-booking-btn {
+            background-color: #ff1493;
+            color: #fff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .create-booking-btn:hover {
+            background-color: #c2185b;
+        }
+        .status-legend {
+            display: grid;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: var(--bg-primary);
+            margin: 50px auto;
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-light);
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 1rem;
+        }
+        .modal-title {
+            color: var(--primary-600);
+            margin: 0;
+            font-weight: 600;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--gray-600);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s ease-in-out;
+        }
+        .close-modal:hover {
+            color: var(--gray-800);
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+        .form-input {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease-in-out;
+        }
+        .form-input:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .appointment-details {
+            background-color: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-light);
+        }
+        .quick-filters {
+            margin-bottom: 1rem;
+        }
+        .filter-btn {
+            background-color: var(--gray-100);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-700);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            border-color: var(--primary-600);
+            color: white;
+        }
+        .filter-btn:hover {
+            background-color: var(--gray-200);
+            transform: translateY(-1px);
+        }
+        .filter-btn.active:hover {
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+        }
+        
+        @media (max-width: 768px) {
+            .calendar-container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .sidebar {
+                order: 2;
+            }
+            .calendar-day {
+                min-height: 80px;
+            }
+            .view-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .schedule-grid {
+                grid-template-columns: 60px repeat(2, 1fr);
+                font-size: 0.9rem;
+            }
+            .staff-header {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+            .time-label {
+                padding: 0.5rem 0.25rem;
+                font-size: 0.8rem;
+            }
+            .staff-time-slot {
+                min-height: 50px;
+                padding: 0.25rem;
+            }
+            .daily-appointment {
+                padding: 0.25rem;
+                font-size: 0.8rem;
+            }
+            .appointment-client-name {
+                font-size: 0.8rem;
+            }
+            .appointment-service-daily {
+                font-size: 0.7rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .schedule-grid {
+                grid-template-columns: 50px 1fr 1fr;
+            }
+            .staff-header {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="bookings.html" class="active">Bookings</a></li>
+                    <li><a href="clients.html">Clients</a></li>
+                    <li><a href="visits.html">Visits</a></li>
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="packages.html">Packages</a></li>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="quick-sale.html">Quick Sale</a></li>
+                    <li><a href="inventory.html">Inventory</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 2rem;">
+            <h1>Bookings Management</h1>
+            <button class="create-booking-btn" onclick="openCreateBookingModal()">
+                + Create New Booking
+            </button>
+        </div>
+
+        <div class="view-controls">
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="setCalendarView('month')">Month</button>
+                <button class="btn btn-primary" onclick="setCalendarView('day')">Daily Schedule</button>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label" style="margin-bottom: 0.25rem;">Date:</label>
+                    <input type="date" class="form-input" id="date-picker" onchange="changeDayView()">
+                </div>
+                
+                <div style="color: #ff1493; font-weight: bold;">
+                    All Staff Schedule View
+                </div>
+            </div>
+            
+            <div class="quick-filters">
+                <button class="filter-btn active" data-status="all" onclick="filterByStatus('all')">All</button>
+                <button class="filter-btn" data-status="scheduled" onclick="filterByStatus('scheduled')">Scheduled</button>
+                <button class="filter-btn" data-status="in-progress" onclick="filterByStatus('in-progress')">In Progress</button>
+                <button class="filter-btn" data-status="completed" onclick="filterByStatus('completed')">Completed</button>
+                <button class="filter-btn" data-status="no-show" onclick="filterByStatus('no-show')">No Show</button>
+                <button class="filter-btn" data-status="cancelled" onclick="filterByStatus('cancelled')">Cancelled</button>
+            </div>
+        </div>
+
+        <div class="calendar-container">
+            <div class="sidebar">
+                <h3 style="margin-bottom: 1rem; color: var(--primary-600); font-weight: 600;">Appointment Status</h3>
+                <div class="status-legend">
+                    <div class="status-item">
+                        <div class="status-indicator" style="background-color: #17a2b8;"></div>
+                        <span>Scheduled</span>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-indicator" style="background-color: #ffc107;"></div>
+                        <span>In Progress</span>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-indicator" style="background-color: #28a745;"></div>
+                        <span>Completed</span>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-indicator" style="background-color: #dc3545;"></div>
+                        <span>No Show</span>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-indicator" style="background-color: #6c757d;"></div>
+                        <span>Cancelled</span>
+                    </div>
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem 0; color: var(--primary-600); font-weight: 600;">Today's Summary</h3>
+                <div style="background-color: var(--bg-tertiary); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: var(--gray-700);">
+                        <span style="font-weight: 500;">Total Appointments:</span>
+                        <span id="today-total" style="font-weight: 600; color: var(--primary-600);">8</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: var(--gray-700);">
+                        <span style="font-weight: 500;">Completed:</span>
+                        <span id="today-completed" style="font-weight: 600; color: var(--success-500);">5</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: var(--gray-700);">
+                        <span style="font-weight: 500;">Upcoming:</span>
+                        <span id="today-upcoming" style="font-weight: 600; color: var(--primary-600);">2</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; color: var(--gray-700);">
+                        <span style="font-weight: 500;">No Shows:</span>
+                        <span id="today-no-shows" style="font-weight: 600; color: var(--error-500);">1</span>
+                    </div>
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem 0; color: var(--primary-600); font-weight: 600;">Quick Actions</h3>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <button class="btn btn-secondary" onclick="openCreateBookingModal()">New Booking</button>
+                    <button class="btn btn-secondary" onclick="showTodayAppointments()">Today's Schedule</button>
+                    <button class="btn btn-secondary" onclick="showAvailableSlots()">Available Slots</button>
+                    <button class="btn btn-secondary" onclick="exportSchedule()">Export Schedule</button>
+                </div>
+            </div>
+
+            <div class="calendar-main">
+                <!-- Monthly View -->
+                <div id="monthly-view" style="display: none;">
+                    <div class="calendar-header">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <button class="btn btn-secondary" onclick="previousMonth()">‹</button>
+                            <h2 id="calendar-month">March 2025</h2>
+                            <button class="btn btn-secondary" onclick="nextMonth()">›</button>
+                        </div>
+                        <div>
+                            <button class="btn btn-secondary" onclick="goToToday()">Today</button>
+                        </div>
+                    </div>
+
+                    <div class="calendar-grid">
+                        <div class="calendar-day-header">Sun</div>
+                        <div class="calendar-day-header">Mon</div>
+                        <div class="calendar-day-header">Tue</div>
+                        <div class="calendar-day-header">Wed</div>
+                        <div class="calendar-day-header">Thu</div>
+                        <div class="calendar-day-header">Fri</div>
+                        <div class="calendar-day-header">Sat</div>
+                    </div>
+
+                    <div id="calendar-days" class="calendar-grid">
+                        <!-- Calendar days will be generated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Daily Schedule View -->
+                <div id="daily-view" class="daily-schedule active">
+                    <div class="calendar-header">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <button class="btn btn-secondary" onclick="previousDay()">‹</button>
+                            <h2 id="daily-date">Today - March 15, 2025</h2>
+                            <button class="btn btn-secondary" onclick="nextDay()">›</button>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <button class="btn btn-secondary" onclick="goToToday()">Today</button>
+                            <span style="color: #ff1493; font-weight: bold;">All Staff Schedule</span>
+                        </div>
+                    </div>
+
+                    <div id="daily-schedule-content">
+                        <!-- Daily schedule will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create/Edit Booking Modal -->
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Create New Booking</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <form id="booking-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Client Name *</label>
+                        <input type="text" class="form-input" id="client-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Client Phone *</label>
+                        <input type="tel" class="form-input" id="client-phone" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Client Email *</label>
+                    <input type="email" class="form-input" id="client-email" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Service *</label>
+                        <select class="form-input" id="service-select" required>
+                            <option value="">Select a service...</option>
+                            <option value="lip-filler">>� PUCKER IT UP (MLL Lip Fillers) - �155.00</option>
+                            <option value="massage">60-Minute Deep Tissue Massage - �25,500</option>
+                            <option value="facial">Rejuvenating Facial - �19,500</option>
+                            <option value="yoga">Group Yoga Class - �7,500</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Staff Member *</label>
+                        <select class="form-input" id="staff-select" required>
+                            <option value="">Select staff...</option>
+                            <option value="lisa">Lisa Chen</option>
+                            <option value="john">John Smith</option>
+                            <option value="maria">Maria Garcia</option>
+                            <option value="chris">Chris Lee</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Resource (Room) *</label>
+                    <select class="form-input" id="resource-select" required>
+                        <option value="">Select service first...</option>
+                    </select>
+                    <small style="color: var(--gray-600); font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+                        Available resources will be shown based on selected service and time slot
+                    </small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Date *</label>
+                        <input type="date" class="form-input" id="booking-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time *</label>
+                        <select class="form-input" id="booking-time" required>
+                            <option value="">Select time...</option>
+                            <option value="09:00">9:00 AM</option>
+                            <option value="09:30">9:30 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="10:30">10:30 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="11:30">11:30 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="12:30">12:30 PM</option>
+                            <option value="13:00">1:00 PM</option>
+                            <option value="13:30">1:30 PM</option>
+                            <option value="14:00">2:00 PM</option>
+                            <option value="14:30">2:30 PM</option>
+                            <option value="15:00">3:00 PM</option>
+                            <option value="15:30">3:30 PM</option>
+                            <option value="16:00">4:00 PM</option>
+                            <option value="16:30">4:30 PM</option>
+                            <option value="17:00">5:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-input" id="booking-status">
+                        <option value="scheduled">Scheduled</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="no-show">No Show</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-input" id="booking-notes" rows="3" placeholder="Additional notes about the booking..."></textarea>
+                </div>
+
+                <!-- Optional Advance Payment Section -->
+                <div style="background-color: var(--bg-tertiary); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); margin-bottom: 1rem;">
+                    <h4 style="margin-bottom: 1rem; color: var(--primary-600);">Optional Advance Payment</h4>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="advance-payment" onchange="toggleAdvancePayment()">
+                            Collect advance payment now (5% discount)
+                        </label>
+                    </div>
+
+                    <div id="advance-payment-details" class="form-group" style="display: none;">
+                        <div style="background-color: var(--primary-50); border: 1px solid var(--primary-300); padding: 1rem; border-radius: var(--radius-md);">
+                            <div style="font-weight: 600; color: var(--primary-700); margin-bottom: 0.5rem;">Advance Payment Benefits</div>
+                            <div style="color: var(--primary-600); font-size: 0.9rem;">
+                                • 5% discount on service price<br>
+                                • Guaranteed booking confirmation<br>
+                                • Payment handled before service
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">
+                        <span id="submit-text">Create Booking</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Appointment Details Modal -->
+    <div id="appointment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Appointment Details</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <div id="appointment-details">
+                <!-- Appointment details will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        let currentView = 'day';
+        let currentFilter = 'all';
+        let currentStaff = 'all';
+        let nextAppointmentId = 7;
+        
+        // Resource data for booking management
+        let resources = [
+            {
+                id: 'massage_room_1',
+                name: 'Massage Room 1',
+                serviceTypes: ['massage', 'facial', 'body_treatment'],
+                isActive: true
+            },
+            {
+                id: 'massage_room_2',
+                name: 'Massage Room 2',
+                serviceTypes: ['massage', 'facial'],
+                isActive: true
+            },
+            {
+                id: 'ice_bath_room',
+                name: 'Ice Bath Room',
+                serviceTypes: ['ice_bath'],
+                isActive: true
+            },
+            {
+                id: 'yoga_studio',
+                name: 'Yoga Studio',
+                serviceTypes: ['yoga'],
+                isActive: true
+            }
+        ];
+        
+        let appointments = [
+            {
+                id: 1,
+                date: '2025-03-15',
+                time: '09:00',
+                client: 'Sarah Johnson',
+                phone: '+234 801 234 5678',
+                email: 'sarah@email.com',
+                service: 'Deep Tissue Massage',
+                staff: 'Lisa Chen',
+                resourceId: 'massage_room_1',
+                resourceName: 'Massage Room 1',
+                status: 'completed',
+                notes: 'Regular client, prefers firm pressure'
+            },
+            {
+                id: 2,
+                date: '2025-03-15',
+                time: '10:30',
+                client: 'Mike Rodriguez',
+                phone: '+234 803 456 7890',
+                email: 'mike@email.com',
+                service: 'Haircut & Styling',
+                staff: 'John Smith',
+                resourceId: 'massage_room_2',
+                resourceName: 'Massage Room 2',
+                status: 'in-progress',
+                notes: ''
+            },
+            {
+                id: 3,
+                date: '2025-03-15',
+                time: '12:00',
+                client: 'Emma Wilson',
+                phone: '+234 805 678 9012',
+                email: 'emma@email.com',
+                service: 'Yoga Class',
+                staff: 'Maria Garcia',
+                resourceId: 'yoga_studio',
+                resourceName: 'Yoga Studio',
+                status: 'scheduled',
+                notes: 'First time client'
+            },
+            {
+                id: 4,
+                date: '2025-03-15',
+                time: '14:00',
+                client: 'David Thompson',
+                phone: '+234 807 890 1234',
+                email: 'david@email.com',
+                service: 'Personal Training',
+                staff: 'Chris Lee',
+                status: 'no-show',
+                notes: 'Called but no answer'
+            },
+            {
+                id: 5,
+                date: '2025-03-15',
+                time: '15:30',
+                client: 'Rachel Adams',
+                phone: '+234 809 012 3456',
+                email: 'rachel@email.com',
+                service: 'Facial Treatment',
+                staff: 'Lisa Chen',
+                status: 'scheduled',
+                notes: ''
+            },
+            {
+                id: 6,
+                date: '2025-03-16',
+                time: '10:00',
+                client: 'James Wilson',
+                phone: '+234 801 345 6789',
+                email: 'james@email.com',
+                service: 'Lip Filler',
+                staff: 'Maria Garcia',
+                status: 'scheduled',
+                notes: 'Needs consultation first'
+            }
+        ];
+
+        function generateCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // Update month header
+            document.getElementById('calendar-month').textContent = 
+                new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            
+            // Clear existing calendar
+            const calendarDays = document.getElementById('calendar-days');
+            calendarDays.innerHTML = '';
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            
+            // Add previous month's trailing days
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const day = daysInPrevMonth - i;
+                const dayElement = createDayElement(day, true, new Date(year, month - 1, day));
+                calendarDays.appendChild(dayElement);
+            }
+            
+            // Add current month's days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = createDayElement(day, false, new Date(year, month, day));
+                calendarDays.appendChild(dayElement);
+            }
+            
+            // Add next month's leading days
+            const totalCells = calendarDays.children.length;
+            const remainingCells = 42 - totalCells; // 6 rows � 7 days
+            for (let day = 1; day <= remainingCells; day++) {
+                const dayElement = createDayElement(day, true, new Date(year, month + 1, day));
+                calendarDays.appendChild(dayElement);
+            }
+        }
+
+        function createDayElement(dayNumber, isOtherMonth, date) {
+            const dayDiv = document.createElement('div');
+            dayDiv.className = 'calendar-day';
+            
+            if (isOtherMonth) {
+                dayDiv.classList.add('other-month');
+            }
+            
+            // Check if it's today
+            const today = new Date();
+            if (date.toDateString() === today.toDateString()) {
+                dayDiv.classList.add('today');
+            }
+            
+            const dayNumberDiv = document.createElement('div');
+            dayNumberDiv.className = 'day-number';
+            dayNumberDiv.textContent = dayNumber;
+            dayDiv.appendChild(dayNumberDiv);
+            
+            // Add appointments for this date
+            const dateStr = date.toISOString().split('T')[0];
+            const dayAppointments = appointments.filter(apt => apt.date === dateStr);
+            
+            dayAppointments.forEach(appointment => {
+                if (currentFilter === 'all' || appointment.status === currentFilter) {
+                    const appointmentDiv = createAppointmentElement(appointment);
+                    dayDiv.appendChild(appointmentDiv);
+                }
+            });
+            
+            // Allow dropping appointments
+            dayDiv.addEventListener('dragover', handleDragOver);
+            dayDiv.addEventListener('drop', handleDrop);
+            dayDiv.dataset.date = dateStr;
+            
+            return dayDiv;
+        }
+
+        function createAppointmentElement(appointment) {
+            const appointmentDiv = document.createElement('div');
+            appointmentDiv.className = `appointment-slot ${appointment.status}`;
+            appointmentDiv.draggable = true;
+            appointmentDiv.dataset.appointmentId = appointment.id;
+            
+            appointmentDiv.innerHTML = `
+                <div class="appointment-time">${formatTime(appointment.time)}</div>
+                <div class="appointment-client">${appointment.client}</div>
+                <div class="appointment-service">${appointment.service}</div>
+            `;
+            
+            appointmentDiv.addEventListener('dragstart', handleDragStart);
+            appointmentDiv.addEventListener('click', () => showAppointmentDetails(appointment));
+            
+            return appointmentDiv;
+        }
+
+        function formatTime(time) {
+            const [hours, minutes] = time.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.appointmentId);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const appointmentId = parseInt(e.dataTransfer.getData('text/plain'));
+            const newDate = e.currentTarget.dataset.date;
+            
+            if (newDate) {
+                moveAppointment(appointmentId, newDate);
+            }
+        }
+
+        function moveAppointment(appointmentId, newDate) {
+            const appointment = appointments.find(apt => apt.id === appointmentId);
+            if (appointment) {
+                appointment.date = newDate;
+                generateCalendar();
+                showNotification(`Appointment moved to ${new Date(newDate).toLocaleDateString()}`);
+            }
+        }
+
+        function showAppointmentDetails(appointment) {
+            const modal = document.getElementById('appointment-modal');
+            const detailsDiv = document.getElementById('appointment-details');
+            
+            detailsDiv.innerHTML = `
+                <div class="appointment-details">
+                    <h4 style="color: #ff1493; margin-bottom: 1rem;">${appointment.client}</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div>
+                            <strong>Service:</strong><br>
+                            ${appointment.service}
+                        </div>
+                        <div>
+                            <strong>Staff:</strong><br>
+                            ${appointment.staff}
+                        </div>
+                        <div>
+                            <strong>Date & Time:</strong><br>
+                            ${new Date(appointment.date).toLocaleDateString()} at ${formatTime(appointment.time)}
+                        </div>
+                        <div>
+                            <strong>Status:</strong><br>
+                            <span class="status-badge status-${appointment.status}">${appointment.status.replace('-', ' ').toUpperCase()}</span>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <strong>Contact:</strong><br>
+                        ${appointment.email}<br>
+                        ${appointment.phone}
+                    </div>
+                    ${appointment.notes ? `
+                        <div style="margin-bottom: 1rem;">
+                            <strong>Notes:</strong><br>
+                            ${appointment.notes}
+                        </div>
+                    ` : ''}
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="btn btn-primary" onclick="editAppointment(${appointment.id})">Edit</button>
+                    <button class="btn btn-secondary" onclick="updateAppointmentStatus(${appointment.id}, 'in-progress')">Mark In Progress</button>
+                    <button class="btn btn-success" onclick="updateAppointmentStatus(${appointment.id}, 'completed')">Mark Completed</button>
+                    <button class="btn btn-warning" onclick="updateAppointmentStatus(${appointment.id}, 'no-show')">Mark No Show</button>
+                    <button class="btn btn-danger" onclick="updateAppointmentStatus(${appointment.id}, 'cancelled')">Cancel</button>
+                </div>
+                
+                <div style="margin-top: 1rem; padding: 1rem; background-color: #222; border-radius: 6px;">
+                    <button class="btn btn-secondary" onclick="sendPaymentLink(${appointment.id})">Send Payment Link</button>
+                    <button class="btn btn-secondary" onclick="sendReminder(${appointment.id})">Send Reminder</button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function updateAppointmentStatus(appointmentId, newStatus) {
+            const appointment = appointments.find(apt => apt.id === appointmentId);
+            if (appointment) {
+                appointment.status = newStatus;
+                generateCalendar();
+                closeModal();
+                showNotification(`Appointment status updated to ${newStatus.replace('-', ' ')}`);
+            }
+        }
+
+        function editAppointment(appointmentId) {
+            const appointment = appointments.find(apt => apt.id === appointmentId);
+            if (appointment) {
+                closeModal();
+                openCreateBookingModal(appointment);
+            }
+        }
+
+        function openCreateBookingModal(appointment = null, preDate = null, preTime = null, preStaff = null) {
+            const modal = document.getElementById('booking-modal');
+            const form = document.getElementById('booking-form');
+            const title = document.getElementById('modal-title');
+            const submitText = document.getElementById('submit-text');
+            
+            if (appointment) {
+                title.textContent = 'Edit Booking';
+                submitText.textContent = 'Update Booking';
+                
+                // Populate form with appointment data
+                document.getElementById('client-name').value = appointment.client;
+                document.getElementById('client-phone').value = appointment.phone;
+                document.getElementById('client-email').value = appointment.email;
+                document.getElementById('booking-date').value = appointment.date;
+                document.getElementById('booking-time').value = appointment.time;
+                document.getElementById('booking-status').value = appointment.status;
+                document.getElementById('booking-notes').value = appointment.notes || '';
+                
+                // Select the correct staff member
+                const staffSelect = document.getElementById('staff-select');
+                for (let option of staffSelect.options) {
+                    if (option.text === appointment.staff) {
+                        option.selected = true;
+                        break;
+                    }
+                }
+                
+                form.dataset.editingId = appointment.id;
+            } else {
+                title.textContent = 'Create New Booking';
+                submitText.textContent = 'Create Booking & Send Payment Link';
+                form.reset();
+                delete form.dataset.editingId;
+                
+                // Set date and time from parameters or defaults
+                document.getElementById('booking-date').value = preDate || new Date().toISOString().split('T')[0];
+                if (preTime) {
+                    document.getElementById('booking-time').value = preTime;
+                }
+                
+                // Pre-select staff member if provided
+                if (preStaff) {
+                    const staffSelect = document.getElementById('staff-select');
+                    for (let option of staffSelect.options) {
+                        if (option.text === preStaff) {
+                            option.selected = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function sendPaymentLink(appointmentId) {
+            const appointment = appointments.find(apt => apt.id === appointmentId);
+            if (appointment) {
+                showNotification(`Payment link sent to ${appointment.email}`);
+            }
+        }
+
+        function sendReminder(appointmentId) {
+            const appointment = appointments.find(apt => apt.id === appointmentId);
+            if (appointment) {
+                showNotification(`Reminder sent to ${appointment.client}`);
+            }
+        }
+
+        function showNotification(message) {
+            // Simple notification - in a real app, you'd use a proper notification system
+            alert(message);
+        }
+
+        function filterByStatus(status) {
+            currentFilter = status;
+            
+            // Update filter button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-status="${status}"]`).classList.add('active');
+            
+            generateCalendar();
+        }
+
+        function setCalendarView(view) {
+            currentView = view;
+            
+            // Update view button states
+            document.querySelectorAll('.btn-group .btn').forEach(btn => {
+                btn.className = 'btn btn-secondary';
+            });
+            event.target.className = 'btn btn-primary';
+            
+            // Show/hide appropriate view
+            if (view === 'month') {
+                document.getElementById('monthly-view').style.display = 'block';
+                document.getElementById('daily-view').style.display = 'none';
+                generateCalendar();
+            } else {
+                document.getElementById('monthly-view').style.display = 'none';
+                document.getElementById('daily-view').style.display = 'block';
+                generateDailySchedule();
+            }
+        }
+
+
+        function changeDayView() {
+            const datePicker = document.getElementById('date-picker');
+            if (datePicker.value) {
+                currentDate = new Date(datePicker.value);
+                generateDailySchedule();
+            }
+        }
+
+        function generateDailySchedule() {
+            const dateStr = currentDate.toISOString().split('T')[0];
+            
+            // Update daily header
+            document.getElementById('daily-date').textContent = 
+                currentDate.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+            
+            // Update date picker
+            document.getElementById('date-picker').value = dateStr;
+            
+            // Generate all-staff schedule grid
+            const scheduleContent = document.getElementById('daily-schedule-content');
+            scheduleContent.innerHTML = '';
+            scheduleContent.className = 'schedule-grid';
+            
+            const staffMembers = [
+                { id: 'lisa', name: 'Lisa Chen' },
+                { id: 'john', name: 'John Smith' },
+                { id: 'maria', name: 'Maria Garcia' },
+                { id: 'chris', name: 'Chris Lee' }
+            ];
+            
+            // Create header row
+            const timeHeaderDiv = document.createElement('div');
+            timeHeaderDiv.className = 'time-label';
+            timeHeaderDiv.textContent = 'Time';
+            timeHeaderDiv.style.backgroundColor = '#333';
+            scheduleContent.appendChild(timeHeaderDiv);
+            
+            staffMembers.forEach(staff => {
+                const staffHeaderDiv = document.createElement('div');
+                staffHeaderDiv.className = 'staff-header';
+                staffHeaderDiv.textContent = staff.name;
+                scheduleContent.appendChild(staffHeaderDiv);
+            });
+            
+            // Generate time slots
+            const timeSlots = [];
+            for (let hour = 8; hour < 18; hour++) {
+                timeSlots.push(`${hour.toString().padStart(2, '0')}:00`);
+                timeSlots.push(`${hour.toString().padStart(2, '0')}:30`);
+            }
+            
+            timeSlots.forEach(timeSlot => {
+                // Time label
+                const timeLabel = document.createElement('div');
+                timeLabel.className = 'time-label';
+                timeLabel.textContent = formatTime(timeSlot);
+                scheduleContent.appendChild(timeLabel);
+                
+                // Staff columns for this time slot
+                staffMembers.forEach(staff => {
+                    const staffSlot = document.createElement('div');
+                    staffSlot.className = 'staff-time-slot';
+                    staffSlot.dataset.time = timeSlot;
+                    staffSlot.dataset.date = dateStr;
+                    staffSlot.dataset.staff = staff.name;
+                    
+                    // Add click to create appointment for this staff member
+                    staffSlot.addEventListener('click', () => {
+                        openCreateBookingModal(null, dateStr, timeSlot, staff.name);
+                    });
+                    
+                    // Find appointments for this staff member and time slot
+                    const staffAppointments = appointments.filter(apt => 
+                        apt.date === dateStr && 
+                        apt.time === timeSlot &&
+                        apt.staff === staff.name &&
+                        (currentFilter === 'all' || apt.status === currentFilter)
+                    );
+                    
+                    if (staffAppointments.length > 0) {
+                        staffSlot.classList.add('has-appointment');
+                        staffAppointments.forEach(appointment => {
+                            const appointmentDiv = createDailyAppointmentElement(appointment);
+                            staffSlot.appendChild(appointmentDiv);
+                        });
+                    }
+                    
+                    scheduleContent.appendChild(staffSlot);
+                });
+            });
+        }
+
+        function createDailyAppointmentElement(appointment) {
+            const appointmentDiv = document.createElement('div');
+            appointmentDiv.className = `daily-appointment ${appointment.status}`;
+            appointmentDiv.dataset.appointmentId = appointment.id;
+            
+            appointmentDiv.innerHTML = `
+                <div class="appointment-header">
+                    <div class="appointment-client-name">${appointment.client}</div>
+                    <div class="appointment-staff">${appointment.staff}</div>
+                </div>
+                <div class="appointment-service-daily">${appointment.service}</div>
+            `;
+            
+            appointmentDiv.addEventListener('click', () => showAppointmentDetails(appointment));
+            
+            return appointmentDiv;
+        }
+
+        function generateView() {
+            if (currentView === 'month') {
+                generateCalendar();
+            } else {
+                generateDailySchedule();
+            }
+        }
+
+        function previousDay() {
+            currentDate.setDate(currentDate.getDate() - 1);
+            generateDailySchedule();
+        }
+
+        function nextDay() {
+            currentDate.setDate(currentDate.getDate() + 1);
+            generateDailySchedule();
+        }
+
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            generateCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            generateCalendar();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            generateCalendar();
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        function showNotification(message, type = 'success') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'error' ? 'var(--error-500)' : type === 'warning' ? 'var(--warning-500)' : 'var(--success-500)'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: var(--radius-md);
+                box-shadow: var(--shadow-lg);
+                z-index: 9999;
+                max-width: 400px;
+                font-weight: 500;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 4 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        // Sample client packages for demonstration
+        let clientPackages = [
+            {
+                clientName: 'Sarah Johnson',
+                packageName: '5-Session Massage Package',
+                remainingSessions: 3,
+                packageId: 'PKG_001'
+            },
+            {
+                clientName: 'Mike Rodriguez', 
+                packageName: '3-Month Yoga Membership',
+                remainingSessions: 4,
+                packageId: 'PKG_002'
+            }
+        ];
+
+        // Service prices
+        const servicePrices = {
+            'lip-filler': 155.00,
+            'massage': 25500,
+            'facial': 19500,
+            'yoga': 7500
+        };
+
+        // Check for package credits when client is selected
+        function checkPackageCredits() {
+            const clientName = document.getElementById('client-name').value;
+            const paymentMethod = document.getElementById('payment-method').value;
+            const packageInfo = document.getElementById('package-info');
+            const packageDetails = document.getElementById('package-details');
+            
+            if (paymentMethod === 'package-credit' && clientName) {
+                const clientPackage = clientPackages.find(pkg => 
+                    pkg.clientName.toLowerCase() === clientName.toLowerCase()
+                );
+                
+                if (clientPackage && clientPackage.remainingSessions > 0) {
+                    packageInfo.style.display = 'block';
+                    packageDetails.innerHTML = `
+                        <strong>${clientPackage.packageName}</strong><br>
+                        ${clientPackage.remainingSessions} sessions remaining
+                    `;
+                } else {
+                    packageInfo.style.display = 'none';
+                    showNotification('No package credits available for this client', 'warning');
+                    document.getElementById('payment-method').value = 'pay-later';
+                }
+            } else {
+                packageInfo.style.display = 'none';
+            }
+        }
+
+        // Update payment options based on method
+        function updatePaymentOptions() {
+            const paymentMethod = document.getElementById('payment-method').value;
+            const paymentAmount = document.getElementById('payment-amount');
+            const paymentReference = document.getElementById('payment-reference');
+            const submitText = document.getElementById('submit-text');
+            
+            paymentAmount.style.display = paymentMethod === 'package-credit' ? 'none' : 'block';
+            paymentReference.style.display = paymentMethod === 'prepaid' ? 'block' : 'none';
+            
+            // Update submit button text
+            const buttonTexts = {
+                'package-credit': 'Book Session (Use Package Credit)',
+                'pay-now': 'Create Booking & Collect Payment',
+                'pay-later': 'Create Booking & Send Payment Link',
+                'prepaid': 'Create Booking (Already Paid)'
+            };
+            
+            submitText.textContent = buttonTexts[paymentMethod] || 'Create Booking';
+            
+            checkPackageCredits();
+        }
+
+        // Update service amount when service is selected
+        function updateServiceAmount() {
+            const serviceSelect = document.getElementById('service-select');
+            const serviceAmount = document.getElementById('service-amount');
+            const selectedValue = serviceSelect.value;
+            
+            if (selectedValue && servicePrices[selectedValue]) {
+                serviceAmount.value = servicePrices[selectedValue];
+            }
+        }
+
+        // Form submission
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const appointmentData = {
+                client: document.getElementById('client-name').value,
+                phone: document.getElementById('client-phone').value,
+                email: document.getElementById('client-email').value,
+                service: document.getElementById('service-select').options[document.getElementById('service-select').selectedIndex].text,
+                staff: document.getElementById('staff-select').options[document.getElementById('staff-select').selectedIndex].text,
+                date: document.getElementById('booking-date').value,
+                time: document.getElementById('booking-time').value,
+                status: document.getElementById('booking-status').value,
+                notes: document.getElementById('booking-notes').value,
+                paymentMethod: document.getElementById('payment-method').value,
+                amount: document.getElementById('service-amount').value,
+                paymentReference: document.getElementById('payment-ref').value
+            };
+            
+            // Handle package credit usage
+            if (appointmentData.paymentMethod === 'package-credit') {
+                const clientPackage = clientPackages.find(pkg => 
+                    pkg.clientName.toLowerCase() === appointmentData.client.toLowerCase()
+                );
+                
+                if (clientPackage && clientPackage.remainingSessions > 0) {
+                    clientPackage.remainingSessions--;
+                    appointmentData.paymentStatus = 'paid_with_package';
+                    showNotification(`Session booked using package credit. ${clientPackage.remainingSessions} sessions remaining.`);
+                } else {
+                    showNotification('No package credits available', 'error');
+                    return;
+                }
+            } else {
+                appointmentData.paymentStatus = appointmentData.paymentMethod === 'prepaid' ? 'paid' : 'pending';
+            }
+            
+            if (e.target.dataset.editingId) {
+                // Update existing appointment
+                const id = parseInt(e.target.dataset.editingId);
+                const appointment = appointments.find(apt => apt.id === id);
+                Object.assign(appointment, appointmentData);
+                showNotification('Booking updated successfully');
+            } else {
+                // Create new appointment
+                const newAppointment = {
+                    id: nextAppointmentId++,
+                    bookingId: 'BK_' + String(nextAppointmentId).padStart(3, '0'),
+                    ...appointmentData
+                };
+                appointments.push(newAppointment);
+                
+                // Create payment record if needed
+                if (appointmentData.paymentMethod === 'pay-now' || appointmentData.paymentMethod === 'prepaid') {
+                    createPaymentRecord(newAppointment);
+                }
+                
+                const messages = {
+                    'package-credit': `Session booked using package credit for ${appointmentData.client}`,
+                    'pay-now': `Booking created. Collect ₦${appointmentData.amount} from ${appointmentData.client}`,
+                    'pay-later': `Booking created and payment link sent to ${appointmentData.email}`,
+                    'prepaid': `Booking created. Payment already received (Ref: ${appointmentData.paymentReference})`
+                };
+                
+                showNotification(messages[appointmentData.paymentMethod]);
+            }
+            
+            generateView();
+            closeModal();
+        });
+
+        // Create payment record
+        function createPaymentRecord(appointment) {
+            const paymentRecord = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                client: appointment.client,
+                service: appointment.service,
+                amount: parseInt(appointment.amount),
+                method: appointment.paymentMethod === 'pay-now' ? 'cash' : 'transfer',
+                reference: appointment.paymentReference || 'BK_' + appointment.bookingId,
+                status: appointment.paymentMethod === 'prepaid' ? 'paid' : 'pending',
+                notes: `Payment for booking ${appointment.bookingId}`,
+                bookingId: appointment.bookingId,
+                paymentType: 'single_session'
+            };
+            
+            // In a real implementation, this would save to database
+            console.log('Payment record created:', paymentRecord);
+        }
+
+        // Resource Management Functions
+        function updateResourceOptions() {
+            const serviceSelect = document.getElementById('service-select');
+            const resourceSelect = document.getElementById('resource-select');
+            const selectedService = serviceSelect.value;
+            
+            // Clear current options
+            resourceSelect.innerHTML = '<option value="">Select resource...</option>';
+            
+            if (!selectedService) {
+                resourceSelect.innerHTML = '<option value="">Select service first...</option>';
+                return;
+            }
+            
+            // Get resource type from selected service
+            const selectedOption = serviceSelect.querySelector(`option[value="${selectedService}"]`);
+            const resourceTypes = selectedOption?.getAttribute('data-resource-types');
+            
+            if (!resourceTypes) return;
+            
+            // Find compatible resources
+            const compatibleResources = resources.filter(resource => 
+                resource.isActive && resource.serviceTypes.some(type => 
+                    resourceTypes.includes(type)
+                )
+            );
+            
+            // Add available resources to select
+            compatibleResources.forEach(resource => {
+                const option = document.createElement('option');
+                option.value = resource.id;
+                option.textContent = resource.name;
+                resourceSelect.appendChild(option);
+            });
+            
+            if (compatibleResources.length === 0) {
+                resourceSelect.innerHTML = '<option value="">No resources available for this service</option>';
+            }
+        }
+        
+        function checkResourceAvailability(resourceId, date, time) {
+            // Check if resource is already booked for this time slot
+            const conflictingAppointment = appointments.find(apt => 
+                apt.resourceId === resourceId && 
+                apt.date === date && 
+                apt.time === time &&
+                apt.status !== 'cancelled'
+            );
+            
+            return !conflictingAppointment;
+        }
+        
+        function toggleAdvancePayment() {
+            const checkbox = document.getElementById('advance-payment');
+            const details = document.getElementById('advance-payment-details');
+            const submitText = document.getElementById('submit-text');
+            
+            if (checkbox.checked) {
+                details.style.display = 'block';
+                submitText.textContent = 'Create Booking & Collect Payment';
+            } else {
+                details.style.display = 'none';
+                submitText.textContent = 'Create Booking';
+            }
+        }
+
+        // API Integration
+        let appointments = [];
+        let services = [];
+        let staff = [];
+        let resources = [];
+        let clients = [];
+
+        async function loadBookingData() {
+            try {
+                showLoading('Loading booking data...');
+                
+                const [bookingsResponse, servicesResponse, staffResponse, clientsResponse] = await Promise.all([
+                    apiClient.getBookings(),
+                    apiClient.getActiveServices(),
+                    apiClient.getActiveStaff(),
+                    apiClient.getClients()
+                ]);
+
+                if (bookingsResponse.success) {
+                    appointments = bookingsResponse.data || [];
+                }
+                if (servicesResponse.success) {
+                    services = servicesResponse.data || [];
+                    populateServiceSelect();
+                }
+                if (staffResponse.success) {
+                    staff = staffResponse.data || [];
+                    populateStaffSelect();
+                }
+                if (clientsResponse.success) {
+                    clients = clientsResponse.data || [];
+                    populateClientSelect();
+                }
+
+                generateDailySchedule();
+                
+            } catch (error) {
+                console.error('Error loading booking data:', error);
+                showError('Failed to load booking data. Using demo data.');
+                // Fallback to existing demo data
+                generateDailySchedule();
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function populateServiceSelect() {
+            const serviceSelect = document.getElementById('service-select');
+            serviceSelect.innerHTML = '<option value="">Select service...</option>';
+            
+            services.forEach(service => {
+                const option = document.createElement('option');
+                option.value = service.id;
+                option.textContent = `${service.name} - ₦${service.price.toLocaleString()}`;
+                option.setAttribute('data-price', service.price);
+                option.setAttribute('data-duration', service.duration);
+                serviceSelect.appendChild(option);
+            });
+        }
+
+        function populateStaffSelect() {
+            const staffSelect = document.getElementById('staff-select');
+            staffSelect.innerHTML = '<option value="">Select staff...</option>';
+            
+            staff.forEach(member => {
+                const option = document.createElement('option');
+                option.value = member.id;
+                option.textContent = `${member.firstName} ${member.lastName}`;
+                staffSelect.appendChild(option);
+            });
+        }
+
+        function populateClientSelect() {
+            const clientSelect = document.getElementById('client-select');
+            if (clientSelect) {
+                clientSelect.innerHTML = '<option value="">Select client...</option>';
+                
+                clients.forEach(client => {
+                    const option = document.createElement('option');
+                    option.value = client.id;
+                    option.textContent = `${client.firstName} ${client.lastName} - ${client.phone}`;
+                    clientSelect.appendChild(option);
+                });
+            }
+        }
+
+        async function createBookingWithAPI(bookingData) {
+            try {
+                showLoading('Creating booking...');
+                
+                const response = await apiClient.createBooking(bookingData);
+                
+                if (response.success) {
+                    showSuccess('Booking created successfully!');
+                    closeModal();
+                    await loadBookingData(); // Refresh data
+                } else {
+                    showError('Failed to create booking: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Error creating booking:', error);
+                showError('Failed to create booking. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Loading and notification functions
+        function showLoading(message = 'Loading...') {
+            const loadingDiv = document.getElementById('loading-indicator') || createLoadingIndicator();
+            loadingDiv.textContent = message;
+            loadingDiv.style.display = 'block';
+        }
+
+        function hideLoading() {
+            const loadingDiv = document.getElementById('loading-indicator');
+            if (loadingDiv) {
+                loadingDiv.style.display = 'none';
+            }
+        }
+
+        function createLoadingIndicator() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loading-indicator';
+            loadingDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+                color: white;
+                padding: 1rem;
+                border-radius: var(--radius-md);
+                z-index: 1000;
+                display: none;
+            `;
+            document.body.appendChild(loadingDiv);
+            return loadingDiv;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-indicator') || createErrorIndicator();
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => errorDiv.style.display = 'none', 5000);
+        }
+
+        function createErrorIndicator() {
+            const errorDiv = document.createElement('div');
+            errorDiv.id = 'error-indicator';
+            errorDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--error-500);
+                color: white;
+                padding: 1rem;
+                border-radius: var(--radius-md);
+                z-index: 1000;
+                display: none;
+            `;
+            document.body.appendChild(errorDiv);
+            return errorDiv;
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-indicator') || createSuccessIndicator();
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => successDiv.style.display = 'none', 3000);
+        }
+
+        function createSuccessIndicator() {
+            const successDiv = document.createElement('div');
+            successDiv.id = 'success-indicator';
+            successDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--success-500);
+                color: white;
+                padding: 1rem;
+                border-radius: var(--radius-md);
+                z-index: 1000;
+                display: none;
+            `;
+            document.body.appendChild(successDiv);
+            return successDiv;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Service selection change handler
+            document.getElementById('service-select').addEventListener('change', updateServiceAmount);
+            
+            // Set today's date in date picker
+            document.getElementById('date-picker').value = new Date().toISOString().split('T')[0];
+            
+            // Load data and initialize
+            loadBookingData();
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

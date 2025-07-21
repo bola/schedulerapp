@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using System.Data;
 
@@ -16,7 +16,7 @@ namespace WellnessSpa.Data.Repositories.Infrastructure
 
         public async Task<IDbConnection> CreateConnectionAsync()
         {
-            var connection = new SqlConnection(_connectionString);
+            var connection = new SqliteConnection(_connectionString);
             await connection.OpenAsync();
             return connection;
         }

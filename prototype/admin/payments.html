@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Management - Wellness Spa Admin</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <script src="../shared/api-client.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .payments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .payment-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .payment-stat-card {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius-xl);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s ease-in-out;
+        }
+        .payment-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .payment-stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .payment-stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .payment-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-input {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .filter-input:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+        .payments-table {
+            background-color: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+        }
+        .table-header {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .table th {
+            background-color: var(--bg-tertiary);
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+        .table tr:hover {
+            background-color: var(--bg-tertiary);
+        }
+        .payment-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-paid {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-600);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .status-pending {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-500);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .status-failed {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .status-refunded {
+            background-color: rgba(107, 114, 128, 0.1);
+            color: var(--gray-600);
+            border: 1px solid rgba(107, 114, 128, 0.3);
+        }
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .method-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: white;
+        }
+        .method-paystack { background-color: #00d4aa; }
+        .method-transfer { background-color: #3b82f6; }
+        .method-cash { background-color: #10b981; }
+        .method-card { background-color: #8b5cf6; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: var(--bg-primary);
+            margin: 2% auto;
+            padding: 0;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-light);
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+        .form-input, .form-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+        }
+        .btn-small:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        @media (max-width: 768px) {
+            .payments-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            .payment-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .table {
+                font-size: 0.8rem;
+            }
+            .table th, .table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="bookings.html">Bookings</a></li>
+                    <li><a href="clients.html">Clients</a></li>
+                    <li><a href="visits.html">Visits</a></li>
+                    <li><a href="payments.html" class="active">Payments</a></li>
+                    <li><a href="packages.html">Packages</a></li>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="quick-sale.html">Quick Sale</a></li>
+                    <li><a href="inventory.html">Inventory</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="payments-header">
+            <h1>Payment Management</h1>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn btn-primary" onclick="openRecordPaymentModal()">+ Record Manual Payment</button>
+                <button class="btn btn-secondary" onclick="exportPayments()">Export Payments</button>
+            </div>
+        </div>
+
+        <!-- Payment Statistics -->
+        <div class="payment-stats">
+            <div class="payment-stat-card">
+                <div class="payment-stat-number" id="total-revenue">₦2,450,000</div>
+                <div class="payment-stat-label">Total Revenue</div>
+            </div>
+            <div class="payment-stat-card">
+                <div class="payment-stat-number" id="pending-payments">₦125,500</div>
+                <div class="payment-stat-label">Pending Payments</div>
+            </div>
+            <div class="payment-stat-card">
+                <div class="payment-stat-number" id="todays-payments">₦485,500</div>
+                <div class="payment-stat-label">Today's Payments</div>
+            </div>
+            <div class="payment-stat-card">
+                <div class="payment-stat-number" id="refunds-amount">₦15,000</div>
+                <div class="payment-stat-label">Refunds Issued</div>
+            </div>
+        </div>
+
+        <!-- Payment Filters -->
+        <div class="payment-filters">
+            <input type="text" class="filter-input" placeholder="Search by client name or reference..." id="search-input">
+            <select class="filter-input" id="status-filter" style="width: 150px;">
+                <option value="">All Statuses</option>
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+                <option value="failed">Failed</option>
+                <option value="refunded">Refunded</option>
+            </select>
+            <select class="filter-input" id="method-filter" style="width: 150px;">
+                <option value="">All Methods</option>
+                <option value="paystack">Paystack</option>
+                <option value="transfer">Bank Transfer</option>
+                <option value="cash">Cash</option>
+                <option value="card">Card</option>
+            </select>
+            <input type="date" class="filter-input" id="date-from" style="width: 150px;">
+            <input type="date" class="filter-input" id="date-to" style="width: 150px;">
+            <button class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
+        </div>
+
+        <!-- Payments Table -->
+        <div class="payments-table">
+            <div class="table-header">
+                <h3 style="margin: 0;">Payment Records</h3>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Service</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Reference</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="payments-table-body">
+                    <!-- Payment records will be dynamically generated -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Record Manual Payment Modal -->
+    <div id="record-payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Record Manual Payment</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="record-payment-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Client Name</label>
+                            <select class="form-select" required>
+                                <option value="">Select Client</option>
+                                <option value="sarah-johnson">Sarah Johnson</option>
+                                <option value="mike-rodriguez">Mike Rodriguez</option>
+                                <option value="emma-wilson">Emma Wilson</option>
+                                <option value="david-thompson">David Thompson</option>
+                                <option value="rachel-adams">Rachel Adams</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Service/Appointment</label>
+                            <select class="form-select" required>
+                                <option value="">Select Service</option>
+                                <option value="massage-60">60-Min Deep Tissue Massage</option>
+                                <option value="facial-90">90-Min Luxury Facial</option>
+                                <option value="yoga-45">45-Min Yoga Session</option>
+                                <option value="manicure-45">45-Min Luxury Manicure</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Amount (₦)</label>
+                            <input type="number" class="form-input" placeholder="25500" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Payment Method</label>
+                            <select class="form-select" required>
+                                <option value="">Select Method</option>
+                                <option value="transfer">Bank Transfer</option>
+                                <option value="cash">Cash</option>
+                                <option value="card">Card (POS)</option>
+                                <option value="paystack">Paystack (Online)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Reference Number</label>
+                            <input type="text" class="form-input" placeholder="Optional reference or transaction ID">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Payment Date</label>
+                            <input type="datetime-local" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-input" rows="3" placeholder="Additional notes about this payment..."></textarea>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-success">Record Payment</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Details Modal -->
+    <div id="payment-details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Payment Details</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="payment-details-content">
+                <!-- Payment details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample payment data
+        let payments = [
+            {
+                id: 1,
+                date: '2024-03-15 10:30',
+                client: 'Sarah Johnson',
+                service: '60-Min Deep Tissue Massage',
+                amount: 25500,
+                method: 'paystack',
+                reference: 'PS_789123456',
+                status: 'paid',
+                notes: 'Online payment via Paystack',
+                bookingId: 'BK_001',
+                paymentType: 'single_session'
+            },
+            {
+                id: 2,
+                date: '2024-03-15 14:15',
+                client: 'Mike Rodriguez',
+                service: '3-Month Yoga Membership Package',
+                amount: 80000,
+                method: 'transfer',
+                reference: 'TRF_001234567',
+                status: 'paid',
+                notes: 'Bank transfer confirmed - Package purchase',
+                bookingId: null,
+                paymentType: 'package',
+                packageId: 'PKG_002'
+            },
+            {
+                id: 3,
+                date: '2024-03-15 16:45',
+                client: 'Emma Wilson',
+                service: '45-Min Yoga Session',
+                amount: 15000,
+                method: 'cash',
+                reference: 'CASH_001',
+                status: 'paid',
+                notes: 'Cash payment received at front desk',
+                bookingId: 'BK_003',
+                paymentType: 'single_session'
+            },
+            {
+                id: 4,
+                date: '2024-03-14 11:20',
+                client: 'David Thompson',
+                service: '60-Min Swedish Massage',
+                amount: 22000,
+                method: 'card',
+                reference: 'POS_456789',
+                status: 'failed',
+                notes: 'Card payment declined, client to retry',
+                bookingId: 'BK_004',
+                paymentType: 'single_session'
+            },
+            {
+                id: 5,
+                date: '2024-03-14 09:30',
+                client: 'Rachel Adams',
+                service: '45-Min Luxury Manicure',
+                amount: 10500,
+                method: 'transfer',
+                reference: 'TRF_987654321',
+                status: 'pending',
+                notes: 'Awaiting bank transfer confirmation',
+                bookingId: 'BK_005',
+                paymentType: 'single_session'
+            },
+            {
+                id: 6,
+                date: '2024-02-15 10:00',
+                client: 'Sarah Johnson',
+                service: '5-Session Massage Package',
+                amount: 100000,
+                method: 'paystack',
+                reference: 'PS_PKG_001',
+                status: 'paid',
+                notes: 'Package purchase - 5 sessions pre-paid',
+                bookingId: null,
+                paymentType: 'package',
+                packageId: 'PKG_001'
+            }
+        ];
+
+        function renderPayments(paymentsToRender = payments) {
+            const tbody = document.getElementById('payments-table-body');
+            tbody.innerHTML = '';
+
+            paymentsToRender.forEach(payment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${formatDate(payment.date)}</td>
+                    <td>${payment.client}</td>
+                    <td>${payment.service}</td>
+                    <td>₦${payment.amount.toLocaleString()}</td>
+                    <td>
+                        <div class="payment-method">
+                            <div class="method-icon method-${payment.method}">
+                                ${getMethodIcon(payment.method)}
+                            </div>
+                            ${getMethodName(payment.method)}
+                        </div>
+                    </td>
+                    <td><code>${payment.reference}</code></td>
+                    <td><span class="payment-status status-${payment.status}">${payment.status.toUpperCase()}</span></td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn-small btn-secondary" onclick="viewPaymentDetails(${payment.id})">View</button>
+                            ${payment.status === 'paid' ? '<button class="btn-small btn-danger" onclick="processRefund(' + payment.id + ')">Refund</button>' : ''}
+                            ${payment.status === 'pending' ? '<button class="btn-small btn-success" onclick="markAsPaid(' + payment.id + ')">Mark Paid</button>' : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function getMethodIcon(method) {
+            const icons = {
+                'paystack': 'PS',
+                'transfer': 'BT',
+                'cash': '💰',
+                'card': '💳'
+            };
+            return icons[method] || '?';
+        }
+
+        function getMethodName(method) {
+            const names = {
+                'paystack': 'Paystack',
+                'transfer': 'Bank Transfer',
+                'cash': 'Cash',
+                'card': 'Card/POS'
+            };
+            return names[method] || method;
+        }
+
+        function openRecordPaymentModal() {
+            document.getElementById('record-payment-modal').style.display = 'block';
+            // Set current date/time as default
+            const now = new Date();
+            const localDateTime = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+            document.querySelector('input[type="datetime-local"]').value = localDateTime;
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function viewPaymentDetails(paymentId) {
+            const payment = payments.find(p => p.id === paymentId);
+            if (!payment) return;
+
+            const content = document.getElementById('payment-details-content');
+            content.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div><strong>Payment ID:</strong> #${payment.id}</div>
+                    <div><strong>Date:</strong> ${formatDate(payment.date)}</div>
+                    <div><strong>Client:</strong> ${payment.client}</div>
+                    <div><strong>Service:</strong> ${payment.service}</div>
+                    <div><strong>Amount:</strong> ₦${payment.amount.toLocaleString()}</div>
+                    <div><strong>Method:</strong> ${getMethodName(payment.method)}</div>
+                    <div><strong>Reference:</strong> ${payment.reference}</div>
+                    <div><strong>Status:</strong> <span class="payment-status status-${payment.status}">${payment.status.toUpperCase()}</span></div>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <strong>Notes:</strong>
+                    <p style="background-color: var(--bg-tertiary); padding: 1rem; border-radius: var(--radius-md); margin-top: 0.5rem;">
+                        ${payment.notes || 'No additional notes'}
+                    </p>
+                </div>
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    ${payment.status === 'paid' ? '<button class="btn btn-danger" onclick="processRefund(' + payment.id + ')">Process Refund</button>' : ''}
+                    ${payment.status === 'pending' ? '<button class="btn btn-success" onclick="markAsPaid(' + payment.id + ')">Mark as Paid</button>' : ''}
+                    <button class="btn btn-secondary" onclick="printReceipt(' + payment.id + ')">Print Receipt</button>
+                </div>
+            `;
+            document.getElementById('payment-details-modal').style.display = 'block';
+        }
+
+        function markAsPaid(paymentId) {
+            const payment = payments.find(p => p.id === paymentId);
+            if (payment && confirm('Mark this payment as paid?')) {
+                payment.status = 'paid';
+                renderPayments();
+                closeModal();
+                alert('Payment marked as paid successfully!');
+            }
+        }
+
+        function processRefund(paymentId) {
+            const payment = payments.find(p => p.id === paymentId);
+            if (payment && confirm(`Process refund of ₦${payment.amount.toLocaleString()} for ${payment.client}?`)) {
+                payment.status = 'refunded';
+                renderPayments();
+                closeModal();
+                alert('Refund processed successfully!');
+            }
+        }
+
+        function printReceipt(paymentId) {
+            alert('Receipt printing functionality would be implemented here');
+        }
+
+        function exportPayments() {
+            alert('Payment export functionality would be implemented here');
+        }
+
+        function clearFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('status-filter').value = '';
+            document.getElementById('method-filter').value = '';
+            document.getElementById('date-from').value = '';
+            document.getElementById('date-to').value = '';
+            renderPayments();
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        // Form submission
+        document.getElementById('record-payment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(this);
+            
+            // Create new payment record
+            const newPayment = {
+                id: payments.length + 1,
+                date: formData.get('date') || new Date().toISOString(),
+                client: this.querySelector('select').selectedOptions[0].text,
+                service: this.querySelectorAll('select')[1].selectedOptions[0].text,
+                amount: parseInt(formData.get('amount')),
+                method: formData.get('method'),
+                reference: formData.get('reference') || 'MAN_' + Date.now(),
+                status: 'paid',
+                notes: formData.get('notes') || 'Manually recorded payment'
+            };
+            
+            payments.unshift(newPayment);
+            renderPayments();
+            closeModal();
+            this.reset();
+            
+            alert('Payment recorded successfully!');
+        });
+
+        // API Integration
+        let payments = [];
+        
+        async function loadPayments() {
+            try {
+                const response = await apiClient.getPayments();
+                if (response.success) {
+                    payments = response.data || [];
+                    renderPayments();
+                }
+            } catch (error) {
+                console.error('Error loading payments:', error);
+                // Fallback to demo data if API fails
+                renderPayments();
+            }
+        }
+        
+        async function loadPaymentStats() {
+            try {
+                const today = new Date();
+                const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                
+                const [todayPayments, monthlyRevenue, outstanding] = await Promise.all([
+                    apiClient.getTodaysPayments(),
+                    apiClient.getTotalRevenue(startOfMonth.toISOString().split('T')[0], endOfMonth.toISOString().split('T')[0]),
+                    apiClient.getOutstandingAmount()
+                ]);
+                
+                // Update stats display
+                if (todayPayments.success) {
+                    document.getElementById('todays-payments').textContent = todayPayments.data.length || 0;
+                }
+                if (monthlyRevenue.success) {
+                    document.getElementById('monthly-revenue').textContent = '₦' + (monthlyRevenue.data || 0).toLocaleString();
+                }
+                if (outstanding.success) {
+                    document.getElementById('outstanding-amount').textContent = '₦' + (outstanding.data || 0).toLocaleString();
+                }
+            } catch (error) {
+                console.error('Error loading payment stats:', error);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPayments();
+            loadPaymentStats();
+            
+            // Set up filters
+            document.getElementById('search-input').addEventListener('input', applyFilters);
+            document.getElementById('status-filter').addEventListener('change', applyFilters);
+            document.getElementById('method-filter').addEventListener('change', applyFilters);
+            document.getElementById('date-from').addEventListener('change', applyFilters);
+            document.getElementById('date-to').addEventListener('change', applyFilters);
+        });
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const statusFilter = document.getElementById('status-filter').value;
+            const methodFilter = document.getElementById('method-filter').value;
+            const dateFrom = document.getElementById('date-from').value;
+            const dateTo = document.getElementById('date-to').value;
+
+            let filteredPayments = payments.filter(payment => {
+                const matchesSearch = payment.client.toLowerCase().includes(searchTerm) || 
+                                    payment.reference.toLowerCase().includes(searchTerm) ||
+                                    payment.service.toLowerCase().includes(searchTerm);
+                const matchesStatus = !statusFilter || payment.status === statusFilter;
+                const matchesMethod = !methodFilter || payment.method === methodFilter;
+                
+                let matchesDate = true;
+                if (dateFrom || dateTo) {
+                    const paymentDate = new Date(payment.date).toISOString().split('T')[0];
+                    if (dateFrom) matchesDate = matchesDate && paymentDate >= dateFrom;
+                    if (dateTo) matchesDate = matchesDate && paymentDate <= dateTo;
+                }
+
+                return matchesSearch && matchesStatus && matchesMethod && matchesDate;
+            });
+
+            renderPayments(filteredPayments);
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

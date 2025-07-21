@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Package Management - Wellness Spa Admin</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .packages-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .package-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .package-stat-card {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius-xl);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s ease-in-out;
+        }
+        .package-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .package-stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .package-stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .tabs {
+            display: flex;
+            background-color: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+            color: var(--gray-600);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .package-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .package-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s ease-in-out;
+        }
+        .package-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .package-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        .package-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        .package-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-600);
+        }
+        .package-sessions {
+            background-color: var(--primary-100);
+            color: var(--primary-700);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .package-description {
+            color: var(--gray-600);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        .package-includes {
+            margin-bottom: 1.5rem;
+        }
+        .package-includes h4 {
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .package-includes ul {
+            list-style: none;
+            padding: 0;
+        }
+        .package-includes li {
+            padding: 0.25rem 0;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        .package-includes li:before {
+            content: "✓";
+            color: var(--success-500);
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        .client-package-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 1rem;
+        }
+        .client-package-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .client-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        .package-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-active {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-600);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .status-expired {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .status-completed {
+            background-color: rgba(107, 114, 128, 0.1);
+            color: var(--gray-600);
+            border: 1px solid rgba(107, 114, 128, 0.3);
+        }
+        .sessions-progress {
+            margin-bottom: 1rem;
+        }
+        .progress-bar {
+            background-color: var(--gray-200);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary-500), var(--accent-500));
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+        .sessions-list {
+            margin-top: 1rem;
+        }
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--border-light);
+        }
+        .session-info {
+            flex: 1;
+        }
+        .session-date {
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+        .session-service {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+        .session-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .session-completed {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-600);
+        }
+        .session-cancelled {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+        }
+        .session-upcoming {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--info-500);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: var(--bg-primary);
+            margin: 2% auto;
+            padding: 0;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-light);
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+        .form-input, .form-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            .package-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="bookings.html">Bookings</a></li>
+                    <li><a href="clients.html">Clients</a></li>
+                    <li><a href="visits.html">Visits</a></li>
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="packages.html" class="active">Packages</a></li>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="quick-sale.html">Quick Sale</a></li>
+                    <li><a href="inventory.html">Inventory</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="packages-header">
+            <h1>Package Management</h1>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn btn-primary" onclick="openCreatePackageModal()">+ Create Package</button>
+                <button class="btn btn-secondary" onclick="openSellPackageModal()">Sell Package</button>
+            </div>
+        </div>
+
+        <!-- Package Statistics -->
+        <div class="package-stats">
+            <div class="package-stat-card">
+                <div class="package-stat-number" id="active-packages">24</div>
+                <div class="package-stat-label">Active Packages</div>
+            </div>
+            <div class="package-stat-card">
+                <div class="package-stat-number" id="package-revenue">₦890,000</div>
+                <div class="package-stat-label">Package Revenue</div>
+            </div>
+            <div class="package-stat-card">
+                <div class="package-stat-number" id="unused-sessions">156</div>
+                <div class="package-stat-label">Unused Sessions</div>
+            </div>
+            <div class="package-stat-card">
+                <div class="package-stat-number" id="completed-packages">12</div>
+                <div class="package-stat-label">Completed This Month</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('available')">Available Packages</button>
+            <button class="tab-btn" onclick="showTab('client-packages')">Client Packages</button>
+            <button class="tab-btn" onclick="showTab('sessions')">Session Tracking</button>
+        </div>
+
+        <!-- Available Packages Tab -->
+        <div id="available-tab" class="tab-content active">
+            <div class="package-grid" id="packages-grid">
+                <!-- Package cards will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Client Packages Tab -->
+        <div id="client-packages-tab" class="tab-content">
+            <div id="client-packages-list">
+                <!-- Client package cards will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Session Tracking Tab -->
+        <div id="sessions-tab" class="tab-content">
+            <div style="background-color: var(--bg-primary); border-radius: var(--radius-xl); padding: 1.5rem; box-shadow: var(--shadow-md);">
+                <h3 style="margin-bottom: 1rem;">Session Usage Tracking</h3>
+                <div id="session-tracking-list">
+                    <!-- Session tracking will be dynamically generated -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Package Modal -->
+    <div id="create-package-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Create New Package</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="create-package-form">
+                    <div class="form-group">
+                        <label class="form-label">Package Name</label>
+                        <input type="text" class="form-input" placeholder="e.g., 5-Session Massage Package" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Number of Sessions</label>
+                            <input type="number" class="form-input" placeholder="5" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Total Price (₦)</label>
+                            <input type="number" class="form-input" placeholder="100000" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Service Type</label>
+                            <select class="form-select" required>
+                                <option value="">Select Service</option>
+                                <option value="massage">Massage Therapy</option>
+                                <option value="facial">Facial Treatment</option>
+                                <option value="yoga">Yoga Classes</option>
+                                <option value="fitness">Personal Training</option>
+                                <option value="mixed">Mixed Services</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Validity Period (Days)</label>
+                            <input type="number" class="form-input" placeholder="90" value="90" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Package Description</label>
+                        <textarea class="form-input" rows="3" placeholder="Describe what's included in this package..."></textarea>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-success">Create Package</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sell Package Modal -->
+    <div id="sell-package-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Sell Package to Client</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="sell-package-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Select Client</label>
+                            <select class="form-select" required>
+                                <option value="">Choose Client</option>
+                                <option value="sarah-johnson">Sarah Johnson</option>
+                                <option value="mike-rodriguez">Mike Rodriguez</option>
+                                <option value="emma-wilson">Emma Wilson</option>
+                                <option value="david-thompson">David Thompson</option>
+                                <option value="rachel-adams">Rachel Adams</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Select Package</label>
+                            <select class="form-select" id="package-select" required>
+                                <option value="">Choose Package</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Payment Method</label>
+                            <select class="form-select" required>
+                                <option value="">Select Method</option>
+                                <option value="paystack">Paystack (Online)</option>
+                                <option value="transfer">Bank Transfer</option>
+                                <option value="cash">Cash</option>
+                                <option value="card">Card/POS</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Payment Reference</label>
+                            <input type="text" class="form-input" placeholder="Transaction reference">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Special Notes</label>
+                        <textarea class="form-input" rows="2" placeholder="Any special conditions or notes..."></textarea>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-success">Sell Package</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data
+        let packages = [
+            {
+                id: 1,
+                name: '5-Session Massage Package',
+                sessions: 5,
+                price: 100000,
+                serviceType: 'massage',
+                validity: 90,
+                description: 'Perfect for regular wellness maintenance. Choose from Deep Tissue, Swedish, or Hot Stone massages.',
+                includes: ['Choice of massage type per session', 'Complimentary aromatherapy', 'Post-massage refreshments', '10% discount on add-ons']
+            },
+            {
+                id: 2,
+                name: '3-Month Yoga Membership',
+                sessions: 12,
+                price: 80000,
+                serviceType: 'yoga',
+                validity: 90,
+                description: 'Unlimited access to group yoga classes for 3 months.',
+                includes: ['12 group yoga sessions', 'Access to morning and evening classes', 'Yoga mat provided', 'Nutrition consultation']
+            },
+            {
+                id: 3,
+                name: 'Luxury Spa Day Package',
+                sessions: 3,
+                price: 75000,
+                serviceType: 'mixed',
+                validity: 60,
+                description: 'Complete wellness experience with massage, facial, and relaxation.',
+                includes: ['90-min full body massage', '60-min luxury facial', 'Manicure & pedicure', 'Spa lunch included']
+            }
+        ];
+
+        let clientPackages = [
+            {
+                id: 1,
+                clientName: 'Sarah Johnson',
+                packageName: '5-Session Massage Package',
+                totalSessions: 5,
+                usedSessions: 2,
+                remainingSessions: 3,
+                purchaseDate: '2024-02-15',
+                expiryDate: '2024-05-15',
+                status: 'active',
+                paymentId: 'PKG_001',
+                sessions: [
+                    { date: '2024-02-20', service: 'Deep Tissue Massage', status: 'completed' },
+                    { date: '2024-03-05', service: 'Swedish Massage', status: 'completed' },
+                    { date: '2024-03-20', service: 'Hot Stone Massage', status: 'upcoming' }
+                ]
+            },
+            {
+                id: 2,
+                clientName: 'Mike Rodriguez',
+                packageName: '3-Month Yoga Membership',
+                totalSessions: 12,
+                usedSessions: 8,
+                remainingSessions: 4,
+                purchaseDate: '2024-01-10',
+                expiryDate: '2024-04-10',
+                status: 'active',
+                paymentId: 'PKG_002',
+                sessions: [
+                    { date: '2024-01-15', service: 'Morning Yoga', status: 'completed' },
+                    { date: '2024-01-20', service: 'Evening Yoga', status: 'completed' },
+                    { date: '2024-01-25', service: 'Power Yoga', status: 'cancelled' },
+                    { date: '2024-02-01', service: 'Hatha Yoga', status: 'completed' }
+                ]
+            }
+        ];
+
+        function renderPackages() {
+            const container = document.getElementById('packages-grid');
+            container.innerHTML = '';
+
+            packages.forEach(pkg => {
+                const packageCard = document.createElement('div');
+                packageCard.className = 'package-card';
+                
+                packageCard.innerHTML = `
+                    <div class="package-header">
+                        <div>
+                            <div class="package-title">${pkg.name}</div>
+                            <div class="package-price">₦${pkg.price.toLocaleString()}</div>
+                        </div>
+                        <div class="package-sessions">${pkg.sessions} Sessions</div>
+                    </div>
+                    <div class="package-description">${pkg.description}</div>
+                    <div class="package-includes">
+                        <h4>What's Included:</h4>
+                        <ul>
+                            ${pkg.includes.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                        <button class="btn btn-primary" onclick="sellPackage(${pkg.id})">Sell Package</button>
+                        <button class="btn btn-secondary" onclick="editPackage(${pkg.id})">Edit</button>
+                    </div>
+                `;
+                
+                container.appendChild(packageCard);
+            });
+
+            // Update package select options
+            updatePackageSelect();
+        }
+
+        function renderClientPackages() {
+            const container = document.getElementById('client-packages-list');
+            container.innerHTML = '';
+
+            clientPackages.forEach(clientPkg => {
+                const progressPercentage = (clientPkg.usedSessions / clientPkg.totalSessions) * 100;
+                
+                const packageCard = document.createElement('div');
+                packageCard.className = 'client-package-card';
+                
+                packageCard.innerHTML = `
+                    <div class="client-package-header">
+                        <div class="client-name">${clientPkg.clientName}</div>
+                        <div class="package-status status-${clientPkg.status}">${clientPkg.status.toUpperCase()}</div>
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <strong>${clientPkg.packageName}</strong>
+                        <div style="font-size: 0.9rem; color: var(--gray-600); margin-top: 0.25rem;">
+                            Purchased: ${formatDate(clientPkg.purchaseDate)} | Expires: ${formatDate(clientPkg.expiryDate)}
+                        </div>
+                    </div>
+                    <div class="sessions-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progressPercentage}%"></div>
+                        </div>
+                        <div class="progress-text">
+                            ${clientPkg.usedSessions} of ${clientPkg.totalSessions} sessions used 
+                            (${clientPkg.remainingSessions} remaining)
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                        <button class="btn btn-primary" onclick="bookSession(${clientPkg.id})">Book Session</button>
+                        <button class="btn btn-secondary" onclick="viewSessionHistory(${clientPkg.id})">View History</button>
+                        <button class="btn btn-danger" onclick="cancelPackage(${clientPkg.id})">Cancel Package</button>
+                    </div>
+                `;
+                
+                container.appendChild(packageCard);
+            });
+        }
+
+        function renderSessionTracking() {
+            const container = document.getElementById('session-tracking-list');
+            container.innerHTML = '';
+
+            clientPackages.forEach(clientPkg => {
+                const trackingCard = document.createElement('div');
+                trackingCard.className = 'client-package-card';
+                
+                const sessionsHtml = clientPkg.sessions.map(session => `
+                    <div class="session-item">
+                        <div class="session-info">
+                            <div class="session-date">${formatDate(session.date)}</div>
+                            <div class="session-service">${session.service}</div>
+                        </div>
+                        <div class="session-status session-${session.status}">${session.status.toUpperCase()}</div>
+                    </div>
+                `).join('');
+
+                trackingCard.innerHTML = `
+                    <div style="margin-bottom: 1rem;">
+                        <strong>${clientPkg.clientName}</strong> - ${clientPkg.packageName}
+                        <div style="font-size: 0.9rem; color: var(--gray-600);">
+                            Payment ID: ${clientPkg.paymentId}
+                        </div>
+                    </div>
+                    <div class="sessions-list">
+                        ${sessionsHtml}
+                    </div>
+                `;
+                
+                container.appendChild(trackingCard);
+            });
+        }
+
+        function updatePackageSelect() {
+            const select = document.getElementById('package-select');
+            select.innerHTML = '<option value="">Choose Package</option>';
+            
+            packages.forEach(pkg => {
+                const option = document.createElement('option');
+                option.value = pkg.id;
+                option.textContent = `${pkg.name} - ₦${pkg.price.toLocaleString()}`;
+                select.appendChild(option);
+            });
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString();
+        }
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+
+            // Render content based on tab
+            if (tabName === 'available') {
+                renderPackages();
+            } else if (tabName === 'client-packages') {
+                renderClientPackages();
+            } else if (tabName === 'sessions') {
+                renderSessionTracking();
+            }
+        }
+
+        function openCreatePackageModal() {
+            document.getElementById('create-package-modal').style.display = 'block';
+        }
+
+        function openSellPackageModal() {
+            document.getElementById('sell-package-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function sellPackage(packageId) {
+            openSellPackageModal();
+            // Pre-select the package
+            document.getElementById('package-select').value = packageId;
+        }
+
+        function editPackage(packageId) {
+            alert('Edit package functionality would open here');
+        }
+
+        function bookSession(clientPackageId) {
+            alert('Book session functionality - would integrate with booking system');
+        }
+
+        function viewSessionHistory(clientPackageId) {
+            alert('View detailed session history');
+        }
+
+        function cancelPackage(clientPackageId) {
+            if (confirm('Are you sure you want to cancel this package? This will process a refund for unused sessions.')) {
+                alert('Package cancellation and refund processing would happen here');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        // Form submissions
+        document.getElementById('create-package-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Package created successfully!');
+            closeModal();
+        });
+
+        document.getElementById('sell-package-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Package sold successfully! Payment recorded and package activated for client.');
+            closeModal();
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPackages();
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

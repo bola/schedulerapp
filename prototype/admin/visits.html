@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visit Management - Wellness Spa Admin</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <script src="../shared/api-client.js"></script>
+    <script src="../shared/file-upload.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .visits-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .visit-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            border: none;
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+            color: white;
+            transition: all 0.2s ease-in-out;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+            background: linear-gradient(135deg, var(--primary-600), var(--accent-600));
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .section-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 1rem;
+        }
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            color: var(--gray-600);
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease-in-out;
+        }
+        .tab-button.active {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .bookings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .booking-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            box-shadow: var(--shadow-md);
+        }
+        .booking-card:hover {
+            border-color: var(--primary-500);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .booking-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        .booking-time {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-600);
+        }
+        .booking-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-scheduled {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--info-500);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        .status-checked-in {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-500);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .status-in-progress {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-500);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .status-completed {
+            background-color: rgba(34, 197, 94, 0.1);
+            color: var(--success-600);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        .status-no-show {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .client-info {
+            margin-bottom: 1rem;
+        }
+        .client-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        .service-details {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        .resource-info {
+            background-color: var(--bg-tertiary);
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            margin: 1rem 0;
+            border: 1px solid var(--border-light);
+        }
+        .payment-status {
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .payment-paid {
+            background-color: var(--success-50);
+            border: 1px solid var(--success-300);
+            color: var(--success-700);
+        }
+        .payment-pending {
+            background-color: var(--warning-50);
+            border: 1px solid var(--warning-300);
+            color: var(--warning-700);
+        }
+        .payment-unpaid {
+            background-color: var(--error-50);
+            border: 1px solid var(--error-300);
+            color: var(--error-700);
+        }
+        .visit-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+        }
+        .btn-small:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+        }
+        .btn-success {
+            background-color: var(--success-500);
+            color: white;
+        }
+        .btn-warning {
+            background-color: var(--warning-500);
+            color: var(--gray-800);
+        }
+        .btn-danger {
+            background-color: var(--error-500);
+            color: white;
+        }
+        .btn-secondary {
+            background-color: var(--gray-600);
+            color: white;
+        }
+        .visits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        .visit-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            box-shadow: var(--shadow-md);
+        }
+        .visit-card:hover {
+            border-color: var(--primary-500);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .visit-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+        }
+        .timeline-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        .timeline-label {
+            color: var(--gray-600);
+        }
+        .timeline-time {
+            color: var(--primary-600);
+            font-weight: 500;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: var(--bg-primary);
+            margin: 2% auto;
+            padding: 0;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-light);
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+        .form-input, .form-select, .form-textarea {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        @media (max-width: 768px) {
+            .bookings-grid, .visits-grid {
+                grid-template-columns: 1fr;
+            }
+            .visit-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .section-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="bookings.html">Bookings</a></li>
+                    <li><a href="visits.html" class="active">Visits</a></li>
+                    <li><a href="clients.html">Clients</a></li>
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="packages.html">Packages</a></li>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="inventory.html">Inventory</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="visits-header">
+            <h1>Visit Management</h1>
+            <button class="btn btn-primary" onclick="openWalkInModal()">+ Walk-in Client</button>
+        </div>
+
+        <!-- Visit Statistics -->
+        <div class="visit-stats">
+            <div class="stat-card">
+                <div class="stat-number" id="todays-bookings">8</div>
+                <div class="stat-label">Today's Bookings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="checked-in">3</div>
+                <div class="stat-label">Checked In</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="in-progress">1</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completed-today">4</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+
+        <!-- Section Tabs -->
+        <div class="section-tabs">
+            <button class="tab-button active" onclick="showTab('check-in')">Check-In</button>
+            <button class="tab-button" onclick="showTab('active-visits')">Active Visits</button>
+            <button class="tab-button" onclick="showTab('payment-pending')">Payment Pending</button>
+            <button class="tab-button" onclick="showTab('completed')">Completed</button>
+        </div>
+
+        <!-- Check-In Tab -->
+        <div id="check-in-tab" class="tab-content active">
+            <h3 style="margin-bottom: 1rem; color: var(--gray-800);">Today's Bookings - Ready for Check-In</h3>
+            <div class="bookings-grid" id="bookings-grid">
+                <!-- Bookings will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Active Visits Tab -->
+        <div id="active-visits-tab" class="tab-content">
+            <h3 style="margin-bottom: 1rem; color: var(--gray-800);">Active Visits</h3>
+            <div class="visits-grid" id="active-visits-grid">
+                <!-- Active visits will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Payment Pending Tab -->
+        <div id="payment-pending-tab" class="tab-content">
+            <h3 style="margin-bottom: 1rem; color: var(--gray-800);">Visits Awaiting Payment</h3>
+            <div class="visits-grid" id="payment-pending-grid">
+                <!-- Payment pending visits will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Completed Tab -->
+        <div id="completed-tab" class="tab-content">
+            <h3 style="margin-bottom: 1rem; color: var(--gray-800);">Today's Completed Visits</h3>
+            <div class="visits-grid" id="completed-grid">
+                <!-- Completed visits will be dynamically generated -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Walk-in Client Modal -->
+    <div id="walkin-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Walk-in Client</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="walkin-form">
+                    <div class="form-group">
+                        <label class="form-label">Client Name *</label>
+                        <input type="text" class="form-input" name="clientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Client Phone *</label>
+                        <input type="tel" class="form-input" name="clientPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Service *</label>
+                        <select class="form-input" name="service" required>
+                            <option value="">Select service...</option>
+                            <option value="massage">60-Minute Deep Tissue Massage - ₦25,500</option>
+                            <option value="facial">Rejuvenating Facial - ₦19,500</option>
+                            <option value="ice-bath">Ice Bath Therapy - ₦15,000</option>
+                            <option value="sports-massage">Sports Massage - ₦22,000</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Staff Member *</label>
+                        <select class="form-input" name="staff" required>
+                            <option value="">Select staff...</option>
+                            <option value="lisa">Lisa Chen</option>
+                            <option value="john">John Smith</option>
+                            <option value="maria">Maria Garcia</option>
+                            <option value="chris">Chris Lee</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Resource *</label>
+                        <select class="form-input" name="resource" required>
+                            <option value="">Select resource...</option>
+                            <option value="massage_room_1">Massage Room 1</option>
+                            <option value="massage_room_2">Massage Room 2</option>
+                            <option value="ice_bath_room">Ice Bath Room</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-success">Check In Client</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visit Details Modal -->
+    <div id="visit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Visit Details</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="visit-details">
+                <!-- Visit details will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global data containers
+        let todaysBookings = [];
+        let visits = [];
+        let isLoading = false;
+
+        // API integration functions
+        async function loadTodaysBookings() {
+            try {
+                isLoading = true;
+                showLoading('Loading today\'s bookings...');
+                
+                const response = await apiClient.getTodaysBookings();
+                if (response.success) {
+                    todaysBookings = response.data || [];
+                    renderBookings();
+                } else {
+                    showError('Failed to load bookings: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+                showError('Failed to load bookings. Please try again.');
+            } finally {
+                isLoading = false;
+                hideLoading();
+            }
+        }
+
+        async function loadTodaysVisits() {
+            try {
+                isLoading = true;
+                showLoading('Loading today\'s visits...');
+                
+                const response = await apiClient.getTodaysVisits();
+                if (response.success) {
+                    visits = response.data || [];
+                    renderActiveVisits();
+                    renderPaymentPending();
+                    renderCompleted();
+                } else {
+                    showError('Failed to load visits: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Error loading visits:', error);
+                showError('Failed to load visits. Please try again.');
+            } finally {
+                isLoading = false;
+                hideLoading();
+            }
+        }
+
+        async function refreshAllData() {
+            await Promise.all([
+                loadTodaysBookings(),
+                loadTodaysVisits()
+            ]);
+            updateStats();
+        }
+
+        // Loading and error handling
+        function showLoading(message = 'Loading...') {
+            const loadingDiv = document.getElementById('loading-indicator') || createLoadingIndicator();
+            loadingDiv.textContent = message;
+            loadingDiv.style.display = 'block';
+        }
+
+        function hideLoading() {
+            const loadingDiv = document.getElementById('loading-indicator');
+            if (loadingDiv) {
+                loadingDiv.style.display = 'none';
+            }
+        }
+
+        function createLoadingIndicator() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loading-indicator';
+            loadingDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+                color: white;
+                padding: 1rem;
+                border-radius: var(--radius-md);
+                z-index: 1000;
+                display: none;
+            `;
+            document.body.appendChild(loadingDiv);
+            return loadingDiv;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-indicator') || createErrorIndicator();
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function createErrorIndicator() {
+            const errorDiv = document.createElement('div');
+            errorDiv.id = 'error-indicator';
+            errorDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--error-500);
+                color: white;
+                padding: 1rem;
+                border-radius: var(--radius-md);
+                z-index: 1000;
+                display: none;
+            `;
+            document.body.appendChild(errorDiv);
+            return errorDiv;
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-indicator') || createSuccessIndicator();
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function createSuccessIndicator() {
+            const successDiv = document.createElement('div');
+            successDiv.id = 'success-indicator';
+            successDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--success-500);
+                color: white;
+                padding: 1rem;
+                border-radius: var(--radius-md);
+                z-index: 1000;
+                display: none;
+            `;
+            document.body.appendChild(successDiv);
+            return successDiv;
+        }
+
+        function renderBookings() {
+            const container = document.getElementById('bookings-grid');
+            container.innerHTML = '';
+
+            const scheduledBookings = todaysBookings.filter(booking => booking.status === 'scheduled');
+
+            scheduledBookings.forEach(booking => {
+                const bookingCard = document.createElement('div');
+                bookingCard.className = 'booking-card';
+                
+                bookingCard.innerHTML = `
+                    <div class="booking-status status-${booking.status}">Scheduled</div>
+                    <div class="booking-header">
+                        <div class="booking-time">${booking.time}</div>
+                    </div>
+                    
+                    <div class="client-info">
+                        <div class="client-name">${booking.client}</div>
+                        <div class="service-details">${booking.service}</div>
+                        <div class="service-details">Staff: ${booking.staff}</div>
+                    </div>
+                    
+                    <div class="resource-info">
+                        <strong>Resource:</strong> ${booking.resourceName}
+                    </div>
+                    
+                    <div class="payment-status payment-unpaid">
+                        <strong>Payment:</strong> Not collected (₦${booking.amount.toLocaleString()})
+                    </div>
+                    
+                    <div class="visit-actions">
+                        <button class="btn-small btn-success" onclick="checkInClient('${booking.id}')">Check In</button>
+                        <button class="btn-small btn-primary" onclick="viewBookingDetails('${booking.id}')">Details</button>
+                        <button class="btn-small btn-warning" onclick="markNoShow('${booking.id}')">No Show</button>
+                    </div>
+                `;
+                
+                container.appendChild(bookingCard);
+            });
+
+            if (scheduledBookings.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--gray-600); padding: 2rem;">No bookings scheduled for check-in</p>';
+            }
+        }
+
+        function renderActiveVisits() {
+            const container = document.getElementById('active-visits-grid');
+            container.innerHTML = '';
+
+            const activeVisits = visits.filter(visit => 
+                visit.status === 'checked-in' || visit.status === 'in-progress'
+            );
+
+            activeVisits.forEach(visit => {
+                const visitCard = document.createElement('div');
+                visitCard.className = 'visit-card';
+                
+                const statusClass = `status-${visit.status.replace('-', '-')}`;
+                const statusText = visit.status === 'checked-in' ? 'Checked In' : 'In Progress';
+                
+                visitCard.innerHTML = `
+                    <div class="booking-status ${statusClass}">${statusText}</div>
+                    <div class="booking-header">
+                        <div class="booking-time">${visit.time}</div>
+                    </div>
+                    
+                    <div class="client-info">
+                        <div class="client-name">${visit.client}</div>
+                        <div class="service-details">${visit.service}</div>
+                        <div class="service-details">Staff: ${visit.staff}</div>
+                    </div>
+                    
+                    <div class="resource-info">
+                        <strong>Resource:</strong> ${visit.resourceName}
+                    </div>
+                    
+                    <div class="visit-timeline">
+                        <div class="timeline-item">
+                            <span class="timeline-label">Check-in:</span>
+                            <span class="timeline-time">${visit.checkInTime || 'Not checked in'}</span>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="timeline-label">Service Start:</span>
+                            <span class="timeline-time">${visit.startTime || 'Not started'}</span>
+                        </div>
+                        ${visit.endTime ? `
+                        <div class="timeline-item">
+                            <span class="timeline-label">Service End:</span>
+                            <span class="timeline-time">${visit.endTime}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="visit-actions">
+                        ${visit.status === 'checked-in' ? 
+                            '<button class="btn-small btn-success" onclick="startService(\'' + visit.id + '\')">Start Service</button>' :
+                            '<button class="btn-small btn-primary" onclick="completeService(\'' + visit.id + '\')">Complete Service</button>'
+                        }
+                        <button class="btn-small btn-secondary" onclick="addVisitNotes('${visit.id}')">Add Notes</button>
+                        <button class="btn-small btn-warning" onclick="viewVisitDetails('${visit.id}')">Details</button>
+                    </div>
+                `;
+                
+                container.appendChild(visitCard);
+            });
+
+            if (activeVisits.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--gray-600); padding: 2rem;">No active visits</p>';
+            }
+        }
+
+        function renderPaymentPending() {
+            const container = document.getElementById('payment-pending-grid');
+            container.innerHTML = '';
+
+            const pendingPayments = visits.filter(visit => 
+                visit.status === 'completed' && visit.paymentStatus !== 'paid'
+            );
+
+            pendingPayments.forEach(visit => {
+                const visitCard = document.createElement('div');
+                visitCard.className = 'visit-card';
+                
+                const paymentClass = visit.paymentStatus === 'pending' ? 'payment-pending' : 'payment-unpaid';
+                const paymentText = visit.paymentStatus === 'pending' ? 'Payment Pending Confirmation' : 'Payment Required';
+                
+                visitCard.innerHTML = `
+                    <div class="booking-status status-completed">Completed</div>
+                    <div class="booking-header">
+                        <div class="booking-time">${visit.time}</div>
+                    </div>
+                    
+                    <div class="client-info">
+                        <div class="client-name">${visit.client}</div>
+                        <div class="service-details">${visit.service}</div>
+                        <div class="service-details">Staff: ${visit.staff}</div>
+                    </div>
+                    
+                    <div class="payment-status ${paymentClass}">
+                        <strong>${paymentText}:</strong> ₦${visit.amount.toLocaleString()}
+                    </div>
+                    
+                    <div class="visit-actions">
+                        <button class="btn-small btn-success" onclick="collectPayment('${visit.id}')">Collect Payment</button>
+                        <button class="btn-small btn-primary" onclick="confirmPayment('${visit.id}')">Confirm Transfer</button>
+                        <button class="btn-small btn-secondary" onclick="viewVisitDetails('${visit.id}')">Details</button>
+                    </div>
+                `;
+                
+                container.appendChild(visitCard);
+            });
+
+            if (pendingPayments.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--gray-600); padding: 2rem;">No pending payments</p>';
+            }
+        }
+
+        function renderCompleted() {
+            const container = document.getElementById('completed-grid');
+            container.innerHTML = '';
+
+            const completedVisits = visits.filter(visit => 
+                visit.status === 'completed' && visit.paymentStatus === 'paid'
+            );
+
+            completedVisits.forEach(visit => {
+                const visitCard = document.createElement('div');
+                visitCard.className = 'visit-card';
+                
+                visitCard.innerHTML = `
+                    <div class="booking-status status-completed">Completed</div>
+                    <div class="booking-header">
+                        <div class="booking-time">${visit.time}</div>
+                    </div>
+                    
+                    <div class="client-info">
+                        <div class="client-name">${visit.client}</div>
+                        <div class="service-details">${visit.service}</div>
+                        <div class="service-details">Staff: ${visit.staff}</div>
+                    </div>
+                    
+                    <div class="payment-status payment-paid">
+                        <strong>Payment Complete:</strong> ₦${visit.amount.toLocaleString()}
+                    </div>
+                    
+                    <div class="visit-timeline">
+                        <div class="timeline-item">
+                            <span class="timeline-label">Duration:</span>
+                            <span class="timeline-time">${visit.startTime} - ${visit.endTime}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="visit-actions">
+                        <button class="btn-small btn-secondary" onclick="viewVisitDetails('${visit.id}')">View Details</button>
+                        <button class="btn-small btn-primary" onclick="printReceipt('${visit.id}')">Print Receipt</button>
+                    </div>
+                `;
+                
+                container.appendChild(visitCard);
+            });
+
+            if (completedVisits.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--gray-600); padding: 2rem;">No completed visits today</p>';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('todays-bookings').textContent = todaysBookings.length + visits.length;
+            document.getElementById('checked-in').textContent = visits.filter(v => v.status === 'checked-in').length;
+            document.getElementById('in-progress').textContent = visits.filter(v => v.status === 'in-progress').length;
+            document.getElementById('completed-today').textContent = visits.filter(v => v.status === 'completed').length;
+        }
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Render appropriate content
+            switch(tabName) {
+                case 'check-in':
+                    renderBookings();
+                    break;
+                case 'active-visits':
+                    renderActiveVisits();
+                    break;
+                case 'payment-pending':
+                    renderPaymentPending();
+                    break;
+                case 'completed':
+                    renderCompleted();
+                    break;
+            }
+        }
+
+        async function checkInClient(bookingId) {
+            const booking = todaysBookings.find(b => b.id === bookingId);
+            if (!booking) return;
+            
+            if (confirm(`Check in ${booking.client} for ${booking.service}?`)) {
+                try {
+                    showLoading('Checking in client...');
+                    const response = await apiClient.checkInClient(bookingId);
+                    
+                    if (response.success) {
+                        showSuccess(`${booking.client} checked in successfully`);
+                        await refreshAllData();
+                    } else {
+                        showError('Check-in failed: ' + response.message);
+                    }
+                } catch (error) {
+                    console.error('Check-in error:', error);
+                    showError('Check-in failed. Please try again.');
+                } finally {
+                    hideLoading();
+                }
+            }
+        }
+
+        async function startService(visitId) {
+            const visit = visits.find(v => v.id === visitId);
+            if (!visit) return;
+            
+            try {
+                showLoading('Starting service...');
+                const response = await apiClient.startService(visitId);
+                
+                if (response.success) {
+                    showSuccess(`Service started for ${visit.client}`);
+                    await refreshAllData();
+                } else {
+                    showError('Failed to start service: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Start service error:', error);
+                showError('Failed to start service. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function completeService(visitId) {
+            const visit = visits.find(v => v.id === visitId);
+            if (!visit) return;
+            
+            if (confirm(`Mark service as completed for ${visit.client}?`)) {
+                try {
+                    showLoading('Completing service...');
+                    const response = await apiClient.completeVisit(visitId);
+                    
+                    if (response.success) {
+                        showSuccess(`Service completed for ${visit.client}. Payment collection required.`);
+                        await refreshAllData();
+                    } else {
+                        showError('Failed to complete service: ' + response.message);
+                    }
+                } catch (error) {
+                    console.error('Complete service error:', error);
+                    showError('Failed to complete service. Please try again.');
+                } finally {
+                    hideLoading();
+                }
+            }
+        }
+
+        async function collectPayment(visitId) {
+            const visit = visits.find(v => v.id === visitId);
+            if (!visit) return;
+            
+            const method = prompt(`Payment method for ${visit.client} (₦${visit.amount.toLocaleString()}):\n\n1. Cash\n2. Bank Transfer\n3. POS/Card\n\nEnter 1, 2, or 3:`);
+            
+            if (!method || !['1', '2', '3'].includes(method)) return;
+            
+            try {
+                showLoading('Processing payment...');
+                
+                const paymentData = {
+                    clientId: visit.clientId,
+                    bookingId: visit.bookingId,
+                    amount: visit.amount,
+                    paymentMethod: method === '1' ? 'Cash' : method === '2' ? 'BankTransfer' : 'Card'
+                };
+                
+                if (method === '2') {
+                    // Bank transfer - show file upload modal
+                    showBankTransferModal(visit, paymentData);
+                } else {
+                    const response = await apiClient.createPayment(paymentData);
+                    
+                    if (response.success) {
+                        const paymentType = method === '1' ? 'Cash' : 'Card';
+                        showSuccess(`${paymentType} payment received from ${visit.client}`);
+                        await refreshAllData();
+                    } else {
+                        showError('Failed to process payment: ' + response.message);
+                    }
+                }
+            } catch (error) {
+                console.error('Payment error:', error);
+                showError('Failed to process payment. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function showBankTransferModal(visit, paymentData) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">Bank Transfer Payment</h2>
+                        <button class="close-modal" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Client</label>
+                            <input type="text" class="form-input" value="${visit.client}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Amount</label>
+                            <input type="text" class="form-input" value="₦${visit.amount.toLocaleString()}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Bank Reference Number *</label>
+                            <input type="text" class="form-input" id="bank-reference" placeholder="Enter bank reference number" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Upload Receipt</label>
+                            <div id="receipt-upload-container"></div>
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button class="btn btn-success" onclick="processBankTransfer('${visit.id}')">Record Payment</button>
+                            <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Initialize file upload
+            const uploadContainer = modal.querySelector('#receipt-upload-container');
+            fileUploader.createFileUpload(uploadContainer, {
+                maxFiles: 1,
+                accept: 'image/*,.pdf'
+            });
+        }
+
+        async function processBankTransfer(visitId) {
+            const modal = document.querySelector('.modal');
+            const bankRef = modal.querySelector('#bank-reference').value;
+            const visit = visits.find(v => v.id === visitId);
+            
+            if (!bankRef.trim()) {
+                showError('Please enter bank reference number');
+                return;
+            }
+            
+            try {
+                showLoading('Recording bank transfer...');
+                
+                const paymentData = {
+                    clientId: visit.clientId,
+                    bookingId: visit.bookingId,
+                    amount: visit.amount,
+                    bankReference: bankRef,
+                    receiptPath: 'uploaded_receipt_' + Date.now() // In real implementation, get from file upload
+                };
+                
+                const response = await apiClient.createBankTransferPayment(paymentData);
+                
+                if (response.success) {
+                    showSuccess(`Bank transfer recorded for ${visit.client}. Awaiting confirmation.`);
+                    modal.remove();
+                    await refreshAllData();
+                } else {
+                    showError('Failed to record bank transfer: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Bank transfer error:', error);
+                showError('Failed to record bank transfer. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function confirmPayment(visitId) {
+            const visit = visits.find(v => v.id === visitId);
+            if (!visit) return;
+            
+            if (confirm(`Confirm bank transfer received from ${visit.client}?`)) {
+                visit.paymentStatus = 'paid';
+                showNotification(`Payment confirmed for ${visit.client}`);
+                renderPaymentPending();
+                renderCompleted();
+            }
+        }
+
+        function markNoShow(bookingId) {
+            const booking = todaysBookings.find(b => b.id === bookingId);
+            if (!booking) return;
+            
+            if (confirm(`Mark ${booking.client} as no-show?`)) {
+                booking.status = 'no-show';
+                showNotification(`${booking.client} marked as no-show`);
+                renderBookings();
+                updateStats();
+            }
+        }
+
+        function openWalkInModal() {
+            document.getElementById('walkin-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function showNotification(message) {
+            // Simple notification - in real app would use toast/notification system
+            alert(message);
+        }
+
+        async function addVisitNotes(visitId) {
+            const visit = visits.find(v => v.id === visitId);
+            if (!visit) return;
+            
+            const notes = prompt(`Add notes for ${visit.client}:`, visit.notes || '');
+            if (notes !== null && notes.trim() !== '') {
+                try {
+                    showLoading('Adding notes...');
+                    const response = await apiClient.addVisitNote(visitId, {
+                        noteText: notes,
+                        noteType: 'General'
+                    });
+                    
+                    if (response.success) {
+                        showSuccess('Notes updated successfully');
+                        await refreshAllData();
+                    } else {
+                        showError('Failed to add notes: ' + response.message);
+                    }
+                } catch (error) {
+                    console.error('Add notes error:', error);
+                    showError('Failed to add notes. Please try again.');
+                } finally {
+                    hideLoading();
+                }
+            }
+        }
+
+        function viewVisitDetails(visitId) {
+            const visit = visits.find(v => v.id === visitId);
+            if (!visit) return;
+            
+            showNotification(`Visit details for ${visit.client}\nService: ${visit.service}\nStatus: ${visit.status}\nNotes: ${visit.notes || 'No notes'}`);
+        }
+
+        function printReceipt(visitId) {
+            const visit = visits.find(v => v.id === visitId);
+            if (!visit) return;
+            
+            showNotification(`Receipt printed for ${visit.client} - ₦${visit.amount.toLocaleString()}`);
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        // Walk-in form handler
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add form submission handler
+            const walkinForm = document.getElementById('walkin-form');
+            if (walkinForm) {
+                walkinForm.addEventListener('submit', handleWalkInSubmit);
+            }
+            
+            // Initialize data
+            refreshAllData();
+        });
+
+        async function handleWalkInSubmit(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const walkInData = {
+                clientName: formData.get('clientName'),
+                clientEmail: formData.get('clientEmail') || '',
+                clientPhone: formData.get('clientPhone'),
+                serviceId: parseInt(formData.get('service')),
+                staffId: parseInt(formData.get('staff'))
+            };
+            
+            try {
+                showLoading('Creating walk-in visit...');
+                const response = await apiClient.createWalkInVisit(walkInData);
+                
+                if (response.success) {
+                    showSuccess(`Walk-in visit created for ${walkInData.clientName}`);
+                    closeModal();
+                    event.target.reset();
+                    await refreshAllData();
+                } else {
+                    showError('Failed to create walk-in visit: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Walk-in creation error:', error);
+                showError('Failed to create walk-in visit. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

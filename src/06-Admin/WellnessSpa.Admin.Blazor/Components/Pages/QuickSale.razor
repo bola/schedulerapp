@@ -1,0 +1,706 @@
+@page "/quick-sale"
+@using Microsoft.AspNetCore.Authorization
+@using WellnessSpa.Admin.Blazor.Services
+@using WellnessSpa.Business.DTOs
+@attribute [Authorize]
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Quick Sale - Wellness Spa Admin</PageTitle>
+
+<div class="quicksale-container">
+    <div class="page-header">
+        <div class="header-content">
+            <h1 class="page-title">🛒 Quick Sale Terminal</h1>
+            <p class="page-subtitle">Fast checkout for walk-in clients and retail purchases</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" @onclick="ClearCart">
+                <span class="btn-icon">🗑️</span>
+                Clear Cart
+            </button>
+            <button class="btn btn-primary" @onclick="ProcessSale" disabled="@(!hasItems)">
+                <span class="btn-icon">💳</span>
+                Process Sale - $@cartTotal.ToString("F2")
+            </button>
+        </div>
+    </div>
+
+    <div class="quicksale-layout">
+        <!-- Product Categories -->
+        <div class="categories-panel">
+            <h3 class="panel-title">Categories</h3>
+            <div class="category-buttons">
+                @foreach (var category in categories)
+                {
+                    <button class="category-btn @(selectedCategory == category ? "active" : "")" 
+                            @onclick="() => SelectCategory(category)">
+                        <span class="category-icon">@GetCategoryIcon(category)</span>
+                        <span class="category-name">@category</span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-panel">
+            <h3 class="panel-title">@selectedCategory</h3>
+            <div class="products-grid">
+                @foreach (var product in GetProductsByCategory(selectedCategory))
+                {
+                    <div class="product-card" @onclick="() => AddToCart(product)">
+                        <div class="product-info">
+                            <div class="product-name">@product.Name</div>
+                            <div class="product-price">$@product.Price.ToString("F2")</div>
+                        </div>
+                        <div class="product-stock">
+                            Stock: @product.Stock
+                        </div>
+                        <div class="add-indicator">
+                            <span class="add-icon">➕</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Shopping Cart -->
+        <div class="cart-panel">
+            <h3 class="panel-title">Shopping Cart</h3>
+            <div class="cart-items">
+                @if (!cartItems.Any())
+                {
+                    <div class="empty-cart">
+                        <div class="empty-icon">🛒</div>
+                        <div class="empty-text">Cart is empty</div>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var item in cartItems)
+                    {
+                        <div class="cart-item">
+                            <div class="item-details">
+                                <div class="item-name">@item.Name</div>
+                                <div class="item-price">$@item.Price.ToString("F2")</div>
+                            </div>
+                            <div class="item-quantity">
+                                <button class="qty-btn" @onclick="() => DecreaseQuantity(item)">-</button>
+                                <span class="qty-value">@item.Quantity</span>
+                                <button class="qty-btn" @onclick="() => IncreaseQuantity(item)">+</button>
+                            </div>
+                            <div class="item-total">$@((item.Price * item.Quantity).ToString("F2"))</div>
+                            <button class="remove-btn" @onclick="() => RemoveFromCart(item)">✕</button>
+                        </div>
+                    }
+                }
+            </div>
+
+            @if (hasItems)
+            {
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span>$@cartSubtotal.ToString("F2")</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (8.5%):</span>
+                        <span>$@cartTax.ToString("F2")</span>
+                    </div>
+                    <div class="summary-row total-row">
+                        <span>Total:</span>
+                        <span>$@cartTotal.ToString("F2")</span>
+                    </div>
+                </div>
+
+                <div class="payment-section">
+                    <h4 class="payment-title">Payment Method</h4>
+                    <div class="payment-methods">
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="cash" @onchange="@(() => selectedPayment = "cash")" checked="@(selectedPayment == "cash")" />
+                            <span class="payment-icon">💵</span>
+                            <span class="payment-label">Cash</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="card" @onchange="@(() => selectedPayment = "card")" checked="@(selectedPayment == "card")" />
+                            <span class="payment-icon">💳</span>
+                            <span class="payment-label">Card</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="digital" @onchange="@(() => selectedPayment = "digital")" checked="@(selectedPayment == "digital")" />
+                            <span class="payment-icon">📱</span>
+                            <span class="payment-label">Digital</span>
+                        </label>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+.quicksale-container {
+    padding: 2rem;
+    background: #0f0f0f;
+    min-height: 100vh;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #333;
+}
+
+.header-content {
+    flex: 1;
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 0.5rem 0;
+}
+
+.page-subtitle {
+    color: #888;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #ff1493, #ff6b9d);
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #e6127e, #ff5a90);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 20, 147, 0.3);
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ccc;
+    border: 1px solid #444;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #666;
+}
+
+.quicksale-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr 350px;
+    gap: 2rem;
+    height: calc(100vh - 200px);
+}
+
+.categories-panel,
+.products-panel,
+.cart-panel {
+    background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 1.5rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-title {
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 1rem 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #444;
+}
+
+.category-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.category-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #444;
+    border-radius: 8px;
+    color: #ccc;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+}
+
+.category-btn:hover,
+.category-btn.active {
+    background: rgba(255, 20, 147, 0.1);
+    border-color: #ff1493;
+    color: #ff1493;
+}
+
+.category-icon {
+    font-size: 1.2rem;
+}
+
+.category-name {
+    font-weight: 500;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.product-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 120px;
+}
+
+.product-card:hover {
+    background: rgba(255, 20, 147, 0.1);
+    border-color: #ff1493;
+    transform: translateY(-2px);
+}
+
+.product-info {
+    flex: 1;
+}
+
+.product-name {
+    color: #fff;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.2;
+}
+
+.product-price {
+    color: #ff1493;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.product-stock {
+    color: #888;
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+}
+
+.add-indicator {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.product-card:hover .add-indicator {
+    opacity: 1;
+}
+
+.add-icon {
+    color: #2ecc71;
+    font-size: 1.2rem;
+}
+
+.cart-items {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+}
+
+.empty-cart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: #888;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+.empty-text {
+    font-size: 1.1rem;
+}
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+}
+
+.item-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.item-name {
+    color: #fff;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.item-price {
+    color: #888;
+    font-size: 0.8rem;
+}
+
+.item-quantity {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.qty-btn {
+    background: rgba(255, 20, 147, 0.2);
+    border: 1px solid rgba(255, 20, 147, 0.3);
+    color: #ff1493;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.qty-btn:hover {
+    background: rgba(255, 20, 147, 0.3);
+}
+
+.qty-value {
+    color: #fff;
+    font-weight: 500;
+    min-width: 20px;
+    text-align: center;
+}
+
+.item-total {
+    color: #2ecc71;
+    font-weight: 600;
+}
+
+.remove-btn {
+    background: rgba(231, 76, 60, 0.2);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+    color: #e74c3c;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.8rem;
+}
+
+.remove-btn:hover {
+    background: rgba(231, 76, 60, 0.3);
+}
+
+.cart-summary {
+    border-top: 1px solid #444;
+    padding-top: 1rem;
+    margin-bottom: 1rem;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    color: #ccc;
+}
+
+.total-row {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #fff;
+    border-top: 1px solid #444;
+    padding-top: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.payment-section {
+    border-top: 1px solid #444;
+    padding-top: 1rem;
+}
+
+.payment-title {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 500;
+    margin: 0 0 0.75rem 0;
+}
+
+.payment-methods {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.payment-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #444;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.payment-option:hover,
+.payment-option:has(input:checked) {
+    background: rgba(255, 20, 147, 0.1);
+    border-color: #ff1493;
+    color: #ff1493;
+}
+
+.payment-option input {
+    display: none;
+}
+
+.payment-icon {
+    font-size: 1.2rem;
+}
+
+.payment-label {
+    color: #ccc;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.payment-option:hover .payment-label,
+.payment-option:has(input:checked) .payment-label {
+    color: #ff1493;
+}
+
+@@media (max-width: 1200px) {
+    .quicksale-layout {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto 1fr;
+    }
+    
+    .categories-panel {
+        grid-column: 1 / -1;
+    }
+    
+    .category-buttons {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}
+
+@@media (max-width: 768px) {
+    .quicksale-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr;
+    }
+    
+    .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+}
+</style>
+
+@code {
+    private string selectedCategory = "Services";
+    private string selectedPayment = "card";
+    private List<CartItem> cartItems = new();
+    private List<string> categories = new() { "Services", "Products", "Packages", "Gift Cards" };
+
+    private bool hasItems => cartItems.Any();
+    private decimal cartSubtotal => cartItems.Sum(i => i.Price * i.Quantity);
+    private decimal cartTax => cartSubtotal * 0.085m;
+    private decimal cartTotal => cartSubtotal + cartTax;
+
+    public class CartItem
+    {
+        public string Name { get; set; } = "";
+        public decimal Price { get; set; }
+        public int Quantity { get; set; } = 1;
+        public int Stock { get; set; }
+    }
+
+    public class Product
+    {
+        public string Name { get; set; } = "";
+        public decimal Price { get; set; }
+        public int Stock { get; set; }
+        public string Category { get; set; } = "";
+    }
+
+    private string GetCategoryIcon(string category) => category switch
+    {
+        "Services" => "✨",
+        "Products" => "🧴",
+        "Packages" => "📦", 
+        "Gift Cards" => "🎁",
+        _ => "📂"
+    };
+
+    private void SelectCategory(string category)
+    {
+        selectedCategory = category;
+    }
+
+    private List<Product> GetProductsByCategory(string category)
+    {
+        return category switch
+        {
+            "Services" => new List<Product>
+            {
+                new() { Name = "Swedish Massage", Price = 85, Stock = 999, Category = "Services" },
+                new() { Name = "Deep Tissue", Price = 95, Stock = 999, Category = "Services" },
+                new() { Name = "Hot Stone", Price = 110, Stock = 999, Category = "Services" },
+                new() { Name = "Aromatherapy", Price = 75, Stock = 999, Category = "Services" },
+                new() { Name = "Reflexology", Price = 65, Stock = 999, Category = "Services" },
+                new() { Name = "Facial", Price = 70, Stock = 999, Category = "Services" }
+            },
+            "Products" => new List<Product>
+            {
+                new() { Name = "Massage Oil", Price = 25, Stock = 15, Category = "Products" },
+                new() { Name = "Face Cream", Price = 35, Stock = 8, Category = "Products" },
+                new() { Name = "Body Lotion", Price = 20, Stock = 12, Category = "Products" },
+                new() { Name = "Essential Oil", Price = 18, Stock = 20, Category = "Products" },
+                new() { Name = "Spa Candle", Price = 15, Stock = 25, Category = "Products" },
+                new() { Name = "Bath Salt", Price = 12, Stock = 18, Category = "Products" }
+            },
+            "Packages" => new List<Product>
+            {
+                new() { Name = "Relaxation Bundle", Price = 199, Stock = 999, Category = "Packages" },
+                new() { Name = "Couples Package", Price = 299, Stock = 999, Category = "Packages" },
+                new() { Name = "Wellness Journey", Price = 349, Stock = 999, Category = "Packages" }
+            },
+            "Gift Cards" => new List<Product>
+            {
+                new() { Name = "$50 Gift Card", Price = 50, Stock = 999, Category = "Gift Cards" },
+                new() { Name = "$100 Gift Card", Price = 100, Stock = 999, Category = "Gift Cards" },
+                new() { Name = "$200 Gift Card", Price = 200, Stock = 999, Category = "Gift Cards" }
+            },
+            _ => new List<Product>()
+        };
+    }
+
+    private void AddToCart(Product product)
+    {
+        var existingItem = cartItems.FirstOrDefault(i => i.Name == product.Name);
+        if (existingItem != null)
+        {
+            if (existingItem.Quantity < product.Stock)
+            {
+                existingItem.Quantity++;
+            }
+        }
+        else
+        {
+            cartItems.Add(new CartItem 
+            { 
+                Name = product.Name, 
+                Price = product.Price, 
+                Stock = product.Stock 
+            });
+        }
+    }
+
+    private void IncreaseQuantity(CartItem item)
+    {
+        if (item.Quantity < item.Stock)
+        {
+            item.Quantity++;
+        }
+    }
+
+    private void DecreaseQuantity(CartItem item)
+    {
+        if (item.Quantity > 1)
+        {
+            item.Quantity--;
+        }
+        else
+        {
+            RemoveFromCart(item);
+        }
+    }
+
+    private void RemoveFromCart(CartItem item)
+    {
+        cartItems.Remove(item);
+    }
+
+    private void ClearCart()
+    {
+        cartItems.Clear();
+    }
+
+    private async Task ProcessSale()
+    {
+        if (hasItems)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Processing sale of ${cartTotal:F2} via {selectedPayment}. This would integrate with payment processing.");
+            ClearCart();
+        }
+    }
+}

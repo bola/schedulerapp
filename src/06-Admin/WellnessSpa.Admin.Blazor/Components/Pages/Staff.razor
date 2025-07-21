@@ -1,0 +1,448 @@
+@page "/staff"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@using WellnessSpa.Admin.Blazor.Services
+@using WellnessSpa.Business.DTOs
+@inject WellnessSpa.Admin.Blazor.Services.StaffService StaffService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Staff - Wellness Spa Admin</PageTitle>
+
+<div class="staff-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1>Staff Management</h1>
+            <p class="page-description">Manage your team, track performance, and schedule availability</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" @onclick="OpenAddStaffModal">
+                <span class="btn-icon">👨‍💼</span>
+                Add Staff Member
+            </button>
+            <button class="btn btn-secondary" @onclick="OpenScheduleView">
+                <span class="btn-icon">📅</span>
+                Schedule View
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <div class="stat-number">@totalStaff</div>
+                <div class="stat-label">Total Staff</div>
+                <div class="stat-change positive">+2 this month</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <div class="stat-number">@activeStaff</div>
+                <div class="stat-label">Active</div>
+                <div class="stat-change">Currently working</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-number">@averageUtilization%</div>
+                <div class="stat-label">Avg Utilization</div>
+                <div class="stat-change positive">+5% this week</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-content">
+                <div class="stat-number">@averageRating</div>
+                <div class="stat-label">Avg Rating</div>
+                <div class="stat-change positive">Client feedback</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search staff by name, role, or specialty..." 
+                   @bind="searchQuery" @oninput="OnSearchChanged" />
+        </div>
+        <div class="filter-group">
+            <select class="filter-select" @bind="selectedDepartment">
+                <option value="">All Departments</option>
+                <option value="Massage">Massage Therapy</option>
+                <option value="Aesthetics">Aesthetics</option>
+                <option value="Wellness">Wellness</option>
+                <option value="Nail">Nail Care</option>
+                <option value="Admin">Administration</option>
+            </select>
+            <select class="filter-select" @bind="selectedStatus">
+                <option value="">All Status</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="OnLeave">On Leave</option>
+                <option value="Busy">Busy</option>
+            </select>
+            <select class="filter-select" @bind="selectedSortBy">
+                <option value="Name">Sort by Name</option>
+                <option value="Role">Sort by Role</option>
+                <option value="Rating">Sort by Rating</option>
+                <option value="Utilization">Sort by Utilization</option>
+            </select>
+            <button class="btn btn-secondary" @onclick="ResetFilters">
+                <span class="btn-icon">🔄</span>
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Staff Grid -->
+    <div class="staff-grid">
+        @foreach (var staff in paginatedStaff)
+        {
+            <div class="staff-card @GetStaffStatusClass(staff.Status)">
+                <div class="staff-header">
+                    <div class="staff-avatar">
+                        <img src="@GetStaffAvatarUrl(staff)" alt="@staff.FirstName @staff.LastName" />
+                        <div class="status-indicator @GetStaffStatusClass(staff.Status)"></div>
+                    </div>
+                    <div class="staff-info">
+                        <h3 class="staff-name">@staff.FirstName @staff.LastName</h3>
+                        <p class="staff-role">@staff.Role</p>
+                        <p class="staff-department">@staff.Department</p>
+                    </div>
+                    <div class="staff-actions">
+                        <button class="btn btn-sm btn-outline" @onclick="() => ViewStaff(staff)">
+                            <span class="btn-icon">👁️</span>
+                        </button>
+                        <button class="btn btn-sm btn-outline" @onclick="() => EditStaff(staff)">
+                            <span class="btn-icon">✏️</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="staff-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Rating</div>
+                        <div class="stat-value">
+                            <div class="rating-stars">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <span class="star @(i <= staff.Rating ? "filled" : "")">⭐</span>
+                                }
+                            </div>
+                            <span class="rating-number">@staff.Rating.ToString("0.0")</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Utilization</div>
+                        <div class="stat-value">
+                            <div class="utilization-bar">
+                                <div class="utilization-fill" style="width: @(staff.UtilizationRate)%"></div>
+                            </div>
+                            <span class="utilization-text">@(staff.UtilizationRate)%</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Clients</div>
+                        <div class="stat-value">@staff.TotalClients</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Revenue</div>
+                        <div class="stat-value">₦@staff.MonthlyRevenue.ToString("N0")</div>
+                    </div>
+                </div>
+
+                <div class="staff-specialties">
+                    <div class="specialties-label">Specialties:</div>
+                    <div class="specialties-list">
+                        @foreach (var specialty in staff.Specialties.Split(',').Take(3))
+                        {
+                            <span class="specialty-tag">@specialty.Trim()</span>
+                        }
+                        @if (staff.Specialties.Split(',').Length > 3)
+                        {
+                            <span class="specialty-tag more">+@(staff.Specialties.Split(',').Length - 3) more</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="staff-availability">
+                    <div class="availability-label">Today's Schedule:</div>
+                    <div class="availability-info">
+                        @if (staff.IsAvailable)
+                        {
+                            <span class="availability-status available">
+                                <span class="availability-icon">✅</span>
+                                Available (@staff.WorkingHours)
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="availability-status unavailable">
+                                <span class="availability-icon">❌</span>
+                                @staff.UnavailableReason
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="staff-footer">
+                    <button class="btn btn-sm btn-primary" @onclick="() => ViewSchedule(staff)">
+                        <span class="btn-icon">📅</span>
+                        Schedule
+                    </button>
+                    <button class="btn btn-sm btn-secondary" @onclick="() => ViewPerformance(staff)">
+                        <span class="btn-icon">📊</span>
+                        Performance
+                    </button>
+                    <button class="btn btn-sm btn-outline" @onclick="() => ContactStaff(staff)">
+                        <span class="btn-icon">📱</span>
+                        Contact
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Showing @((currentPage - 1) * pageSize + 1) to @Math.Min(currentPage * pageSize, filteredStaff.Count) of @filteredStaff.Count staff members
+        </div>
+        <div class="pagination-controls">
+            <button class="btn btn-pagination" @onclick="PreviousPage" disabled="@(currentPage == 1)">
+                ← Previous
+            </button>
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <button class="btn btn-pagination @(i == currentPage ? "active" : "")" @onclick="() => GoToPage(i)">
+                    @i
+                </button>
+            }
+            <button class="btn btn-pagination" @onclick="NextPage" disabled="@(currentPage == totalPages)">
+                Next →
+            </button>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-overlay">
+            <div class="loading-spinner">Loading staff...</div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<StaffDto> staff = new();
+    private List<StaffDto> filteredStaff = new();
+    private List<StaffDto> paginatedStaff = new();
+    private bool isLoading = true;
+    private string searchQuery = "";
+    private string selectedDepartment = "";
+    private string selectedStatus = "";
+    private string selectedSortBy = "Name";
+    private int currentPage = 1;
+    private int pageSize = 12;
+    private int totalPages = 1;
+
+    // Stats
+    private int totalStaff = 0;
+    private int activeStaff = 0;
+    private int averageUtilization = 0;
+    private double averageRating = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStaff();
+    }
+
+    private async Task LoadStaff()
+    {
+        try
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            // Try to load real data
+            staff = await StaffService.GetStaffAsync();
+            
+            if (staff.Any())
+            {
+                // Real data loaded
+                UpdateStats();
+                ApplyFilters();
+            }
+            else
+            {
+                // Load demo data
+                LoadDemoData();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading staff: {ex.Message}");
+            LoadDemoData();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void LoadDemoData()
+    {
+        staff = new List<StaffDto>
+        {
+            new() { StaffId = 1, FirstName = "Maria", LastName = "Santos", Role = "Senior Massage Therapist", Department = "Massage", Email = "maria.santos@wellness.com", PhoneNumber = "+234 901 234 5678", Status = "Active", Rating = 4.8, UtilizationRate = 85, TotalClients = 156, MonthlyRevenue = 850000, Specialties = "Deep Tissue, Swedish, Hot Stone", IsAvailable = true, WorkingHours = "9:00 AM - 5:00 PM", UnavailableReason = "" },
+            new() { StaffId = 2, FirstName = "Lisa", LastName = "Chen", Role = "Aesthetician", Department = "Aesthetics", Email = "lisa.chen@wellness.com", PhoneNumber = "+234 902 345 6789", Status = "Active", Rating = 4.9, UtilizationRate = 92, TotalClients = 203, MonthlyRevenue = 1200000, Specialties = "Facial Treatments, Chemical Peels, Microdermabrasion", IsAvailable = true, WorkingHours = "10:00 AM - 6:00 PM", UnavailableReason = "" },
+            new() { StaffId = 3, FirstName = "Carlos", LastName = "Martinez", Role = "Massage Therapist", Department = "Massage", Email = "carlos.martinez@wellness.com", PhoneNumber = "+234 903 456 7890", Status = "Busy", Rating = 4.6, UtilizationRate = 78, TotalClients = 124, MonthlyRevenue = 720000, Specialties = "Sports Massage, Trigger Point, Rehabilitation", IsAvailable = false, WorkingHours = "8:00 AM - 4:00 PM", UnavailableReason = "In session until 3:00 PM" },
+            new() { StaffId = 4, FirstName = "Sophie", LastName = "Anderson", Role = "Aromatherapist", Department = "Wellness", Email = "sophie.anderson@wellness.com", PhoneNumber = "+234 904 567 8901", Status = "Active", Rating = 4.7, UtilizationRate = 88, TotalClients = 98, MonthlyRevenue = 650000, Specialties = "Aromatherapy, Reflexology, Prenatal Massage", IsAvailable = true, WorkingHours = "11:00 AM - 7:00 PM", UnavailableReason = "" },
+            new() { StaffId = 5, FirstName = "Ana", LastName = "Rodriguez", Role = "Nail Technician", Department = "Nail", Email = "ana.rodriguez@wellness.com", PhoneNumber = "+234 905 678 9012", Status = "Active", Rating = 4.5, UtilizationRate = 75, TotalClients = 187, MonthlyRevenue = 480000, Specialties = "Manicure, Pedicure, Nail Art, Gel Polish", IsAvailable = true, WorkingHours = "9:00 AM - 5:00 PM", UnavailableReason = "" },
+            new() { StaffId = 6, FirstName = "Isabella", LastName = "Garcia", Role = "Body Therapist", Department = "Wellness", Email = "isabella.garcia@wellness.com", PhoneNumber = "+234 906 789 0123", Status = "OnLeave", Rating = 4.4, UtilizationRate = 0, TotalClients = 89, MonthlyRevenue = 0, Specialties = "Body Wraps, Scrubs, Cellulite Treatment", IsAvailable = false, WorkingHours = "N/A", UnavailableReason = "On maternity leave" },
+            new() { StaffId = 7, FirstName = "Elena", LastName = "Petrov", Role = "Massage Therapist", Department = "Massage", Email = "elena.petrov@wellness.com", PhoneNumber = "+234 907 890 1234", Status = "Active", Rating = 4.8, UtilizationRate = 82, TotalClients = 145, MonthlyRevenue = 780000, Specialties = "Hot Stone, Couples Massage, Relaxation", IsAvailable = true, WorkingHours = "10:00 AM - 6:00 PM", UnavailableReason = "" },
+            new() { StaffId = 8, FirstName = "Nina", LastName = "Volkov", Role = "Eyebrow Specialist", Department = "Aesthetics", Email = "nina.volkov@wellness.com", PhoneNumber = "+234 908 901 2345", Status = "Active", Rating = 4.9, UtilizationRate = 90, TotalClients = 234, MonthlyRevenue = 420000, Specialties = "Eyebrow Threading, Microblading, Lash Extensions", IsAvailable = true, WorkingHours = "9:00 AM - 5:00 PM", UnavailableReason = "" }
+        };
+        
+        UpdateStats();
+        ApplyFilters();
+    }
+
+    private void UpdateStats()
+    {
+        totalStaff = staff.Count;
+        activeStaff = staff.Count(s => s.Status == "Active");
+        averageUtilization = (int)staff.Where(s => s.Status != "OnLeave").Average(s => s.UtilizationRate);
+        averageRating = staff.Average(s => s.Rating);
+    }
+
+    private void ApplyFilters()
+    {
+        filteredStaff = staff.Where(s => 
+            (string.IsNullOrEmpty(searchQuery) || 
+             s.FirstName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             s.LastName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             s.Role.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             s.Specialties.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrEmpty(selectedDepartment) || s.Department == selectedDepartment) &&
+            (string.IsNullOrEmpty(selectedStatus) || s.Status == selectedStatus)
+        ).ToList();
+
+        // Apply sorting
+        filteredStaff = selectedSortBy switch
+        {
+            "Name" => filteredStaff.OrderBy(s => s.FirstName).ToList(),
+            "Role" => filteredStaff.OrderBy(s => s.Role).ToList(),
+            "Rating" => filteredStaff.OrderByDescending(s => s.Rating).ToList(),
+            "Utilization" => filteredStaff.OrderByDescending(s => s.UtilizationRate).ToList(),
+            _ => filteredStaff
+        };
+
+        totalPages = (int)Math.Ceiling((double)filteredStaff.Count / pageSize);
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private void UpdatePagination()
+    {
+        var startIndex = (currentPage - 1) * pageSize;
+        paginatedStaff = filteredStaff.Skip(startIndex).Take(pageSize).ToList();
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? "";
+        ApplyFilters();
+    }
+
+    private void ResetFilters()
+    {
+        searchQuery = "";
+        selectedDepartment = "";
+        selectedStatus = "";
+        selectedSortBy = "Name";
+        ApplyFilters();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagination();
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagination();
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        currentPage = page;
+        UpdatePagination();
+    }
+
+    private string GetStaffStatusClass(string status)
+    {
+        return status.ToLower() switch
+        {
+            "active" => "status-active",
+            "inactive" => "status-inactive",
+            "onleave" => "status-onleave",
+            "busy" => "status-busy",
+            _ => "status-default"
+        };
+    }
+
+    private string GetStaffAvatarUrl(StaffDto staff)
+    {
+        // In a real app, this would return the actual avatar URL
+        return $"https://ui-avatars.com/api/?name={staff.FirstName}+{staff.LastName}&background=ff1493&color=fff&size=80";
+    }
+
+    private async Task OpenAddStaffModal()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Add Staff modal will be implemented soon!");
+    }
+
+    private async Task OpenScheduleView()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Schedule view will be implemented soon!");
+    }
+
+    private async Task ViewStaff(StaffDto staff)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"View details for {staff.FirstName} {staff.LastName}");
+    }
+
+    private async Task EditStaff(StaffDto staff)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Edit {staff.FirstName} {staff.LastName}");
+    }
+
+    private async Task ViewSchedule(StaffDto staff)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"View schedule for {staff.FirstName} {staff.LastName}");
+    }
+
+    private async Task ViewPerformance(StaffDto staff)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"View performance for {staff.FirstName} {staff.LastName}");
+    }
+
+    private async Task ContactStaff(StaffDto staff)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Contact {staff.FirstName} {staff.LastName}");
+    }
+}

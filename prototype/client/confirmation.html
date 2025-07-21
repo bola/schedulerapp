@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmed - Wellness Spa</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <style>
+        .confirmation-card {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            text-align: center;
+            padding: 3rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        .confirmation-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .booking-ref {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .info-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .info-title {
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 0.5rem;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.5rem;
+        }
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem auto;
+            color: #666;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html">Book Another Appointment</a></li>
+                    <li><a href="services.html">Our Services</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Confirmation Header -->
+        <div class="confirmation-card">
+            <div class="confirmation-icon"></div>
+            <h1 style="margin-bottom: 1rem;">Booking Confirmed!</h1>
+            <p style="font-size: 1.2rem; opacity: 0.9; margin-bottom: 1rem;">
+                Your appointment has been successfully scheduled. We look forward to seeing you!
+            </p>
+            <div class="booking-ref">
+                Booking Reference: <strong>WS-2024-001234</strong>
+            </div>
+            <p style="font-size: 0.9rem; opacity: 0.8;">
+                Please save this reference number for your records
+            </p>
+        </div>
+
+        <!-- Appointment Details -->
+        <div class="info-grid">
+            <!-- Service Information -->
+            <div class="info-card">
+                <div class="info-title">Service Details</div>
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <img src="https://via.placeholder.com/80x80/007bff/ffffff?text=Massage" alt="Deep Tissue Massage" style="border-radius: 8px;">
+                    <div>
+                        <h4 style="margin: 0;">60-Minute Deep Tissue Massage</h4>
+                        <p style="color: #6c757d; margin: 0.25rem 0; font-size: 0.9rem;">
+                            Therapeutic massage targeting deep muscle tension
+                        </p>
+                        <p style="font-weight: bold; color: #28a745; margin: 0;">�25,500</p>
+                    </div>
+                </div>
+                <p><strong>Duration:</strong> 60 minutes</p>
+                <p><strong>Category:</strong> Massage Therapy</p>
+            </div>
+
+            <!-- Date & Time -->
+            <div class="info-card">
+                <div class="info-title">Appointment Schedule</div>
+                <p><strong>Date:</strong> Monday, March 15, 2024</p>
+                <p><strong>Time:</strong> 10:00 AM - 11:00 AM</p>
+                <p><strong>Timezone:</strong> West Africa Time (WAT)</p>
+                <div style="background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; padding: 0.75rem; margin-top: 1rem;">
+                    <p style="margin: 0; font-size: 0.9rem; color: #856404;">
+                        <strong>Important:</strong> Please arrive 15 minutes early for check-in
+                    </p>
+                </div>
+            </div>
+
+            <!-- Therapist Information -->
+            <div class="info-card">
+                <div class="info-title">Your Therapist</div>
+                <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+                    <img src="https://via.placeholder.com/60x60/007bff/ffffff?text=LC" alt="Lisa Chen" style="border-radius: 50%;">
+                    <div>
+                        <h4 style="margin: 0;">Lisa Chen</h4>
+                        <p style="color: #6c757d; margin: 0; font-size: 0.9rem;">Senior Massage Therapist</p>
+                        <p style="color: #6c757d; margin: 0; font-size: 0.9rem;">5+ years experience</p>
+                    </div>
+                </div>
+                <p style="font-size: 0.9rem;">
+                    <strong>Specialty:</strong> Deep Tissue & Therapeutic Massage
+                </p>
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="info-card">
+                <div class="info-title">Payment Summary</div>
+                <div style="margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Service Fee:</span>
+                        <span>�25,500</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Tip (20%):</span>
+                        <span>�5,100</span>
+                    </div>
+                    <hr style="margin: 0.75rem 0;">
+                    <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1rem; color: #28a745;">
+                        <span>Total Paid:</span>
+                        <span>�30,600</span>
+                    </div>
+                </div>
+                <div style="background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 6px; padding: 0.75rem;">
+                    <p style="margin: 0; font-size: 0.9rem; color: #155724;">
+                        <strong> Payment Confirmed</strong><br>
+                        Paid via Paystack " xxxx-1234
+                    </p>
+                </div>
+            </div>
+
+            <!-- Location & Contact -->
+            <div class="info-card">
+                <div class="info-title">Location & Contact</div>
+                <p><strong>Wellness Spa Lagos</strong></p>
+                <p style="color: #6c757d; margin: 0.5rem 0;">
+                    123 Victoria Island Road<br>
+                    Lagos Island, Lagos State<br>
+                    Nigeria
+                </p>
+                <p><strong>Phone:</strong> +234 801 234 5678</p>
+                <p><strong>Email:</strong> book@wellnessspa.ng</p>
+                <div style="margin-top: 1rem;">
+                    <a href="#" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Get Directions</a>
+                </div>
+            </div>
+
+            <!-- QR Code for Check-in -->
+            <div class="info-card">
+                <div class="info-title">Quick Check-in</div>
+                <div class="qr-code">
+                    QR Code<br>
+                    (For mobile check-in)
+                </div>
+                <p style="text-align: center; color: #6c757d; font-size: 0.9rem; margin: 0;">
+                    Show this QR code at reception for faster check-in
+                </p>
+            </div>
+        </div>
+
+        <!-- What Happens Next -->
+        <div class="card" style="margin-top: 2rem;">
+            <h3 style="color: #007bff; margin-bottom: 1.5rem;">What Happens Next?</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div style="display: flex; gap: 1rem;">
+                    <div style="width: 40px; height: 40px; background-color: #007bff; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">1</div>
+                    <div>
+                        <h5 style="margin: 0 0 0.5rem 0;">Confirmation Email</h5>
+                        <p style="margin: 0; color: #6c757d; font-size: 0.9rem;">
+                            Check your email for a detailed confirmation with all appointment information.
+                        </p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <div style="width: 40px; height: 40px; background-color: #28a745; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">2</div>
+                    <div>
+                        <h5 style="margin: 0 0 0.5rem 0;">Reminder Notifications</h5>
+                        <p style="margin: 0; color: #6c757d; font-size: 0.9rem;">
+                            We'll send you reminders 24 hours and 1 hour before your appointment.
+                        </p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <div style="width: 40px; height: 40px; background-color: #ffc107; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">3</div>
+                    <div>
+                        <h5 style="margin: 0 0 0.5rem 0;">Preparation Instructions</h5>
+                        <p style="margin: 0; color: #6c757d; font-size: 0.9rem;">
+                            Remember to arrive with a clean, makeup-free face as agreed in your consent form.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div style="display: flex; gap: 1rem; justify-content: center; margin: 3rem 0; flex-wrap: wrap;">
+            <a href="index.html" class="btn btn-primary">Book Another Appointment</a>
+            <button class="btn btn-secondary" onclick="window.print()">Print Confirmation</button>
+            <button class="btn btn-secondary" onclick="addToCalendar()">Add to Calendar</button>
+            <a href="contact.html" class="btn btn-secondary">Contact Us</a>
+        </div>
+
+        <!-- Policies Reminder -->
+        <div class="card" style="background-color: #fff3cd; border: 1px solid #ffeaa7;">
+            <h4 style="color: #856404; margin-bottom: 1rem;">Important Reminders</h4>
+            <ul style="color: #856404; margin: 0; padding-left: 1.5rem;">
+                <li style="margin-bottom: 0.5rem;">
+                    <strong>Face Preparation:</strong> Ensure your face is clean and free of makeup, oils, lotion, eyeliner, and sunscreen. Additional �4,500 fee applies if not prepared.
+                </li>
+                <li style="margin-bottom: 0.5rem;">
+                    <strong>Health Policy:</strong> If you have cold symptoms on the day of your appointment, it will be canceled and rescheduled.
+                </li>
+                <li style="margin-bottom: 0.5rem;">
+                    <strong>Cancellation:</strong> Please provide at least 24 hours notice for cancellations to avoid charges.
+                </li>
+                <li>
+                    <strong>Arrival Time:</strong> Please arrive 15 minutes early for check-in and preparation.
+                </li>
+            </ul>
+        </div>
+    </main>
+
+    <script>
+        function addToCalendar() {
+            // Create calendar event details
+            const startDate = new Date('2024-03-15T10:00:00');
+            const endDate = new Date('2024-03-15T11:00:00');
+            
+            // Format for Google Calendar URL
+            const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=Deep+Tissue+Massage+Appointment&dates=${startDate.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}/${endDate.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}&details=60-Minute+Deep+Tissue+Massage+with+Lisa+Chen+at+Wellness+Spa+Lagos&location=123+Victoria+Island+Road,+Lagos+Island,+Lagos+State,+Nigeria&sf=true&output=xml`;
+            
+            // Open Google Calendar
+            window.open(googleCalendarUrl, '_blank');
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+        
+        // Auto-generate booking reference on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // This would be generated by the backend in a real application
+            const bookingRef = 'WS-' + new Date().getFullYear() + '-' + Math.floor(Math.random() * 900000 + 100000);
+            document.querySelector('.booking-ref strong').textContent = bookingRef;
+        });
+    </script>
+</body>
+</html>

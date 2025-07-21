@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using WellnessSpa.API.Controllers.Base;
 using WellnessSpa.API.Controllers.Common;
+using WellnessSpa.API.Controllers.Services;
 using WellnessSpa.API.Interfaces.Common;
 using WellnessSpa.API.Interfaces.Controllers;
 using WellnessSpa.Core.Entities.Clients;
@@ -13,7 +14,8 @@ namespace WellnessSpa.API.Controllers.Controllers
     {
         private readonly IClientService _clientService;
 
-        public ClientController(IClientService clientService)
+        public ClientController(IClientService clientService, ITenantContext tenantContext) 
+            : base(tenantContext)
         {
             _clientService = clientService;
         }

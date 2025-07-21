@@ -1,0 +1,288 @@
+@page "/visits"
+@using Microsoft.AspNetCore.Authorization
+@using WellnessSpa.Admin.Blazor.Services
+@using WellnessSpa.Business.DTOs
+@attribute [Authorize]
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Visits - Wellness Spa Admin</PageTitle>
+
+<div class="visits-container">
+    <div class="page-header">
+        <div class="header-content">
+            <h1 class="page-title">🏥 Visit Management</h1>
+            <p class="page-subtitle">Track and manage client visits and service completions</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" @onclick="ShowAddVisitModal">
+                <span class="btn-icon">➕</span>
+                Record Visit
+            </button>
+        </div>
+    </div>
+
+    <!-- Visit Stats -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-content">
+                <div class="stat-number">24</div>
+                <div class="stat-label">Today's Visits</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-content">
+                <div class="stat-number">18</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-content">
+                <div class="stat-number">6</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+                <div class="stat-number">$2,840</div>
+                <div class="stat-label">Today's Revenue</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visit Filters -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <input type="text" class="filter-input" placeholder="Search visits..." @bind="searchTerm" />
+        </div>
+        <div class="filter-group">
+            <select class="filter-select" @bind="selectedStatus">
+                <option value="">All Statuses</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="no-show">No Show</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <input type="date" class="filter-input" @bind="selectedDate" />
+        </div>
+    </div>
+
+    <!-- Visits List -->
+    <div class="visits-grid">
+        <div class="grid-header">
+            <div class="grid-cell">Time</div>
+            <div class="grid-cell">Client</div>
+            <div class="grid-cell">Services</div>
+            <div class="grid-cell">Staff</div>
+            <div class="grid-cell">Status</div>
+            <div class="grid-cell">Duration</div>
+            <div class="grid-cell">Total</div>
+            <div class="grid-cell">Actions</div>
+        </div>
+
+        @for (int i = 1; i <= 15; i++)
+        {
+            <div class="visit-row">
+                <div class="grid-cell time-cell">
+                    <div class="visit-time">@(DateTime.Now.AddHours(i-10).ToString("HH:mm"))</div>
+                    <div class="visit-date">@DateTime.Now.ToString("MMM dd")</div>
+                </div>
+                <div class="grid-cell client-cell">
+                    <div class="client-info">
+                        <div class="client-name">@($"Client {i}")</div>
+                        <div class="client-phone">+1 (555) 000-00@(i.ToString("00"))</div>
+                    </div>
+                </div>
+                <div class="grid-cell services-cell">
+                    <div class="service-tags">
+                        <span class="service-tag">Deep Tissue Massage</span>
+                        @if (i % 3 == 0)
+                        {
+                            <span class="service-tag">Aromatherapy</span>
+                        }
+                    </div>
+                </div>
+                <div class="grid-cell staff-cell">
+                    <div class="staff-info">
+                        <div class="staff-name">Staff @(((i-1) % 4) + 1)</div>
+                    </div>
+                </div>
+                <div class="grid-cell status-cell">
+                    <span class="status-badge @(GetStatusClass(i))">@GetStatusText(i)</span>
+                </div>
+                <div class="grid-cell duration-cell">
+                    <span class="duration">@((60 + i * 15) % 120) min</span>
+                </div>
+                <div class="grid-cell total-cell">
+                    <span class="visit-total">$@((85 + i * 15) % 200)</span>
+                </div>
+                <div class="grid-cell actions-cell">
+                    <div class="action-buttons">
+                        <button class="action-btn view" title="View Details">👁️</button>
+                        <button class="action-btn edit" title="Edit Visit">✏️</button>
+                        <button class="action-btn complete" title="Mark Complete">✅</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+/* Import clients styles */
+
+.visits-container {
+    padding: 2rem;
+    background: #0f0f0f;
+    min-height: 100vh;
+}
+
+.visit-row:hover {
+    background: rgba(255, 20, 147, 0.05);
+}
+
+.time-cell {
+    text-align: center;
+}
+
+.visit-time {
+    font-weight: 600;
+    color: #ff1493;
+}
+
+.visit-date {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.client-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.client-name {
+    font-weight: 500;
+    color: #fff;
+}
+
+.client-phone {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.service-tag {
+    background: rgba(255, 20, 147, 0.2);
+    color: #ff69b4;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    border: 1px solid rgba(255, 20, 147, 0.3);
+}
+
+.staff-name {
+    font-weight: 500;
+    color: #fff;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.status-badge.scheduled {
+    background: rgba(52, 152, 219, 0.2);
+    color: #3498db;
+    border: 1px solid rgba(52, 152, 219, 0.3);
+}
+
+.status-badge.in-progress {
+    background: rgba(241, 196, 15, 0.2);
+    color: #f1c40f;
+    border: 1px solid rgba(241, 196, 15, 0.3);
+}
+
+.status-badge.completed {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    border: 1px solid rgba(46, 204, 113, 0.3);
+}
+
+.status-badge.cancelled {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.duration {
+    color: #ff1493;
+    font-weight: 500;
+}
+
+.visit-total {
+    color: #2ecc71;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn.complete {
+    color: #2ecc71;
+}
+
+.action-btn.complete:hover {
+    background: rgba(46, 204, 113, 0.2);
+}
+</style>
+
+@code {
+    private string searchTerm = "";
+    private string selectedStatus = "";
+    private DateTime selectedDate = DateTime.Today;
+
+    private string GetStatusClass(int index)
+    {
+        return (index % 4) switch
+        {
+            0 => "completed",
+            1 => "in-progress", 
+            2 => "scheduled",
+            _ => "completed"
+        };
+    }
+
+    private string GetStatusText(int index)
+    {
+        return (index % 4) switch
+        {
+            0 => "Completed",
+            1 => "In Progress",
+            2 => "Scheduled", 
+            _ => "Completed"
+        };
+    }
+
+    private async Task ShowAddVisitModal()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Add Visit functionality would be implemented here.");
+    }
+}

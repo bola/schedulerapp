@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Wellness Spa Management</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <script src="../shared/api-client.js"></script>
+    <script src="../shared/subdomain-manager.js"></script>
+    <script src="../shared/tenant-utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            color: white;
+            box-shadow: var(--shadow-lg);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-success {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: rgba(34, 197, 94, 0.9);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        .badge-warning {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: rgba(245, 158, 11, 0.9);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .dashboard-title {
+            margin: 0;
+            font-size: 2rem;
+        }
+        .dashboard-date {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            border: none;
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.2s ease-in-out;
+            color: white;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+            background: linear-gradient(135deg, var(--primary-600), var(--accent-600));
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .stat-number {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        .stat-change {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            display: inline-block;
+        }
+        .stat-change.positive {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .stat-change.negative {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s ease-in-out;
+        }
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .card h2, .card h3 {
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1rem;
+        }
+        .alerts-container {
+            margin-bottom: 2rem;
+        }
+        .alert {
+            background-color: var(--bg-primary);
+            border-left: 4px solid var(--warning-500);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .alert.critical {
+            border-left-color: var(--error-500);
+        }
+        .alert.success {
+            border-left-color: var(--success-500);
+        }
+        .alert.info {
+            border-left-color: var(--info-500);
+        }
+        .alert-content {
+            flex: 1;
+        }
+        .alert-title {
+            font-weight: bold;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        .alert-message {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        .alert-time {
+            color: var(--gray-500);
+            font-size: 0.8rem;
+        }
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .performance-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.2s ease-in-out;
+        }
+        .performance-card:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .performance-card .staff-name {
+            font-weight: bold;
+            color: var(--primary-600);
+            margin-bottom: 0.5rem;
+        }
+        .performance-card .revenue {
+            font-size: 1.2rem;
+            color: var(--success-600);
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+        .performance-card .appointments {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        .quick-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .quick-stat {
+            background-color: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+            border: 1px solid var(--border-light);
+            transition: all 0.2s ease-in-out;
+        }
+        .quick-stat:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .quick-stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-600);
+        }
+        .quick-stat-label {
+            color: var(--gray-600);
+            font-size: 0.8rem;
+        }
+        .recent-activity {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .activity-item:hover {
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+        }
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 0.8rem;
+        }
+        .activity-icon.booking {
+            background-color: rgba(23, 162, 184, 0.2);
+            color: #17a2b8;
+        }
+        .activity-icon.completion {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+        .activity-icon.cancellation {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+        }
+        .activity-icon.payment {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        .activity-content {
+            flex: 1;
+        }
+        .activity-title {
+            font-weight: bold;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        .activity-details {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        .activity-time {
+            color: var(--gray-500);
+            font-size: 0.8rem;
+        }
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .performance-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="bookings.html">Bookings</a></li>
+                    <li><a href="clients.html">Clients</a></li>
+                    <li><a href="visits.html">Visits</a></li>
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="packages.html">Packages</a></li>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="quick-sale.html">Quick Sale</a></li>
+                    <li><a href="inventory.html">Inventory</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="dashboard-header">
+            <div>
+                <h1 class="dashboard-title">Business Dashboard</h1>
+                <div class="dashboard-date" id="current-date">Today, March 15, 2025</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 1.2rem; font-weight: bold;" class="business-name">Wellness Spa Lagos</div>
+                <div style="opacity: 0.8;">Live Business Insights</div>
+                <div style="margin-top: 0.5rem;">
+                    <span id="data-source-indicator" class="badge badge-warning">Demo Data</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Section -->
+        <div class="alerts-container" id="alerts-container">
+            <!-- Alerts will be dynamically generated -->
+        </div>
+        
+        <!-- Enhanced Stats Overview -->
+        <section class="dashboard-stats">
+            <div class="stat-card">
+                <span class="stat-number" id="today-appointments">24</span>
+                <span class="stat-label">Today's Appointments</span>
+                <div class="stat-change positive">↑ 12% from yesterday</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="today-revenue">₦485,500</span>
+                <span class="stat-label">Today's Revenue</span>
+                <div class="stat-change positive">↑ 8% from yesterday</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="month-revenue">₦972,000</span>
+                <span class="stat-label">This Month Revenue</span>
+                <div class="stat-change positive">↑ 15% from last month</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="booking-rate">89%</span>
+                <span class="stat-label">Booking Rate</span>
+                <div class="stat-change negative">↓ 3% from last week</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="active-clients">1,247</span>
+                <span class="stat-label">Active Clients</span>
+                <div class="stat-change positive">↑ 23 new this week</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="staff-utilization">76%</span>
+                <span class="stat-label">Staff Utilization</span>
+                <div class="stat-change positive">↑ 5% from last week</div>
+            </div>
+        </section>
+
+        <!-- Analytics Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Charts and Analytics -->
+            <div>
+                <!-- Revenue Chart -->
+                <div class="card">
+                    <h3>Revenue Analytics</h3>
+                    <div class="chart-container">
+                        <canvas id="revenue-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Appointments Chart -->
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3>Appointment Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="appointments-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div>
+                <!-- Staff Performance -->
+                <div class="card">
+                    <h3>Staff Performance Today</h3>
+                    <div class="performance-grid">
+                        <div class="performance-card">
+                            <div class="staff-name">Lisa Chen</div>
+                            <div class="revenue">₦125,500</div>
+                            <div class="appointments">8 appointments</div>
+                        </div>
+                        <div class="performance-card">
+                            <div class="staff-name">John Smith</div>
+                            <div class="revenue">₦98,000</div>
+                            <div class="appointments">6 appointments</div>
+                        </div>
+                        <div class="performance-card">
+                            <div class="staff-name">Maria Garcia</div>
+                            <div class="revenue">₦87,500</div>
+                            <div class="appointments">5 appointments</div>
+                        </div>
+                        <div class="performance-card">
+                            <div class="staff-name">Chris Lee</div>
+                            <div class="revenue">₦112,000</div>
+                            <div class="appointments">7 appointments</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3>Quick Insights</h3>
+                    <div class="quick-stats">
+                        <div class="quick-stat">
+                            <div class="quick-stat-number">4</div>
+                            <div class="quick-stat-label">No Shows Today</div>
+                        </div>
+                        <div class="quick-stat">
+                            <div class="quick-stat-number">12</div>
+                            <div class="quick-stat-label">Pending Payments</div>
+                        </div>
+                        <div class="quick-stat">
+                            <div class="quick-stat-number">3</div>
+                            <div class="quick-stat-label">Low Stock Items</div>
+                        </div>
+                        <div class="quick-stat">
+                            <div class="quick-stat-number">18</div>
+                            <div class="quick-stat-label">Reviews This Week</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Recent Activity -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+            <!-- Quick Actions -->
+            <section class="card">
+                <h3>Quick Actions</h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                    <a href="bookings.html?action=new" class="btn btn-primary">📅 New Booking</a>
+                    <a href="clients.html?action=new" class="btn btn-success">👤 Add Client</a>
+                    <a href="staff.html?action=new" class="btn btn-secondary">👥 Add Staff Member</a>
+                    <a href="inventory.html" class="btn btn-secondary">📦 Manage Inventory</a>
+                    <a href="reports.html" class="btn btn-secondary">📊 View Reports</a>
+                    <a href="settings.html" class="btn btn-secondary">⚙️ Business Settings</a>
+                </div>
+            </section>
+
+            <!-- Recent Activity -->
+            <section class="card">
+                <h3>Recent Activity</h3>
+                <div class="recent-activity">
+                    <div class="activity-item">
+                        <div class="activity-icon booking">📅</div>
+                        <div class="activity-content">
+                            <div class="activity-title">New booking created</div>
+                            <div class="activity-details">Emma Wilson - Yoga Class with Maria Garcia</div>
+                        </div>
+                        <div class="activity-time">5m ago</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon completion">✅</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Appointment completed</div>
+                            <div class="activity-details">Sarah Johnson - 60-Min Massage (₦25,500)</div>
+                        </div>
+                        <div class="activity-time">1h ago</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon payment">💳</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Payment received</div>
+                            <div class="activity-details">Mike Rodriguez paid ₦19,500 for Facial Treatment</div>
+                        </div>
+                        <div class="activity-time">2h ago</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon cancellation">❌</div>
+                        <div class="activity-content">
+                            <div class="activity-title">No show recorded</div>
+                            <div class="activity-details">David Thompson - Personal Training</div>
+                        </div>
+                        <div class="activity-time">3h ago</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon booking">📅</div>
+                        <div class="activity-content">
+                            <div class="activity-title">New client registered</div>
+                            <div class="activity-details">Rachel Adams joined via online booking</div>
+                        </div>
+                        <div class="activity-time">4h ago</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Dashboard functionality
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('current-date').textContent = 
+                'Today, ' + now.toLocaleDateString('en-US', options);
+        }
+
+        function generateAlerts() {
+            const alerts = [
+                {
+                    type: 'critical',
+                    title: 'Low Stock Alert',
+                    message: '3 products are running low: Hair Serum, Face Mask, Moisturizer',
+                    time: '10 minutes ago'
+                },
+                {
+                    type: 'info',
+                    title: 'Appointment Reminder',
+                    message: 'Rachel Adams has an appointment in 30 minutes',
+                    time: '5 minutes ago'
+                },
+                {
+                    type: 'success',
+                    title: 'Monthly Target',
+                    message: 'Congratulations! You\'ve reached 85% of monthly revenue target',
+                    time: '1 hour ago'
+                }
+            ];
+
+            const alertsContainer = document.getElementById('alerts-container');
+            alertsContainer.innerHTML = '';
+
+            alerts.forEach(alert => {
+                const alertElement = document.createElement('div');
+                alertElement.className = `alert ${alert.type}`;
+                alertElement.innerHTML = `
+                    <div class="alert-content">
+                        <div class="alert-title">${alert.title}</div>
+                        <div class="alert-message">${alert.message}</div>
+                    </div>
+                    <div class="alert-time">${alert.time}</div>
+                `;
+                alertsContainer.appendChild(alertElement);
+            });
+        }
+
+        function initializeCharts() {
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenue-chart').getContext('2d');
+            new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Revenue (₦)',
+                        data: [450000, 520000, 480000, 620000, 580000, 720000, 685000],
+                        borderColor: 'var(--primary-500)',
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'var(--gray-800)',
+                                font: {
+                                    family: 'Inter',
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: 'var(--gray-700)',
+                                font: {
+                                    family: 'Inter'
+                                }
+                            },
+                            grid: {
+                                color: 'var(--border-light)'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: 'var(--gray-700)',
+                                font: {
+                                    family: 'Inter'
+                                },
+                                callback: function(value) {
+                                    return '₦' + value.toLocaleString();
+                                }
+                            },
+                            grid: {
+                                color: 'var(--border-light)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Appointments Chart
+            const appointmentsCtx = document.getElementById('appointments-chart').getContext('2d');
+            new Chart(appointmentsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Appointments',
+                        data: [25, 32, 28, 35, 42, 38, 20],
+                        backgroundColor: 'rgba(14, 165, 233, 0.8)',
+                        borderColor: 'var(--primary-500)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'var(--gray-800)',
+                                font: {
+                                    family: 'Inter',
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: 'var(--gray-700)',
+                                font: {
+                                    family: 'Inter'
+                                }
+                            },
+                            grid: {
+                                color: 'var(--border-light)'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: 'var(--gray-700)',
+                                font: {
+                                    family: 'Inter'
+                                }
+                            },
+                            grid: {
+                                color: 'var(--border-light)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear session data
+                localStorage.removeItem('adminSession');
+                sessionStorage.removeItem('adminSession');
+                
+                // Redirect to login page with subdomain preserved
+                tenantUtils.navigateTo('login.html');
+            }
+        }
+
+        function checkAuthentication() {
+            return tenantUtils.checkTenantAuth();
+        }
+
+        // API Integration for real-time stats
+        async function updateStats() {
+            try {
+                console.log('Updating dashboard stats...');
+                
+                // Check if we have a tenant subdomain
+                const tenant = tenantUtils.getTenantInfo();
+                if (tenant && tenant.subdomain) {
+                    console.log('Loading data for tenant:', tenant.subdomain);
+                }
+                
+                const today = new Date();
+                const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                
+                // Try to get real data from API
+                let realDataLoaded = false;
+                let todaysBookings, todaysVisits, todaysRevenue, monthlyRevenue, totalClients;
+                
+                if (typeof apiClient !== 'undefined') {
+                    try {
+                        console.log('Attempting to fetch real data from API...');
+                        const results = await Promise.allSettled([
+                            apiClient.getTodaysBookings(),
+                            apiClient.getTodaysVisits(),
+                            apiClient.getTodaysPayments(),
+                            apiClient.getTotalRevenue(startOfMonth.toISOString().split('T')[0], endOfMonth.toISOString().split('T')[0]),
+                            apiClient.getClients()
+                        ]);
+                        
+                        [todaysBookings, todaysVisits, todaysRevenue, monthlyRevenue, totalClients] = results.map(result => 
+                            result.status === 'fulfilled' ? result.value : { success: false }
+                        );
+                        
+                        // Check if any real data was loaded
+                        realDataLoaded = results.some(result => result.status === 'fulfilled' && result.value.success);
+                        
+                        if (realDataLoaded) {
+                            console.log('Real data loaded successfully from API');
+                        } else {
+                            console.log('API calls failed, using demo data');
+                        }
+                    } catch (error) {
+                        console.log('API error, falling back to demo data:', error);
+                    }
+                }
+                
+                // Use real data if available, otherwise use demo values
+                const stats = {
+                    'today-appointments': (todaysBookings?.success && todaysBookings.data) ? 
+                        (Array.isArray(todaysBookings.data) ? todaysBookings.data.length : todaysBookings.data.totalItems || 0) : 
+                        Math.floor(Math.random() * 15) + 8,
+                    'today-revenue': (todaysRevenue?.success && todaysRevenue.data) ? 
+                        '₦' + (Array.isArray(todaysRevenue.data) ? 
+                            todaysRevenue.data.reduce((sum, p) => sum + (p.amount || 0), 0) : 
+                            todaysRevenue.data).toLocaleString() : 
+                        '₦' + (Math.floor(Math.random() * 150000) + 250000).toLocaleString(),
+                    'month-revenue': (monthlyRevenue?.success && monthlyRevenue.data) ? 
+                        '₦' + (typeof monthlyRevenue.data === 'number' ? monthlyRevenue.data : 0).toLocaleString() : 
+                        '₦' + (Math.floor(Math.random() * 400000) + 800000).toLocaleString(),
+                    'booking-rate': Math.floor(Math.random() * 15) + 82 + '%',
+                    'active-clients': (totalClients?.success && totalClients.data) ? 
+                        (Array.isArray(totalClients.data) ? totalClients.data.length : totalClients.data.totalItems || 0).toLocaleString() : 
+                        (Math.floor(Math.random() * 200) + 450).toLocaleString(),
+                    'staff-utilization': Math.floor(Math.random() * 20) + 75 + '%'
+                };
+                
+                // Show indicator if using real vs demo data
+                const dataSourceIndicator = document.getElementById('data-source-indicator');
+                if (dataSourceIndicator) {
+                    dataSourceIndicator.textContent = realDataLoaded ? 'Live Data' : 'Demo Data';
+                    dataSourceIndicator.className = realDataLoaded ? 'badge badge-success' : 'badge badge-warning';
+                }
+
+                Object.keys(stats).forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.textContent = stats[id];
+                    }
+                });
+                
+                // Update visit status counts
+                if (todaysVisits.success && todaysVisits.data) {
+                    const visits = todaysVisits.data;
+                    const checkedIn = visits.filter(v => v.status === 'checked-in').length;
+                    const inProgress = visits.filter(v => v.status === 'in-progress').length;
+                    const completed = visits.filter(v => v.status === 'completed').length;
+                    
+                    const checkedInEl = document.getElementById('checked-in-count');
+                    const inProgressEl = document.getElementById('in-progress-count');
+                    const completedEl = document.getElementById('completed-count');
+                    
+                    if (checkedInEl) checkedInEl.textContent = checkedIn;
+                    if (inProgressEl) inProgressEl.textContent = inProgress;
+                    if (completedEl) completedEl.textContent = completed;
+                }
+                
+            } catch (error) {
+                console.error('Error updating dashboard stats:', error);
+                // Fallback to demo data
+                const stats = {
+                    'today-appointments': Math.floor(Math.random() * 30) + 20,
+                    'today-revenue': '₦' + (Math.floor(Math.random() * 200000) + 400000).toLocaleString(),
+                    'month-revenue': '₦' + (Math.floor(Math.random() * 500000) + 900000).toLocaleString(),
+                    'booking-rate': Math.floor(Math.random() * 20) + 80 + '%',
+                    'active-clients': (Math.floor(Math.random() * 100) + 1200).toLocaleString(),
+                    'staff-utilization': Math.floor(Math.random() * 30) + 70 + '%'
+                };
+
+                Object.keys(stats).forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.textContent = stats[id];
+                    }
+                });
+            }
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication first
+            if (!checkAuthentication()) {
+                return;
+            }
+            
+            // Initialize tenant-specific UI
+            initializeTenantUI();
+            
+            // Initialize dashboard components
+            updateCurrentDate();
+            generateAlerts();
+            initializeCharts();
+            
+            // Load initial data
+            updateStats();
+            
+            // Update stats every 30 seconds
+            setInterval(updateStats, 30000);
+        });
+        
+        // Initialize tenant-specific UI elements
+        function initializeTenantUI() {
+            // Use the shared tenant utilities
+            tenantUtils.updatePageTitle('Dashboard');
+            
+            const tenant = tenantUtils.getTenantInfo();
+            if (tenant) {
+                console.log('Initializing UI for tenant:', tenant.subdomain);
+                
+                // Update business name in header
+                const businessNameEl = document.querySelector('.business-name');
+                if (businessNameEl && tenant.name) {
+                    businessNameEl.textContent = tenant.name;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

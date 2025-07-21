@@ -1,0 +1,533 @@
+@page "/bookings"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@using WellnessSpa.Admin.Blazor.Services
+@using WellnessSpa.Business.DTOs
+@inject BookingService BookingService
+@inject ClientService ClientService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Bookings - Wellness Spa Admin</PageTitle>
+
+<div class="bookings-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1>Appointment Management</h1>
+            <p class="page-description">Schedule appointments, manage bookings, and track service delivery</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" @onclick="OpenNewBookingModal">
+                <span class="btn-icon">📅</span>
+                New Booking
+            </button>
+            <button class="btn btn-secondary" @onclick="OpenCalendarView">
+                <span class="btn-icon">📆</span>
+                Calendar View
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-content">
+                <div class="stat-number">@todaysBookings</div>
+                <div class="stat-label">Today's Bookings</div>
+                <div class="stat-change positive">+3 from yesterday</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏰</div>
+            <div class="stat-content">
+                <div class="stat-number">@upcomingBookings</div>
+                <div class="stat-label">Upcoming</div>
+                <div class="stat-change">Next 7 days</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <div class="stat-number">@completedBookings</div>
+                <div class="stat-label">Completed</div>
+                <div class="stat-change positive">This month</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">❌</div>
+            <div class="stat-content">
+                <div class="stat-number">@cancelledBookings</div>
+                <div class="stat-label">Cancelled</div>
+                <div class="stat-change negative">This month</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search by client name, service, or staff..." 
+                   @bind="searchQuery" @oninput="OnSearchChanged" />
+        </div>
+        <div class="filter-group">
+            <select class="filter-select" @bind="selectedStatus">
+                <option value="">All Statuses</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="InProgress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="NoShow">No Show</option>
+            </select>
+            <select class="filter-select" @bind="selectedDateRange">
+                <option value="Today">Today</option>
+                <option value="Tomorrow">Tomorrow</option>
+                <option value="ThisWeek">This Week</option>
+                <option value="NextWeek">Next Week</option>
+                <option value="ThisMonth">This Month</option>
+                <option value="All">All Time</option>
+            </select>
+            <select class="filter-select" @bind="selectedSortBy">
+                <option value="DateTime">Sort by Date/Time</option>
+                <option value="Client">Sort by Client</option>
+                <option value="Service">Sort by Service</option>
+                <option value="Status">Sort by Status</option>
+            </select>
+            <button class="btn btn-secondary" @onclick="ResetFilters">
+                <span class="btn-icon">🔄</span>
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Today's Schedule -->
+    <div class="todays-schedule-section">
+        <div class="section-header">
+            <h3>Today's Schedule</h3>
+            <span class="date-display">@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</span>
+        </div>
+        <div class="schedule-timeline">
+            @for (int hour = 9; hour <= 18; hour++)
+            {
+                <div class="timeline-slot @(HasBookingAtHour(hour) ? "has-booking" : "")">
+                    <div class="timeline-time">@hour:00</div>
+                    <div class="timeline-content">
+                        @foreach (var booking in GetBookingsAtHour(hour))
+                        {
+                            <div class="booking-card timeline-booking @GetBookingStatusClass(booking.Status)">
+                                <div class="booking-time">@booking.AppointmentDateTime.ToString("HH:mm")</div>
+                                <div class="booking-details">
+                                    <div class="booking-client">@booking.ClientName</div>
+                                    <div class="booking-service">@booking.ServiceName</div>
+                                    <div class="booking-staff">with @booking.StaffName</div>
+                                </div>
+                                <div class="booking-actions">
+                                    <button class="btn btn-sm btn-outline" @onclick="() => ViewBooking(booking)">
+                                        <span class="btn-icon">👁️</span>
+                                    </button>
+                                    @if (booking.Status == "Scheduled" || booking.Status == "Confirmed")
+                                    {
+                                        <button class="btn btn-sm btn-success" @onclick="() => StartService(booking)">
+                                            <span class="btn-icon">▶️</span>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        @if (!HasBookingAtHour(hour))
+                        {
+                            <div class="empty-slot">
+                                <button class="btn btn-outline btn-sm" @onclick="() => QuickBooking(hour)">
+                                    <span class="btn-icon">➕</span>
+                                    Available
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- All Bookings Table -->
+    <div class="bookings-table-container">
+        <div class="table-header">
+            <h3>All Appointments</h3>
+            <div class="table-controls">
+                <span class="results-count">@filteredBookings.Count appointments found</span>
+                <button class="btn btn-outline" @onclick="ExportBookings">
+                    <span class="btn-icon">📥</span>
+                    Export
+                </button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="bookings-table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Client</th>
+                        <th>Service</th>
+                        <th>Staff</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in paginatedBookings)
+                    {
+                        <tr class="booking-row @GetBookingStatusClass(booking.Status)">
+                            <td>
+                                <div class="datetime-info">
+                                    <div class="date-text">@booking.AppointmentDateTime.ToString("MMM dd, yyyy")</div>
+                                    <div class="time-text">@booking.AppointmentDateTime.ToString("hh:mm tt")</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="client-info">
+                                    <div class="client-avatar">
+                                        @GetClientInitials(booking.ClientName)
+                                    </div>
+                                    <div class="client-details">
+                                        <div class="client-name">@booking.ClientName</div>
+                                        <div class="client-contact">@booking.ClientPhone</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="service-info">
+                                    <div class="service-name">@booking.ServiceName</div>
+                                    <div class="service-price">₦@booking.ServicePrice.ToString("N0")</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="staff-info">
+                                    <div class="staff-name">@booking.StaffName</div>
+                                    <div class="staff-role">@booking.StaffRole</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="duration-info">
+                                    <span class="duration-text">@booking.Duration min</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge @GetBookingStatusClass(booking.Status)">
+                                    @booking.Status
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-outline" @onclick="() => ViewBooking(booking)">
+                                        <span class="btn-icon">👁️</span>
+                                        View
+                                    </button>
+                                    @if (booking.Status == "Scheduled" || booking.Status == "Confirmed")
+                                    {
+                                        <button class="btn btn-sm btn-outline" @onclick="() => EditBooking(booking)">
+                                            <span class="btn-icon">✏️</span>
+                                            Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" @onclick="() => CancelBooking(booking)">
+                                            <span class="btn-icon">❌</span>
+                                            Cancel
+                                        </button>
+                                    }
+                                    @if (booking.Status == "InProgress")
+                                    {
+                                        <button class="btn btn-sm btn-success" @onclick="() => CompleteBooking(booking)">
+                                            <span class="btn-icon">✅</span>
+                                            Complete
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing @((currentPage - 1) * pageSize + 1) to @Math.Min(currentPage * pageSize, filteredBookings.Count) of @filteredBookings.Count appointments
+            </div>
+            <div class="pagination-controls">
+                <button class="btn btn-pagination" @onclick="PreviousPage" disabled="@(currentPage == 1)">
+                    ← Previous
+                </button>
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <button class="btn btn-pagination @(i == currentPage ? "active" : "")" @onclick="() => GoToPage(i)">
+                        @i
+                    </button>
+                }
+                <button class="btn btn-pagination" @onclick="NextPage" disabled="@(currentPage == totalPages)">
+                    Next →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-overlay">
+            <div class="loading-spinner">Loading appointments...</div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<BookingDto> bookings = new();
+    private List<BookingDto> filteredBookings = new();
+    private List<BookingDto> paginatedBookings = new();
+    private bool isLoading = true;
+    private string searchQuery = "";
+    private string selectedStatus = "";
+    private string selectedDateRange = "Today";
+    private string selectedSortBy = "DateTime";
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+
+    // Stats
+    private int todaysBookings = 0;
+    private int upcomingBookings = 0;
+    private int completedBookings = 0;
+    private int cancelledBookings = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBookings();
+    }
+
+    private async Task LoadBookings()
+    {
+        try
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            // Try to load real data
+            bookings = await BookingService.GetBookingsAsync();
+            
+            if (bookings.Any())
+            {
+                // Real data loaded
+                UpdateStats();
+                ApplyFilters();
+            }
+            else
+            {
+                // Load demo data
+                LoadDemoData();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading bookings: {ex.Message}");
+            LoadDemoData();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void LoadDemoData()
+    {
+        var baseDate = DateTime.Today;
+        bookings = new List<BookingDto>
+        {
+            new() { BookingId = 1, ClientName = "Sarah Johnson", ClientPhone = "+234 801 234 5678", ServiceName = "Relaxation Massage", ServicePrice = 75000, StaffName = "Maria Santos", StaffRole = "Massage Therapist", Duration = 60, Status = "Confirmed", AppointmentDateTime = baseDate.AddHours(10) },
+            new() { BookingId = 2, ClientName = "Michael Brown", ClientPhone = "+234 802 345 6789", ServiceName = "Facial Treatment", ServicePrice = 65000, StaffName = "Lisa Chen", StaffRole = "Aesthetician", Duration = 45, Status = "Scheduled", AppointmentDateTime = baseDate.AddHours(11) },
+            new() { BookingId = 3, ClientName = "Emma Davis", ClientPhone = "+234 805 678 9012", ServiceName = "Manicure & Pedicure", ServicePrice = 45000, StaffName = "Ana Rodriguez", StaffRole = "Nail Technician", Duration = 90, Status = "InProgress", AppointmentDateTime = baseDate.AddHours(9) },
+            new() { BookingId = 4, ClientName = "David Wilson", ClientPhone = "+234 804 567 8901", ServiceName = "Deep Tissue Massage", ServicePrice = 95000, StaffName = "Carlos Martinez", StaffRole = "Massage Therapist", Duration = 75, Status = "Completed", AppointmentDateTime = baseDate.AddHours(8) },
+            new() { BookingId = 5, ClientName = "Lisa Chen", ClientPhone = "+234 803 456 7890", ServiceName = "Aromatherapy Session", ServicePrice = 85000, StaffName = "Sophie Anderson", StaffRole = "Aromatherapist", Duration = 60, Status = "Scheduled", AppointmentDateTime = baseDate.AddHours(14) },
+            new() { BookingId = 6, ClientName = "James Miller", ClientPhone = "+234 806 789 0123", ServiceName = "Body Wrap", ServicePrice = 120000, StaffName = "Isabella Garcia", StaffRole = "Body Therapist", Duration = 90, Status = "Confirmed", AppointmentDateTime = baseDate.AddHours(15) },
+            new() { BookingId = 7, ClientName = "Maria Garcia", ClientPhone = "+234 807 890 1234", ServiceName = "Hot Stone Massage", ServicePrice = 110000, StaffName = "Elena Petrov", StaffRole = "Massage Therapist", Duration = 75, Status = "Scheduled", AppointmentDateTime = baseDate.AddDays(1).AddHours(10) },
+            new() { BookingId = 8, ClientName = "Robert Taylor", ClientPhone = "+234 808 901 2345", ServiceName = "Eyebrow Shaping", ServicePrice = 25000, StaffName = "Nina Volkov", StaffRole = "Aesthetician", Duration = 30, Status = "Cancelled", AppointmentDateTime = baseDate.AddHours(13) }
+        };
+        
+        UpdateStats();
+        ApplyFilters();
+    }
+
+    private void UpdateStats()
+    {
+        var today = DateTime.Today;
+        todaysBookings = bookings.Count(b => b.AppointmentDateTime.Date == today && b.Status != "Cancelled");
+        upcomingBookings = bookings.Count(b => b.AppointmentDateTime > DateTime.Now && b.Status != "Cancelled");
+        completedBookings = bookings.Count(b => b.Status == "Completed" && b.AppointmentDateTime.Month == today.Month);
+        cancelledBookings = bookings.Count(b => b.Status == "Cancelled" && b.AppointmentDateTime.Month == today.Month);
+    }
+
+    private void ApplyFilters()
+    {
+        filteredBookings = bookings.Where(b => 
+            (string.IsNullOrEmpty(searchQuery) || 
+             b.ClientName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             b.ServiceName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             b.StaffName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrEmpty(selectedStatus) || b.Status == selectedStatus) &&
+            FilterByDateRange(b.AppointmentDateTime)
+        ).ToList();
+
+        // Apply sorting
+        filteredBookings = selectedSortBy switch
+        {
+            "DateTime" => filteredBookings.OrderBy(b => b.AppointmentDateTime).ToList(),
+            "Client" => filteredBookings.OrderBy(b => b.ClientName).ToList(),
+            "Service" => filteredBookings.OrderBy(b => b.ServiceName).ToList(),
+            "Status" => filteredBookings.OrderBy(b => b.Status).ToList(),
+            _ => filteredBookings
+        };
+
+        totalPages = (int)Math.Ceiling((double)filteredBookings.Count / pageSize);
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private bool FilterByDateRange(DateTime bookingDate)
+    {
+        var today = DateTime.Today;
+        return selectedDateRange switch
+        {
+            "Today" => bookingDate.Date == today,
+            "Tomorrow" => bookingDate.Date == today.AddDays(1),
+            "ThisWeek" => bookingDate >= today && bookingDate <= today.AddDays(7),
+            "NextWeek" => bookingDate >= today.AddDays(7) && bookingDate <= today.AddDays(14),
+            "ThisMonth" => bookingDate.Month == today.Month && bookingDate.Year == today.Year,
+            "All" => true,
+            _ => true
+        };
+    }
+
+    private void UpdatePagination()
+    {
+        var startIndex = (currentPage - 1) * pageSize;
+        paginatedBookings = filteredBookings.Skip(startIndex).Take(pageSize).ToList();
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? "";
+        ApplyFilters();
+    }
+
+    private void ResetFilters()
+    {
+        searchQuery = "";
+        selectedStatus = "";
+        selectedDateRange = "Today";
+        selectedSortBy = "DateTime";
+        ApplyFilters();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagination();
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagination();
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        currentPage = page;
+        UpdatePagination();
+    }
+
+    private string GetBookingStatusClass(string status)
+    {
+        return status.ToLower() switch
+        {
+            "scheduled" => "status-scheduled",
+            "confirmed" => "status-confirmed",
+            "inprogress" => "status-inprogress",
+            "completed" => "status-completed",
+            "cancelled" => "status-cancelled",
+            "noshow" => "status-noshow",
+            _ => "status-default"
+        };
+    }
+
+    private string GetClientInitials(string clientName)
+    {
+        var parts = clientName.Split(' ');
+        if (parts.Length >= 2)
+            return $"{parts[0][0]}{parts[1][0]}";
+        return clientName.Length > 0 ? clientName[0].ToString() : "?";
+    }
+
+    private bool HasBookingAtHour(int hour)
+    {
+        return bookings.Any(b => b.AppointmentDateTime.Date == DateTime.Today && b.AppointmentDateTime.Hour == hour);
+    }
+
+    private List<BookingDto> GetBookingsAtHour(int hour)
+    {
+        return bookings.Where(b => b.AppointmentDateTime.Date == DateTime.Today && b.AppointmentDateTime.Hour == hour).ToList();
+    }
+
+    private async Task OpenNewBookingModal()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "New Booking modal will be implemented soon!");
+    }
+
+    private async Task OpenCalendarView()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Calendar view will be implemented soon!");
+    }
+
+    private async Task ViewBooking(BookingDto booking)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"View booking details for {booking.ClientName}");
+    }
+
+    private async Task EditBooking(BookingDto booking)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Edit booking for {booking.ClientName}");
+    }
+
+    private async Task CancelBooking(BookingDto booking)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Cancel booking for {booking.ClientName}");
+    }
+
+    private async Task StartService(BookingDto booking)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Start service for {booking.ClientName}");
+    }
+
+    private async Task CompleteBooking(BookingDto booking)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Complete booking for {booking.ClientName}");
+    }
+
+    private async Task QuickBooking(int hour)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Quick booking for {hour}:00");
+    }
+
+    private async Task ExportBookings()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Export functionality will be implemented soon!");
+    }
+}

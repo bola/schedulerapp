@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Started - Wellness Spa Management</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/api-client.js"></script>
+    <script src="../shared/auth.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .onboarding-container {
+            background-color: var(--bg-primary);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .onboarding-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-500), var(--accent-500));
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-600), var(--accent-600));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: var(--gray-600);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: var(--gray-200);
+            border-radius: 3px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--accent-500));
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 3px;
+        }
+        
+        .step-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .step-number {
+            color: var(--primary-500);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .step-description {
+            color: var(--gray-600);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .form-step {
+            display: none;
+        }
+        
+        .form-step.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+        }
+        
+        .form-input, .form-select {
+            background-color: var(--bg-primary);
+            border: 2px solid var(--border-light);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease-in-out;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        
+        .subdomain-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--gray-50);
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 0.25rem;
+        }
+        
+        .subdomain-group:focus-within {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+        }
+        
+        .subdomain-input {
+            border: none;
+            background: none;
+            padding: 0.75rem;
+            flex: 1;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        
+        .subdomain-suffix {
+            color: var(--gray-500);
+            font-size: 0.95rem;
+            padding: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .subdomain-check {
+            padding: 0.5rem;
+            color: var(--gray-400);
+        }
+        
+        .subdomain-check.available {
+            color: var(--success-500);
+        }
+        
+        .subdomain-check.taken {
+            color: var(--error-500);
+        }
+        
+        .plan-cards {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .plan-card {
+            border: 2px solid var(--border-light);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-color: var(--bg-primary);
+            position: relative;
+        }
+        
+        .plan-card:hover {
+            border-color: var(--primary-500);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .plan-card.selected {
+            border-color: var(--primary-500);
+            background: linear-gradient(135deg, var(--primary-50), var(--accent-50));
+        }
+        
+        .plan-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 24px;
+            height: 24px;
+            background: var(--primary-500);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .plan-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .plan-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-600);
+        }
+        
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .plan-features li {
+            padding: 0.25rem 0;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .plan-features li::before {
+            content: '✓';
+            color: var(--success-500);
+            font-weight: 600;
+            width: 16px;
+            height: 16px;
+            background: var(--success-100);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: var(--gray-100);
+            color: var(--gray-700);
+            border: 2px solid var(--border-light);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--gray-200);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .notification.error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--error-600);
+        }
+        
+        .notification.success {
+            background-color: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--success-600);
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-light);
+        }
+        
+        .back-link a {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        
+        .back-link a:hover {
+            color: var(--primary-600);
+        }
+        
+        @media (max-width: 768px) {
+            .onboarding-container {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="onboarding-container">
+        <div class="logo-section">
+            <div class="logo">Wellness Spa</div>
+            <div class="subtitle">Management System</div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 33.33%"></div>
+        </div>
+        
+        <div class="notification" id="notification"></div>
+        
+        <form id="onboarding-form">
+            <!-- Step 1: Account Setup -->
+            <div class="form-step active" id="step-1">
+                <div class="step-header">
+                    <div class="step-number">Step 1 of 3</div>
+                    <h2 class="step-title">Create Your Account</h2>
+                    <p class="step-description">Let's start with your basic information</p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Your Name</label>
+                    <input type="text" name="fullName" class="form-input" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-input" placeholder="your@email.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-input" placeholder="Create a secure password" required minlength="8">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" name="confirmPassword" class="form-input" placeholder="Confirm your password" required minlength="8">
+                </div>
+            </div>
+            
+            <!-- Step 2: Business Setup -->
+            <div class="form-step" id="step-2">
+                <div class="step-header">
+                    <div class="step-number">Step 2 of 3</div>
+                    <h2 class="step-title">Setup Your Business</h2>
+                    <p class="step-description">Tell us about your wellness business</p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Business Name</label>
+                    <input type="text" name="businessName" class="form-input" placeholder="Your Spa Name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Your Website URL</label>
+                    <div class="subdomain-group">
+                        <input type="text" name="subdomain" class="subdomain-input" placeholder="yourname" required pattern="[a-z0-9-]+" onInput="checkSubdomain(this.value)">
+                        <span class="subdomain-suffix">.wellnessspa.app</span>
+                        <span class="subdomain-check" id="subdomain-check">🔍</span>
+                    </div>
+                    <small style="color: var(--gray-500); font-size: 0.8rem; margin-top: 0.5rem; display: block;">
+                        Only lowercase letters, numbers, and hyphens allowed
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Business Type</label>
+                    <select name="businessType" class="form-select" required>
+                        <option value="">Select your business type</option>
+                        <option value="spa">Day Spa</option>
+                        <option value="medical-spa">Medical Spa</option>
+                        <option value="wellness">Wellness Center</option>
+                        <option value="salon">Beauty Salon</option>
+                        <option value="massage">Massage Therapy</option>
+                        <option value="fitness">Fitness Center</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Step 3: Choose Plan -->
+            <div class="form-step" id="step-3">
+                <div class="step-header">
+                    <div class="step-number">Step 3 of 3</div>
+                    <h2 class="step-title">Choose Your Plan</h2>
+                    <p class="step-description">Start free, upgrade anytime</p>
+                </div>
+                
+                <div class="plan-cards">
+                    <div class="plan-card selected" data-plan="starter">
+                        <div class="plan-header">
+                            <div class="plan-name">Starter</div>
+                            <div class="plan-price">Free</div>
+                        </div>
+                        <ul class="plan-features">
+                            <li>Up to 3 staff members</li>
+                            <li>100 bookings per month</li>
+                            <li>Basic reporting</li>
+                            <li>Email support</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="plan-card" data-plan="professional">
+                        <div class="plan-header">
+                            <div class="plan-name">Professional</div>
+                            <div class="plan-price">₦15k/mo</div>
+                        </div>
+                        <ul class="plan-features">
+                            <li>Up to 15 staff members</li>
+                            <li>Unlimited bookings</li>
+                            <li>Advanced analytics</li>
+                            <li>SMS notifications</li>
+                            <li>Priority support</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <input type="hidden" name="selectedPlan" value="starter">
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="prev-btn" onclick="prevStep()" style="display: none;">Back</button>
+                <button type="button" class="btn btn-primary" id="next-btn" onclick="nextStep()">
+                    <span class="loading-spinner" id="next-spinner"></span>
+                    Continue
+                </button>
+                <button type="submit" class="btn btn-primary" id="submit-btn" style="display: none;">
+                    <span class="loading-spinner" id="submit-spinner"></span>
+                    Create My Spa Account
+                </button>
+            </div>
+        </form>
+        
+        <div class="back-link">
+            <a href="login.html">← Back to login</a>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 3;
+        let subdomainAvailable = false;
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.form-step').forEach(stepEl => {
+                stepEl.classList.remove('active');
+            });
+            
+            // Show current step
+            document.getElementById(`step-${step}`).classList.add('active');
+            
+            // Update buttons
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            prevBtn.style.display = step === 1 ? 'none' : 'block';
+            nextBtn.style.display = step === totalSteps ? 'none' : 'block';
+            submitBtn.style.display = step === totalSteps ? 'block' : 'none';
+            
+            updateProgress();
+        }
+
+        function nextStep() {
+            if (validateCurrentStep()) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+
+        function prevStep() {
+            currentStep--;
+            showStep(currentStep);
+        }
+
+        function validateCurrentStep() {
+            const currentStepEl = document.getElementById(`step-${currentStep}`);
+            const requiredFields = currentStepEl.querySelectorAll('[required]');
+            
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.style.borderColor = 'var(--error-500)';
+                    isValid = false;
+                } else {
+                    field.style.borderColor = '';
+                }
+            });
+            
+            // Step-specific validation
+            if (currentStep === 1) {
+                const password = document.querySelector('[name="password"]').value;
+                const confirmPassword = document.querySelector('[name="confirmPassword"]').value;
+                
+                if (password.length < 8) {
+                    showNotification('Password must be at least 8 characters long', 'error');
+                    return false;
+                }
+                
+                if (password !== confirmPassword) {
+                    showNotification('Passwords do not match', 'error');
+                    return false;
+                }
+            }
+            
+            if (currentStep === 2) {
+                const subdomain = document.querySelector('[name="subdomain"]').value;
+                if (!subdomain.match(/^[a-z0-9-]+$/)) {
+                    showNotification('Subdomain can only contain lowercase letters, numbers, and hyphens', 'error');
+                    return false;
+                }
+                if (!subdomainAvailable) {
+                    showNotification('Please choose an available subdomain', 'error');
+                    return false;
+                }
+            }
+            
+            if (!isValid) {
+                showNotification('Please fill in all required fields', 'error');
+            }
+            
+            return isValid;
+        }
+
+        async function checkSubdomain(value) {
+            const checkEl = document.getElementById('subdomain-check');
+            
+            if (!value || !value.match(/^[a-z0-9-]+$/)) {
+                checkEl.textContent = '🔍';
+                checkEl.className = 'subdomain-check';
+                subdomainAvailable = false;
+                return;
+            }
+            
+            checkEl.textContent = '⏳';
+            checkEl.className = 'subdomain-check';
+            
+            try {
+                // Try real API call first
+                try {
+                    // Check if apiClient is available
+                    if (typeof apiClient === 'undefined') {
+                        throw new Error('apiClient is not defined');
+                    }
+                    
+                    const response = await apiClient.checkSubdomain(value);
+                    if (response.available) {
+                        checkEl.textContent = '✓';
+                        checkEl.className = 'subdomain-check available';
+                        subdomainAvailable = true;
+                    } else {
+                        checkEl.textContent = '✗';
+                        checkEl.className = 'subdomain-check taken';
+                        subdomainAvailable = false;
+                    }
+                } catch (apiError) {
+                    console.log('API subdomain check failed, using demo mode:', apiError.message);
+                    
+                    // Fallback to demo logic
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    const unavailable = ['admin', 'api', 'www', 'app', 'test', 'demo'];
+                    const isAvailable = !unavailable.includes(value.toLowerCase());
+                    
+                    if (isAvailable) {
+                        checkEl.textContent = '✓';
+                        checkEl.className = 'subdomain-check available';
+                        subdomainAvailable = true;
+                    } else {
+                        checkEl.textContent = '✗';
+                        checkEl.className = 'subdomain-check taken';
+                        subdomainAvailable = false;
+                    }
+                }
+            } catch (error) {
+                checkEl.textContent = '⚠️';
+                checkEl.className = 'subdomain-check';
+                subdomainAvailable = false;
+            }
+        }
+
+        function showNotification(message, type = 'error') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            
+            if (type === 'error') {
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Plan selection
+        document.querySelectorAll('.plan-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                document.querySelector('[name="selectedPlan"]').value = this.dataset.plan;
+            });
+        });
+
+        // Form submission
+        document.getElementById('onboarding-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateCurrentStep()) {
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submit-btn');
+            const spinner = document.getElementById('submit-spinner');
+            
+            submitBtn.disabled = true;
+            spinner.style.display = 'inline-block';
+            
+            try {
+                const formData = new FormData(this);
+                const onboardingData = {
+                    fullName: formData.get('fullName'),
+                    email: formData.get('email'),
+                    password: formData.get('password'),
+                    confirmPassword: formData.get('confirmPassword'),
+                    businessName: formData.get('businessName'),
+                    subdomain: formData.get('subdomain'),
+                    businessType: formData.get('businessType'),
+                    selectedPlan: formData.get('selectedPlan')
+                };
+                
+                try {
+                    // Check if apiClient is available
+                    if (typeof apiClient === 'undefined') {
+                        throw new Error('apiClient is not defined - API service unavailable');
+                    }
+                    
+                    // Try API registration
+                    console.log('Attempting to register tenant via API:', onboardingData);
+                    const response = await apiClient.onboardTenant(onboardingData);
+                    
+                    console.log('API response:', response);
+                    
+                    // Handle wrapped API response
+                    const responseData = response.data || response;
+                    
+                    if (response && response.success && responseData.success) {
+                        showNotification('Welcome aboard! Setting up your workspace...', 'success');
+                        
+                        // Store authentication data
+                        localStorage.setItem('tenant_subdomain', onboardingData.subdomain);
+                        localStorage.setItem('tenant_name', onboardingData.businessName);
+                        localStorage.setItem('tenant_id', responseData.tenantId || '1');
+                        
+                        // Create demo session for immediate login
+                        const sessionData = {
+                            userId: 'tenant_admin',
+                            email: onboardingData.email,
+                            name: onboardingData.fullName,
+                            tenantId: responseData.tenantId || '1',
+                            loginTime: Date.now(),
+                            expiresAt: Date.now() + (24 * 60 * 60 * 1000)
+                        };
+                        localStorage.setItem('adminSession', JSON.stringify(sessionData));
+                        
+                        // Redirect to tenant subdomain
+                        setTimeout(() => {
+                            const redirectUrl = responseData.redirectUrl || `dashboard.html?subdomain=${onboardingData.subdomain}`;
+                            window.location.href = redirectUrl;
+                        }, 2000);
+                    } else {
+                        const errorMessage = response?.message || responseData?.message || 'Setup failed. Please try again.';
+                        showNotification(errorMessage, 'error');
+                    }
+                } catch (apiError) {
+                    console.log('API onboarding failed:', apiError);
+                    
+                    // Check if it's a network error or server unavailable
+                    if (apiError.message.includes('fetch') || apiError.message.includes('network') || apiError.message.includes('Failed to fetch')) {
+                        showNotification('Unable to connect to server. Using demo mode...', 'error');
+                        
+                        // Fallback to demo mode
+                        setTimeout(() => {
+                            showNotification('Demo account created! Redirecting to your dashboard...', 'success');
+                            
+                            // Store demo tenant data
+                            localStorage.setItem('tenant_subdomain', onboardingData.subdomain);
+                            localStorage.setItem('tenant_name', onboardingData.businessName);
+                            
+                            setTimeout(() => {
+                                window.location.href = `dashboard.html?subdomain=${onboardingData.subdomain}`;
+                            }, 1000);
+                        }, 2000);
+                    } else {
+                        showNotification(apiError.message || 'Registration failed. Please try again.', 'error');
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Onboarding error:', error);
+                showNotification('Setup failed. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                spinner.style.display = 'none';
+            }
+        });
+
+        // Auto-fill subdomain from business name
+        document.querySelector('[name="businessName"]').addEventListener('input', function() {
+            const subdomain = this.value
+                .toLowerCase()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/\s+/g, '-')
+                .replace(/^-+|-+$/g, '') // Remove leading/trailing hyphens
+                .substring(0, 20);
+            
+            const subdomainInput = document.querySelector('[name="subdomain"]');
+            // Always update subdomain based on business name (remove the condition)
+            subdomainInput.value = subdomain;
+            if (subdomain) {
+                checkSubdomain(subdomain);
+            }
+        });
+
+        // Initialize
+        function initializeApp() {
+            // Create fallback apiClient if external file failed to load
+            if (typeof apiClient === 'undefined') {
+                console.warn('External apiClient not loaded, creating fallback...');
+                
+                window.apiClient = {
+                    checkSubdomain: async function(subdomain) {
+                        console.log('Using fallback checkSubdomain for:', subdomain);
+                        // Simulate API delay
+                        await new Promise(resolve => setTimeout(resolve, 500));
+                        
+                        // Demo logic - some subdomains are unavailable
+                        const unavailable = ['admin', 'api', 'www', 'app', 'test', 'demo', 'mail', 'ftp'];
+                        return { available: !unavailable.includes(subdomain.toLowerCase()) };
+                    },
+                    
+                    onboardTenant: async function(data) {
+                        console.log('Using fallback onboardTenant for:', data);
+                        // Simulate API delay
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        
+                        // Always return success in demo mode
+                        return {
+                            success: true,
+                            data: {
+                                success: true,
+                                tenantId: 'demo_' + Date.now(),
+                                message: 'Demo account created successfully'
+                            }
+                        };
+                    }
+                };
+            }
+            
+            showStep(1);
+            
+            // Check if apiClient is available (including fallback)
+            if (typeof apiClient === 'undefined') {
+                console.error('apiClient is not defined even after fallback creation.');
+                showNotification('System initialization failed. Please refresh the page.', 'error');
+            } else {
+                console.log('apiClient loaded successfully');
+            }
+        }
+        
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>

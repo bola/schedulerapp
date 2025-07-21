@@ -1,0 +1,70 @@
+﻿<nav class="top-nav">
+    <div class="nav-main">
+        <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
+            <span class="nav-icon">📊</span>
+            <span class="nav-text">Dashboard</span>
+        </NavLink>
+
+        <div class="nav-dropdown">
+            <button class="dropdown-toggle">
+                <span class="nav-icon">👥</span>
+                <span class="nav-text">Management</span>
+                <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+                <NavLink class="dropdown-link" href="/clients">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">Clients</span>
+                </NavLink>
+                <NavLink class="dropdown-link" href="/bookings">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-text">Bookings</span>
+                </NavLink>
+                <NavLink class="dropdown-link" href="/visits">
+                    <span class="nav-icon">🏥</span>
+                    <span class="nav-text">Visits</span>
+                </NavLink>
+                <NavLink class="dropdown-link" href="/staff">
+                    <span class="nav-icon">👨‍💼</span>
+                    <span class="nav-text">Staff</span>
+                </NavLink>
+                <NavLink class="dropdown-link" href="/services">
+                    <span class="nav-icon">✨</span>
+                    <span class="nav-text">Services</span>
+                </NavLink>
+            </div>
+        </div>
+
+        <div class="nav-dropdown">
+            <button class="dropdown-toggle">
+                <span class="nav-icon">💰</span>
+                <span class="nav-text">Business</span>
+                <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+                <NavLink class="dropdown-link" href="/payments">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-text">Payments</span>
+                </NavLink>
+                <NavLink class="dropdown-link" href="/packages">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">Packages</span>
+                </NavLink>
+                <NavLink class="dropdown-link" href="/inventory">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">Inventory</span>
+                </NavLink>
+                <NavLink class="dropdown-link" href="/quick-sale">
+                    <span class="nav-icon">🛒</span>
+                    <span class="nav-text">Quick Sale</span>
+                </NavLink>
+            </div>
+        </div>
+
+        <NavLink class="nav-link" href="/settings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </NavLink>
+    </div>
+</nav>
+

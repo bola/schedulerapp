@@ -1,0 +1,270 @@
+﻿@page "/"
+@using WellnessSpa.Admin.Blazor.Services
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject DashboardService DashboardService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Dashboard - Wellness Spa Admin</PageTitle>
+
+<div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <h1 class="dashboard-title">Business Dashboard</h1>
+            <div class="dashboard-date">@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</div>
+        </div>
+        <div class="header-actions">
+            <div class="business-name">Wellness Spa Admin</div>
+            <div class="data-indicator">
+                <span class="indicator-badge @(isLiveData ? "success" : "demo")">
+                    @(isLiveData ? "Live Data" : "Demo Data")
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-content">
+                <div class="stat-number">@(dashboardStats?.TodaysAppointments ?? 0)</div>
+                <div class="stat-label">Today's Appointments</div>
+                <div class="stat-change positive">+12% from yesterday</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+                <div class="stat-number">₦@((dashboardStats?.TodaysRevenue ?? 0).ToString("N0"))</div>
+                <div class="stat-label">Today's Revenue</div>
+                <div class="stat-change positive">+8% from yesterday</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-number">₦@((dashboardStats?.MonthlyRevenue ?? 0).ToString("N0"))</div>
+                <div class="stat-label">Monthly Revenue</div>
+                <div class="stat-change positive">+15% from last month</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-content">
+                <div class="stat-number">@(dashboardStats?.BookingRate ?? 0)%</div>
+                <div class="stat-label">Booking Rate</div>
+                <div class="stat-change positive">+5% from last week</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <div class="stat-number">@(dashboardStats?.TotalClients ?? 0)</div>
+                <div class="stat-label">Total Clients</div>
+                <div class="stat-change positive">+25 this month</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-content">
+                <div class="stat-number">@(dashboardStats?.StaffUtilization ?? 0)%</div>
+                <div class="stat-label">Staff Utilization</div>
+                <div class="stat-change positive">+3% from last week</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="dashboard-grid">
+        <!-- Recent Activity -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>Recent Activity</h3>
+                <button class="btn btn-secondary btn-sm">View All</button>
+            </div>
+            <div class="card-content">
+                <div class="activity-list">
+                    @foreach (var activity in recentActivities)
+                    {
+                        <div class="activity-item">
+                            <div class="activity-icon @activity.Type">@activity.Icon</div>
+                            <div class="activity-content">
+                                <div class="activity-title">@activity.Title</div>
+                                <div class="activity-details">@activity.Details</div>
+                            </div>
+                            <div class="activity-time">@activity.Time</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>Quick Actions</h3>
+            </div>
+            <div class="card-content">
+                <div class="quick-actions">
+                    <a href="/bookings" class="quick-action">
+                        <span class="quick-action-icon">📅</span>
+                        <span class="quick-action-text">New Booking</span>
+                    </a>
+                    <a href="/clients" class="quick-action">
+                        <span class="quick-action-icon">👥</span>
+                        <span class="quick-action-text">Add Client</span>
+                    </a>
+                    <a href="/payments" class="quick-action">
+                        <span class="quick-action-icon">💰</span>
+                        <span class="quick-action-text">Process Payment</span>
+                    </a>
+                    <a href="/quick-sale" class="quick-action">
+                        <span class="quick-action-icon">🛒</span>
+                        <span class="quick-action-text">Quick Sale</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>System Alerts</h3>
+            </div>
+            <div class="card-content">
+                <div class="alerts-list">
+                    @foreach (var alert in systemAlerts)
+                    {
+                        <div class="alert-item @alert.Type">
+                            <div class="alert-icon">@alert.Icon</div>
+                            <div class="alert-content">
+                                <div class="alert-title">@alert.Title</div>
+                                <div class="alert-message">@alert.Message</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-overlay">
+            <div class="loading-spinner">Loading...</div>
+        </div>
+    }
+</div>
+
+@code {
+    private DashboardStats? dashboardStats;
+    private bool isLoading = true;
+    private bool isLiveData = false;
+    private List<ActivityItem> recentActivities = new();
+    private List<AlertItem> systemAlerts = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboardData();
+    }
+
+    private async Task LoadDashboardData()
+    {
+        try
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            // Try to load real data
+            dashboardStats = await DashboardService.GetDashboardStatsAsync();
+            
+            if (dashboardStats != null && dashboardStats.TodaysAppointments > 0)
+            {
+                isLiveData = true;
+            }
+            else
+            {
+                // Fallback to demo data
+                dashboardStats = new DashboardStats
+                {
+                    TodaysAppointments = 15,
+                    TodaysRevenue = 425000,
+                    MonthlyRevenue = 12500000,
+                    BookingRate = 87,
+                    TotalClients = 1245,
+                    StaffUtilization = 82
+                };
+                isLiveData = false;
+            }
+
+            LoadRecentActivities();
+            LoadSystemAlerts();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading dashboard data: {ex.Message}");
+            // Load demo data on error
+            dashboardStats = new DashboardStats
+            {
+                TodaysAppointments = 12,
+                TodaysRevenue = 387000,
+                MonthlyRevenue = 11200000,
+                BookingRate = 85,
+                TotalClients = 1189,
+                StaffUtilization = 78
+            };
+            isLiveData = false;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void LoadRecentActivities()
+    {
+        recentActivities = new List<ActivityItem>
+        {
+            new() { Icon = "📅", Title = "New Booking", Details = "Sarah Johnson - Facial Treatment", Time = "2 min ago", Type = "booking" },
+            new() { Icon = "✅", Title = "Service Completed", Details = "Michael Brown - Deep Tissue Massage", Time = "15 min ago", Type = "completion" },
+            new() { Icon = "💰", Title = "Payment Received", Details = "₦85,000 - Lisa Chen", Time = "30 min ago", Type = "payment" },
+            new() { Icon = "❌", Title = "Booking Cancelled", Details = "David Wilson - Aromatherapy Session", Time = "1 hour ago", Type = "cancellation" },
+            new() { Icon = "👥", Title = "New Client", Details = "Emma Davis registered", Time = "2 hours ago", Type = "booking" }
+        };
+    }
+
+    private void LoadSystemAlerts()
+    {
+        systemAlerts = new List<AlertItem>
+        {
+            new() { Icon = "⚠️", Title = "Low Stock Alert", Message = "Massage oil inventory is running low", Type = "warning" },
+            new() { Icon = "🔔", Title = "Appointment Reminder", Message = "3 clients have appointments in the next hour", Type = "info" },
+            new() { Icon = "⚡", Title = "System Update", Message = "Scheduled maintenance tonight at 11 PM", Type = "info" }
+        };
+    }
+
+    public class ActivityItem
+    {
+        public string Icon { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Details { get; set; } = "";
+        public string Time { get; set; } = "";
+        public string Type { get; set; } = "";
+    }
+
+    public class AlertItem
+    {
+        public string Icon { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Message { get; set; } = "";
+        public string Type { get; set; } = "";
+    }
+}

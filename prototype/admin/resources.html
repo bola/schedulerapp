@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resource Management - Wellness Spa Admin</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .resources-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .resource-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            border: none;
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+            color: white;
+            transition: all 0.2s ease-in-out;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+            background: linear-gradient(135deg, var(--primary-600), var(--accent-600));
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .resource-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            box-shadow: var(--shadow-md);
+        }
+        .resource-card:hover {
+            border-color: var(--primary-500);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .resource-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .resource-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+        }
+        .resource-info h3 {
+            margin: 0 0 0.25rem 0;
+            color: var(--gray-800);
+            font-size: 1.1rem;
+        }
+        .resource-type {
+            color: var(--primary-600);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .resource-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-available {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-500);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .status-occupied {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .status-maintenance {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-500);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .service-types {
+            margin: 1rem 0;
+        }
+        .service-types h4 {
+            font-size: 0.9rem;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+        }
+        .service-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .service-tag {
+            background-color: var(--primary-50);
+            color: var(--primary-700);
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            border: 1px solid var(--primary-200);
+        }
+        .today-schedule {
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .schedule-header {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+        }
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.85rem;
+        }
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+        .schedule-time {
+            color: var(--primary-600);
+            font-weight: 500;
+        }
+        .schedule-client {
+            color: var(--gray-600);
+        }
+        .resource-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+        }
+        .btn-small:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+        }
+        .btn-secondary {
+            background-color: var(--gray-600);
+            color: white;
+        }
+        .btn-warning {
+            background-color: var(--warning-500);
+            color: var(--gray-800);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: var(--bg-primary);
+            margin: 2% auto;
+            padding: 0;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-light);
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+        .form-input, .form-select, .form-textarea {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        @media (max-width: 768px) {
+            .resources-grid {
+                grid-template-columns: 1fr;
+            }
+            .resource-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="bookings.html">Bookings</a></li>
+                    <li><a href="clients.html">Clients</a></li>
+                    <li><a href="visits.html">Visits</a></li>
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="packages.html">Packages</a></li>
+                    <li><a href="resources.html" class="active">Resources</a></li>
+                    <li><a href="quick-sale.html">Quick Sale</a></li>
+                    <li><a href="inventory.html">Inventory</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="resources-header">
+            <h1>Resource Management</h1>
+            <button class="btn btn-primary" onclick="openAddResourceModal()">+ Add Resource</button>
+        </div>
+
+        <!-- Resource Statistics -->
+        <div class="resource-stats">
+            <div class="stat-card">
+                <div class="stat-number" id="total-resources">3</div>
+                <div class="stat-label">Total Resources</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="available-resources">2</div>
+                <div class="stat-label">Available Now</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="occupied-resources">1</div>
+                <div class="stat-label">Currently Occupied</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="utilization-rate">67%</div>
+                <div class="stat-label">Today's Utilization</div>
+            </div>
+        </div>
+
+        <!-- Resources Grid -->
+        <div class="resources-grid" id="resources-grid">
+            <!-- Resources will be dynamically generated -->
+        </div>
+    </main>
+
+    <!-- Add/Edit Resource Modal -->
+    <div id="resource-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Add New Resource</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="resource-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Resource Name</label>
+                            <input type="text" class="form-input" name="name" placeholder="e.g., Massage Room 1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Resource ID</label>
+                            <input type="text" class="form-input" name="id" placeholder="e.g., massage_room_1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" name="description" rows="3" placeholder="Optional description of the resource..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Compatible Services</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="serviceTypes" value="massage" id="service-massage">
+                                <label for="service-massage">Massage Therapy</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="serviceTypes" value="facial" id="service-facial">
+                                <label for="service-facial">Facial Treatments</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="serviceTypes" value="body_treatment" id="service-body">
+                                <label for="service-body">Body Treatments</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="serviceTypes" value="ice_bath" id="service-ice">
+                                <label for="service-ice">Ice Bath Therapy</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="serviceTypes" value="yoga" id="service-yoga">
+                                <label for="service-yoga">Yoga/Fitness</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="serviceTypes" value="consultation" id="service-consult">
+                                <label for="service-consult">Consultations</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Resource</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample resource data
+        let resources = [
+            {
+                id: 'massage_room_1',
+                name: 'Massage Room 1',
+                description: 'Spacious room with premium massage table and ambient lighting',
+                serviceTypes: ['massage', 'facial', 'body_treatment'],
+                isActive: true,
+                currentStatus: 'occupied', // available, occupied, maintenance
+                currentBooking: {
+                    time: '2:00 PM - 3:00 PM',
+                    client: 'Sarah Johnson',
+                    service: 'Deep Tissue Massage'
+                },
+                todaySchedule: [
+                    { time: '10:00 AM', client: 'Emma Wilson', service: 'Swedish Massage' },
+                    { time: '2:00 PM', client: 'Sarah Johnson', service: 'Deep Tissue Massage' },
+                    { time: '4:00 PM', client: 'Available', service: '' }
+                ]
+            },
+            {
+                id: 'massage_room_2',
+                name: 'Massage Room 2',
+                description: 'Cozy room perfect for relaxation treatments',
+                serviceTypes: ['massage', 'facial'],
+                isActive: true,
+                currentStatus: 'available',
+                currentBooking: null,
+                todaySchedule: [
+                    { time: '9:00 AM', client: 'Mike Rodriguez', service: 'Sports Massage' },
+                    { time: '1:00 PM', client: 'Available', service: '' },
+                    { time: '3:00 PM', client: 'David Thompson', service: 'Relaxation Massage' }
+                ]
+            },
+            {
+                id: 'ice_bath_room',
+                name: 'Ice Bath Room',
+                description: 'Specialized room for ice bath therapy and recovery',
+                serviceTypes: ['ice_bath'],
+                isActive: true,
+                currentStatus: 'available',
+                currentBooking: null,
+                todaySchedule: [
+                    { time: '11:00 AM', client: 'Available', service: '' },
+                    { time: '2:00 PM', client: 'Available', service: '' },
+                    { time: '4:00 PM', client: 'Rachel Adams', service: 'Ice Bath Therapy' }
+                ]
+            }
+        ];
+
+        function getResourceIcon(serviceTypes) {
+            if (serviceTypes.includes('ice_bath')) return '🧊';
+            if (serviceTypes.includes('massage')) return '💆‍♀️';
+            if (serviceTypes.includes('yoga')) return '🧘‍♀️';
+            return '🏠';
+        }
+
+        function renderResources() {
+            const container = document.getElementById('resources-grid');
+            container.innerHTML = '';
+
+            resources.forEach(resource => {
+                const resourceCard = document.createElement('div');
+                resourceCard.className = 'resource-card';
+                
+                const statusClass = `status-${resource.currentStatus}`;
+                const statusText = resource.currentStatus === 'available' ? 'Available' :
+                                resource.currentStatus === 'occupied' ? 'Occupied' : 'Maintenance';
+
+                const scheduleItems = resource.todaySchedule.map(item => `
+                    <div class="schedule-item">
+                        <span class="schedule-time">${item.time}</span>
+                        <span class="schedule-client">${item.client || 'Available'}</span>
+                    </div>
+                `).join('');
+
+                resourceCard.innerHTML = `
+                    <div class="resource-status ${statusClass}">${statusText}</div>
+                    <div class="resource-header">
+                        <div class="resource-icon">${getResourceIcon(resource.serviceTypes)}</div>
+                        <div class="resource-info">
+                            <h3>${resource.name}</h3>
+                            <div class="resource-type">${resource.serviceTypes.join(', ')}</div>
+                        </div>
+                    </div>
+                    
+                    ${resource.description ? `<p style="color: var(--gray-600); font-size: 0.9rem; margin: 1rem 0;">${resource.description}</p>` : ''}
+                    
+                    <div class="service-types">
+                        <h4>Compatible Services</h4>
+                        <div class="service-tags">
+                            ${resource.serviceTypes.map(type => 
+                                `<span class="service-tag">${type.replace('_', ' ')}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+
+                    ${resource.currentStatus === 'occupied' && resource.currentBooking ? `
+                        <div style="background-color: var(--error-50); border: 1px solid var(--error-200); border-radius: var(--radius-md); padding: 1rem; margin: 1rem 0;">
+                            <strong style="color: var(--error-600);">Currently Occupied</strong><br>
+                            <span style="color: var(--gray-600); font-size: 0.9rem;">
+                                ${resource.currentBooking.time}<br>
+                                ${resource.currentBooking.client} - ${resource.currentBooking.service}
+                            </span>
+                        </div>
+                    ` : ''}
+
+                    <div class="today-schedule">
+                        <div class="schedule-header">Today's Schedule</div>
+                        ${scheduleItems}
+                    </div>
+
+                    <div class="resource-actions">
+                        <button class="btn-small btn-primary" onclick="editResource('${resource.id}')">Edit</button>
+                        <button class="btn-small btn-secondary" onclick="viewSchedule('${resource.id}')">Schedule</button>
+                        ${resource.currentStatus === 'available' ? 
+                            '<button class="btn-small btn-warning" onclick="markMaintenance(\'' + resource.id + '\')">Maintenance</button>' :
+                            resource.currentStatus === 'maintenance' ? 
+                            '<button class="btn-small btn-primary" onclick="markAvailable(\'' + resource.id + '\')">Available</button>' : ''
+                        }
+                    </div>
+                `;
+                
+                container.appendChild(resourceCard);
+            });
+        }
+
+        function updateStats() {
+            const totalResources = resources.length;
+            const availableResources = resources.filter(r => r.currentStatus === 'available').length;
+            const occupiedResources = resources.filter(r => r.currentStatus === 'occupied').length;
+            const utilization = Math.round((occupiedResources / totalResources) * 100);
+
+            document.getElementById('total-resources').textContent = totalResources;
+            document.getElementById('available-resources').textContent = availableResources;
+            document.getElementById('occupied-resources').textContent = occupiedResources;
+            document.getElementById('utilization-rate').textContent = utilization + '%';
+        }
+
+        function openAddResourceModal() {
+            document.getElementById('modal-title').textContent = 'Add New Resource';
+            document.getElementById('resource-form').reset();
+            document.getElementById('resource-modal').style.display = 'block';
+        }
+
+        function editResource(resourceId) {
+            const resource = resources.find(r => r.id === resourceId);
+            if (!resource) return;
+
+            document.getElementById('modal-title').textContent = 'Edit Resource';
+            const form = document.getElementById('resource-form');
+            
+            form.name.value = resource.name;
+            form.id.value = resource.id;
+            form.description.value = resource.description || '';
+            
+            // Check service type checkboxes
+            resource.serviceTypes.forEach(type => {
+                const checkbox = form.querySelector(`input[name="serviceTypes"][value="${type}"]`);
+                if (checkbox) checkbox.checked = true;
+            });
+            
+            document.getElementById('resource-modal').style.display = 'block';
+        }
+
+        function viewSchedule(resourceId) {
+            const resource = resources.find(r => r.id === resourceId);
+            if (!resource) return;
+            
+            alert(`Schedule for ${resource.name}:\n\n${resource.todaySchedule.map(item => 
+                `${item.time}: ${item.client || 'Available'} ${item.service ? '- ' + item.service : ''}`
+            ).join('\n')}`);
+        }
+
+        function markMaintenance(resourceId) {
+            const resource = resources.find(r => r.id === resourceId);
+            if (resource && confirm(`Mark ${resource.name} as under maintenance?`)) {
+                resource.currentStatus = 'maintenance';
+                renderResources();
+                updateStats();
+            }
+        }
+
+        function markAvailable(resourceId) {
+            const resource = resources.find(r => r.id === resourceId);
+            if (resource && confirm(`Mark ${resource.name} as available?`)) {
+                resource.currentStatus = 'available';
+                renderResources();
+                updateStats();
+            }
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        // Handle form submission
+        document.getElementById('resource-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            const resourceData = {
+                id: formData.get('id'),
+                name: formData.get('name'),
+                description: formData.get('description'),
+                serviceTypes: formData.getAll('serviceTypes'),
+                isActive: true,
+                currentStatus: 'available',
+                currentBooking: null,
+                todaySchedule: []
+            };
+            
+            // Check if editing existing resource
+            const existingIndex = resources.findIndex(r => r.id === resourceData.id);
+            if (existingIndex !== -1) {
+                // Update existing resource
+                resources[existingIndex] = { ...resources[existingIndex], ...resourceData };
+            } else {
+                // Add new resource
+                resources.push(resourceData);
+            }
+            
+            renderResources();
+            updateStats();
+            closeModal();
+            this.reset();
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderResources();
+            updateStats();
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

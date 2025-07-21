@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Services - Wellness Spa</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+        }
+        .header {
+            background-color: #111;
+            border-bottom: 1px solid #333;
+        }
+        .nav-links a {
+            color: #fff;
+        }
+        .nav-links a:hover {
+            background-color: #333;
+        }
+        .service-list-item {
+            display: flex;
+            align-items: flex-start;
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        .service-list-item:hover {
+            border-color: #ff1493;
+        }
+        .service-image-container {
+            flex-shrink: 0;
+            width: 200px;
+            height: 150px;
+            position: relative;
+        }
+        .service-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .service-details {
+            flex: 1;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .service-info {
+            flex: 1;
+        }
+        .service-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff1493;
+            margin-bottom: 0.5rem;
+        }
+        .service-duration {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .service-price-info {
+            margin-bottom: 1rem;
+        }
+        .service-price {
+            color: #ffeb3b;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        .service-deposit {
+            color: #999;
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+        }
+        .service-description {
+            color: #ccc;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+        .service-description.collapsed {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .show-all-btn {
+            color: #ff1493;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+            font-size: 0.9rem;
+        }
+        .service-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+        .select-btn {
+            background-color: #ffeb3b;
+            color: #000;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+        .select-btn:hover {
+            background-color: #fdd835;
+        }
+        .filters-section {
+            background-color: #111;
+            border: 1px solid #333;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        .filters-section label {
+            color: #fff;
+        }
+        .form-input {
+            background-color: #222;
+            border: 1px solid #444;
+            color: #fff;
+        }
+        .form-input:focus {
+            border-color: #ff1493;
+            box-shadow: 0 0 0 2px rgba(255, 20, 147, 0.25);
+        }
+        .category-title {
+            color: #ff1493;
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #ff1493;
+        }
+        .thank-you-banner {
+            background: linear-gradient(135deg, #ff1493, #c2185b);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        .thank-you-banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        .thank-you-banner .subtitle {
+            font-style: italic;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .select-service-cta {
+            background-color: #ffeb3b;
+            color: #000;
+            padding: 0.75rem 2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html">Book Appointment</a></li>
+                    <li><a href="services.html" class="active">Our Services</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="../admin/dashboard.html" class="btn btn-secondary">Admin Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Thank You Banner -->
+        <section class="thank-you-banner">
+            <div>LOOK FORWARD TO BRINGING YOUR WELLNESS DREAM TO LIFE!</div>
+            <h1>THANK YOU</h1>
+            <div class="subtitle">for choosing us</div>
+            <p style="font-size: 0.9rem; margin-top: 1rem; opacity: 0.9;">
+                We are committed to providing you with exceptional wellness services. Choose from our comprehensive range of treatments below.
+            </p>
+            <div class="select-service-cta">PLEASE CHOOSE THE SERVICE BELOW</div>
+        </section>
+        
+        <!-- Filter Controls -->
+        <section class="filters-section">
+            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                <label style="font-weight: 500;">Filter by Category:</label>
+                <select id="categoryFilter" class="form-input" style="width: 200px;" onchange="filterServices()">
+                    <option value="">All Categories</option>
+                    <option value="massage">Massage Therapy</option>
+                    <option value="fitness">Fitness Training</option>
+                    <option value="beauty">Beauty & Spa</option>
+                    <option value="wellness">Wellness Services</option>
+                </select>
+                <input type="text" id="searchInput" class="form-input" placeholder="Search services..." style="width: 300px;" oninput="filterServices()">
+                <button class="btn btn-secondary" onclick="clearFilters()" style="background-color: #444; border-color: #444;">Clear Filters</button>
+            </div>
+        </section>
+
+        <!-- Services List -->
+        <section id="services-list">
+            <!-- Massage Therapy Category -->
+            <div class="category-section" data-category="massage">
+                <h2 class="category-title">Massage Therapy</h2>
+                
+                <div class="service-list-item" data-service="deep-tissue-massage">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/007bff/ffffff?text=Deep+Tissue" alt="Deep Tissue Massage" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">CLASSIC DEEP TISSUE MASSAGE</div>
+                            <div class="service-duration">60 minutes @ ₦25,500</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦25,500</span>
+                                <span class="service-deposit">| Deposit: ₦8,500</span>
+                                <span class="service-deposit">| Duration: 60 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-deep-tissue">
+                                Therapeutic massage targeting deep muscle tension and knots. Perfect for athletes and those with chronic muscle pain. Our certified therapists use specialized techniques to release tension from the deepest layers of muscle and connective tissue. This treatment helps improve posture, reduce chronic pain, and increase range of motion. - Parts of the body covered: Full body - Safety & Sanitation measures followed - Different tools & techniques used - After care instructions provided - Proper application techniques.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-deep-tissue', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=deep-tissue-massage" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-list-item" data-service="swedish-massage">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/20c997/ffffff?text=Swedish+Massage" alt="Swedish Massage" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">SWEDISH RELAXATION MASSAGE</div>
+                            <div class="service-duration">60 minutes @ ₦22,500</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦22,500</span>
+                                <span class="service-deposit">| Deposit: ₦7,500</span>
+                                <span class="service-deposit">| Duration: 60 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-swedish">
+                                Classic relaxation massage using gentle, flowing strokes to promote overall wellness and stress relief. This treatment combines long, smooth strokes with kneading and circular movements to help you relax and energize. Perfect for first-time massage clients or those seeking stress relief.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-swedish', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=swedish-massage" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-list-item" data-service="hot-stone-massage">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/fd7e14/ffffff?text=Hot+Stone" alt="Hot Stone Massage" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">LUXURY HOT STONE MASSAGE</div>
+                            <div class="service-duration">75 minutes @ ₦28,500</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦28,500</span>
+                                <span class="service-deposit">| Deposit: ₦9,500</span>
+                                <span class="service-deposit">| Duration: 75 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-hot-stone">
+                                Luxurious massage using heated stones to melt away tension and promote deep relaxation. Smooth, heated stones are placed on key points of your body and used by the therapist to work deeper into muscle tissue. This treatment combines the therapeutic benefits of heat therapy with the healing power of touch.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-hot-stone', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=hot-stone-massage" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fitness Training Category -->
+            <div class="category-section" data-category="fitness" style="margin-top: 3rem;">
+                <h2 class="category-title">Fitness Training</h2>
+                
+                <div class="service-list-item" data-service="personal-training">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/ffc107/ffffff?text=Personal+Training" alt="Personal Training" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">1:1 PERSONAL TRAINING</div>
+                            <div class="service-duration">60 minutes @ ₦22,500</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦22,500</span>
+                                <span class="service-deposit">| Deposit: ₦7,500</span>
+                                <span class="service-deposit">| Duration: 60 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-personal-training">
+                                One-on-one fitness training with personalized workout plan and nutrition guidance. Your dedicated trainer will create a customized program based on your fitness goals, current fitness level, and any physical limitations. Includes body composition analysis, goal setting, and ongoing progress tracking.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-personal-training', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=personal-training" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-list-item" data-service="yoga-class">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/28a745/ffffff?text=Yoga+Class" alt="Yoga Class" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">GROUP YOGA CLASS</div>
+                            <div class="service-duration">75 minutes @ ₦7,500</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦7,500</span>
+                                <span class="service-deposit">| No Deposit Required</span>
+                                <span class="service-deposit">| Duration: 75 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-yoga">
+                                Relaxing group yoga session suitable for all levels. Focus on flexibility, strength, and mindfulness. Each class includes breathing exercises, gentle warm-up, flowing sequences, and deep relaxation. Mats and props provided. Perfect for beginners and experienced practitioners alike.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-yoga', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=yoga-class" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Beauty & Spa Category -->
+            <div class="category-section" data-category="beauty" style="margin-top: 3rem;">
+                <h2 class="category-title">Beauty & Spa</h2>
+                
+                <div class="service-list-item" data-service="facial">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/e83e8c/ffffff?text=Facial+Treatment" alt="Facial Treatment" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">REJUVENATING FACIAL TREATMENT</div>
+                            <div class="service-duration">90 minutes @ ₦19,500</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦19,500</span>
+                                <span class="service-deposit">| Deposit: ₦6,500</span>
+                                <span class="service-deposit">| Duration: 90 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-facial">
+                                Deep cleansing facial with moisturizing treatment. Includes exfoliation and relaxing mask. This comprehensive treatment begins with a thorough skin analysis, followed by deep cleansing, gentle exfoliation, extractions if needed, and a customized mask based on your skin type. Finished with moisturizer and SPF protection.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-facial', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=facial" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-list-item" data-service="manicure">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/6f42c1/ffffff?text=Manicure" alt="Luxury Manicure" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">LUXURY MANICURE</div>
+                            <div class="service-duration">45 minutes @ ₦10,500</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦10,500</span>
+                                <span class="service-deposit">| Deposit: ₦3,500</span>
+                                <span class="service-deposit">| Duration: 45 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-manicure">
+                                Complete nail care with gel polish application. Choose from over 50 colors. Our luxury manicure includes nail shaping, cuticle care, hand massage, and professional gel polish application that lasts up to 2 weeks. We use high-quality, non-toxic products and maintain the highest hygiene standards.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-manicure', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=manicure" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-list-item" data-service="haircut">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/17a2b8/ffffff?text=Haircut" alt="Haircut & Styling" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">PROFESSIONAL HAIRCUT & STYLING</div>
+                            <div class="service-duration">45 minutes @ ₦13,500</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦13,500</span>
+                                <span class="service-deposit">| Deposit: ₦4,500</span>
+                                <span class="service-deposit">| Duration: 45 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-haircut">
+                                Professional haircut and styling consultation. Includes wash, cut, and style. Our experienced stylists will consult with you to create the perfect look that suits your face shape, lifestyle, and personal style. Service includes shampoo, precision cut, and styling.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-haircut', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=haircut" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-list-item" data-service="pedicure">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/dc3545/ffffff?text=Pedicure" alt="Spa Pedicure" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">RELAXING SPA PEDICURE</div>
+                            <div class="service-duration">50 minutes @ ₦12,000</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦12,000</span>
+                                <span class="service-deposit">| Deposit: ₦4,000</span>
+                                <span class="service-deposit">| Duration: 50 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-pedicure">
+                                Relaxing foot treatment with massage, exfoliation, and polish application. This luxurious treatment includes foot soaking, callus removal, nail trimming and shaping, cuticle care, exfoliation, moisturizing foot massage, and your choice of regular or gel polish.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-pedicure', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=pedicure" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wellness Services Category -->
+            <div class="category-section" data-category="wellness" style="margin-top: 3rem;">
+                <h2 class="category-title">Wellness Services</h2>
+                
+                <div class="service-list-item" data-service="acupuncture">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/17a2b8/ffffff?text=Acupuncture" alt="Acupuncture" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">TRADITIONAL ACUPUNCTURE SESSION</div>
+                            <div class="service-duration">60 minutes @ ₦24,000</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦24,000</span>
+                                <span class="service-deposit">| Deposit: ₦8,000</span>
+                                <span class="service-deposit">| Duration: 60 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-acupuncture">
+                                Traditional acupuncture treatment for pain relief, stress reduction, and overall wellness. Our licensed acupuncturist uses sterile, single-use needles to stimulate specific points on the body to promote healing and balance. Effective for chronic pain, anxiety, insomnia, and many other conditions.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-acupuncture', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=acupuncture" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-list-item" data-service="reiki">
+                    <div class="service-image-container">
+                        <img src="https://via.placeholder.com/200x150/6c757d/ffffff?text=Reiki+Healing" alt="Reiki Healing" class="service-image">
+                    </div>
+                    <div class="service-details">
+                        <div class="service-info">
+                            <div class="service-title">REIKI ENERGY HEALING SESSION</div>
+                            <div class="service-duration">60 minutes @ ₦18,000</div>
+                            <div class="service-price-info">
+                                <span class="service-price">Price: ₦18,000</span>
+                                <span class="service-deposit">| Deposit: ₦6,000</span>
+                                <span class="service-deposit">| Duration: 60 minutes</span>
+                            </div>
+                            <div class="service-description collapsed" id="desc-reiki">
+                                Gentle energy healing practice to promote relaxation, reduce stress, and restore balance. Reiki is a Japanese technique for stress reduction and relaxation that promotes healing. The practitioner places hands on or near the body to facilitate the flow of healing energy.
+                            </div>
+                            <button class="show-all-btn" onclick="toggleDescription('desc-reiki', this)">SHOW ALL</button>
+                        </div>
+                        <div class="service-actions">
+                            <a href="booking.html?service=reiki" class="select-btn">SELECT</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section style="margin-top: 3rem; text-align: center; background: linear-gradient(135deg, #ff1493, #c2185b); color: white; padding: 2rem; border-radius: 8px;">
+            <h3>Ready to Book Your Appointment?</h3>
+            <p style="margin-bottom: 2rem; opacity: 0.9;">
+                Choose any service above or contact us for a personalized recommendation.
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="index.html" class="select-btn">Book Now</a>
+                <a href="contact.html" class="btn" style="background-color: #333; color: white; border: 1px solid #555;">Contact Us</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function toggleDescription(descId, button) {
+            const description = document.getElementById(descId);
+            if (description.classList.contains('collapsed')) {
+                description.classList.remove('collapsed');
+                button.textContent = 'SHOW LESS';
+            } else {
+                description.classList.add('collapsed');
+                button.textContent = 'SHOW ALL';
+            }
+        }
+
+        function filterServices() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categorySection = document.querySelectorAll('.category-section');
+            const serviceItems = document.querySelectorAll('.service-list-item');
+
+            // Show/hide category sections
+            categorySection.forEach(section => {
+                const category = section.getAttribute('data-category');
+                if (categoryFilter === '' || category === categoryFilter) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+
+            // Filter individual service items by search term
+            serviceItems.forEach(item => {
+                const serviceTitle = item.querySelector('.service-title').textContent.toLowerCase();
+                const serviceDescription = item.querySelector('.service-description').textContent.toLowerCase();
+                
+                if (searchTerm === '' || serviceTitle.includes(searchTerm) || serviceDescription.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function clearFilters() {
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            filterServices();
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+        
+        // Initialize filters on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for category parameter in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const category = urlParams.get('category');
+            if (category) {
+                document.getElementById('categoryFilter').value = category;
+                filterServices();
+            }
+        });
+    </script>
+</body>
+</html>

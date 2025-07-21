@@ -1,0 +1,523 @@
+@page "/services"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@using WellnessSpa.Admin.Blazor.Services
+@using WellnessSpa.Business.DTOs
+@inject ServiceService ServiceService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Services - Wellness Spa Admin</PageTitle>
+
+<div class="services-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1>Service Management</h1>
+            <p class="page-description">Manage your service catalog, pricing, and availability</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" @onclick="OpenAddServiceModal">
+                <span class="btn-icon">✨</span>
+                Add New Service
+            </button>
+            <button class="btn btn-secondary" @onclick="OpenCategoryManager">
+                <span class="btn-icon">🏷️</span>
+                Manage Categories
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-icon">✨</div>
+            <div class="stat-content">
+                <div class="stat-number">@totalServices</div>
+                <div class="stat-label">Total Services</div>
+                <div class="stat-change positive">+3 this month</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-content">
+                <div class="stat-number">@popularServices</div>
+                <div class="stat-label">Popular Services</div>
+                <div class="stat-change">Top performers</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+                <div class="stat-number">₦@averagePrice.ToString("N0")</div>
+                <div class="stat-label">Avg Price</div>
+                <div class="stat-change positive">+8% this quarter</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-number">₦@totalRevenue.ToString("N0")</div>
+                <div class="stat-label">Monthly Revenue</div>
+                <div class="stat-change positive">+12% vs last month</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Categories Filter -->
+    <div class="categories-filter">
+        <div class="categories-header">
+            <h3>Service Categories</h3>
+            <div class="category-stats">@filteredServices.Count services</div>
+        </div>
+        <div class="categories-list">
+            <button class="category-btn @(selectedCategory == "" ? "active" : "")" @onclick='() => SelectCategory("")'>
+                <span class="category-icon">🎯</span>
+                <span class="category-name">All Services</span>
+                <span class="category-count">@services.Count</span>
+            </button>
+            @foreach (var category in categories)
+            {
+                <button class="category-btn @(selectedCategory == category.Name ? "active" : "")" @onclick='() => SelectCategory(category.Name)'>
+                    <span class="category-icon">@category.Icon</span>
+                    <span class="category-name">@category.Name</span>
+                    <span class="category-count">@category.ServiceCount</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search services by name, description, or staff..." 
+                   @bind="searchQuery" @oninput="OnSearchChanged" />
+        </div>
+        <div class="filter-group">
+            <select class="filter-select" @bind="selectedPriceRange">
+                <option value="">All Prices</option>
+                <option value="0-50000">Under ₦50,000</option>
+                <option value="50000-100000">₦50,000 - ₦100,000</option>
+                <option value="100000-200000">₦100,000 - ₦200,000</option>
+                <option value="200000+">Over ₦200,000</option>
+            </select>
+            <select class="filter-select" @bind="selectedDuration">
+                <option value="">All Durations</option>
+                <option value="0-30">Under 30 min</option>
+                <option value="30-60">30-60 min</option>
+                <option value="60-90">60-90 min</option>
+                <option value="90+">Over 90 min</option>
+            </select>
+            <select class="filter-select" @bind="selectedSortBy">
+                <option value="Name">Sort by Name</option>
+                <option value="Price">Sort by Price</option>
+                <option value="Duration">Sort by Duration</option>
+                <option value="Popularity">Sort by Popularity</option>
+            </select>
+            <button class="btn btn-secondary" @onclick="ResetFilters">
+                <span class="btn-icon">🔄</span>
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Services Grid -->
+    <div class="services-grid">
+        @foreach (var service in paginatedServices)
+        {
+            <div class="service-card @(service.IsActive ? "active" : "inactive")">
+                <div class="service-header">
+                    <div class="service-image">
+                        <img src="@GetServiceImageUrl(service)" alt="@service.Name" />
+                        <div class="service-badge">
+                            @if (service.IsPopular)
+                            {
+                                <span class="badge popular">🔥 Popular</span>
+                            }
+                            @if (service.IsNew)
+                            {
+                                <span class="badge new">✨ New</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="service-actions">
+                        <button class="btn btn-sm btn-outline" @onclick="() => ViewService(service)">
+                            <span class="btn-icon">👁️</span>
+                        </button>
+                        <button class="btn btn-sm btn-outline" @onclick="() => EditService(service)">
+                            <span class="btn-icon">✏️</span>
+                        </button>
+                        <button class="btn btn-sm btn-outline" @onclick="() => ToggleServiceStatus(service)">
+                            <span class="btn-icon">@(service.IsActive ? "🚫" : "✅")</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="service-content">
+                    <h3 class="service-name">@service.Name</h3>
+                    <p class="service-category">@service.Category</p>
+                    <p class="service-description">@service.Description</p>
+
+                    <div class="service-details">
+                        <div class="detail-item">
+                            <span class="detail-icon">💰</span>
+                            <span class="detail-value">₦@service.Price.ToString("N0")</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">⏱️</span>
+                            <span class="detail-value">@service.Duration min</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">⭐</span>
+                            <span class="detail-value">@service.Rating.ToString("0.0")</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">📅</span>
+                            <span class="detail-value">@service.BookingsThisMonth bookings</span>
+                        </div>
+                    </div>
+
+                    <div class="service-staff">
+                        <div class="staff-label">Available Staff:</div>
+                        <div class="staff-avatars">
+                            @foreach (var staff in service.StaffMembers.Take(3))
+                            {
+                                <div class="staff-avatar" title="@staff">
+                                    <img src="@GetStaffAvatarUrl(staff)" alt="@staff" />
+                                </div>
+                            }
+                            @if (service.StaffMembers.Count > 3)
+                            {
+                                <div class="staff-avatar more" title="@(service.StaffMembers.Count - 3) more staff members">
+                                    +@(service.StaffMembers.Count - 3)
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="service-performance">
+                        <div class="performance-item">
+                            <span class="performance-label">Revenue (Month)</span>
+                            <span class="performance-value">₦@service.MonthlyRevenue.ToString("N0")</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="performance-label">Utilization</span>
+                            <div class="utilization-bar">
+                                <div class="utilization-fill" style="width: @(service.UtilizationRate)%"></div>
+                            </div>
+                            <span class="performance-value">@service.UtilizationRate%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-footer">
+                    <button class="btn btn-sm btn-primary" @onclick="() => BookService(service)">
+                        <span class="btn-icon">📅</span>
+                        Book Now
+                    </button>
+                    <button class="btn btn-sm btn-secondary" @onclick="() => ViewBookings(service)">
+                        <span class="btn-icon">📊</span>
+                        View Bookings
+                    </button>
+                    <button class="btn btn-sm btn-outline" @onclick="() => ShareService(service)">
+                        <span class="btn-icon">🔗</span>
+                        Share
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Showing @((currentPage - 1) * pageSize + 1) to @Math.Min(currentPage * pageSize, filteredServices.Count) of @filteredServices.Count services
+        </div>
+        <div class="pagination-controls">
+            <button class="btn btn-pagination" @onclick="PreviousPage" disabled="@(currentPage == 1)">
+                ← Previous
+            </button>
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <button class="btn btn-pagination @(i == currentPage ? "active" : "")" @onclick="() => GoToPage(i)">
+                    @i
+                </button>
+            }
+            <button class="btn btn-pagination" @onclick="NextPage" disabled="@(currentPage == totalPages)">
+                Next →
+            </button>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-overlay">
+            <div class="loading-spinner">Loading services...</div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ServiceDto> services = new();
+    private List<ServiceDto> filteredServices = new();
+    private List<ServiceDto> paginatedServices = new();
+    private List<ServiceCategoryDto> categories = new();
+    private bool isLoading = true;
+    private string searchQuery = "";
+    private string selectedCategory = "";
+    private string selectedPriceRange = "";
+    private string selectedDuration = "";
+    private string selectedSortBy = "Name";
+    private int currentPage = 1;
+    private int pageSize = 12;
+    private int totalPages = 1;
+
+    // Stats
+    private int totalServices = 0;
+    private int popularServices = 0;
+    private decimal averagePrice = 0;
+    private decimal totalRevenue = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadServices();
+        LoadCategories();
+    }
+
+    private async Task LoadServices()
+    {
+        try
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            // Try to load real data
+            services = await ServiceService.GetServicesAsync();
+            
+            if (services.Any())
+            {
+                // Real data loaded
+                UpdateStats();
+                ApplyFilters();
+            }
+            else
+            {
+                // Load demo data
+                LoadDemoData();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading services: {ex.Message}");
+            LoadDemoData();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void LoadDemoData()
+    {
+        services = new List<ServiceDto>
+        {
+            new() { ServiceId = 1, Name = "Relaxation Massage", Category = "Massage", Description = "Full body relaxation massage using premium oils and techniques", Price = 75000, Duration = 60, Rating = 4.8, BookingsThisMonth = 45, MonthlyRevenue = 3375000, UtilizationRate = 85, IsActive = true, IsPopular = true, IsNew = false, StaffMembers = new List<string> { "Maria Santos", "Carlos Martinez", "Elena Petrov" } },
+            new() { ServiceId = 2, Name = "Deep Tissue Massage", Category = "Massage", Description = "Therapeutic massage targeting muscle knots and tension", Price = 95000, Duration = 75, Rating = 4.9, BookingsThisMonth = 38, MonthlyRevenue = 3610000, UtilizationRate = 78, IsActive = true, IsPopular = true, IsNew = false, StaffMembers = new List<string> { "Carlos Martinez", "Elena Petrov" } },
+            new() { ServiceId = 3, Name = "Facial Treatment", Category = "Skincare", Description = "Rejuvenating facial with cleansing, exfoliation, and moisturizing", Price = 65000, Duration = 45, Rating = 4.7, BookingsThisMonth = 52, MonthlyRevenue = 3380000, UtilizationRate = 92, IsActive = true, IsPopular = false, IsNew = false, StaffMembers = new List<string> { "Lisa Chen", "Nina Volkov" } },
+            new() { ServiceId = 4, Name = "Hot Stone Massage", Category = "Massage", Description = "Therapeutic massage using heated stones for deep relaxation", Price = 110000, Duration = 90, Rating = 4.6, BookingsThisMonth = 25, MonthlyRevenue = 2750000, UtilizationRate = 65, IsActive = true, IsPopular = false, IsNew = false, StaffMembers = new List<string> { "Maria Santos", "Sophie Anderson" } },
+            new() { ServiceId = 5, Name = "Aromatherapy Session", Category = "Wellness", Description = "Holistic therapy using essential oils for mind and body wellness", Price = 85000, Duration = 60, Rating = 4.8, BookingsThisMonth = 32, MonthlyRevenue = 2720000, UtilizationRate = 70, IsActive = true, IsPopular = false, IsNew = true, StaffMembers = new List<string> { "Sophie Anderson" } },
+            new() { ServiceId = 6, Name = "Manicure & Pedicure", Category = "Nail Care", Description = "Complete nail care service with polish and nail art options", Price = 45000, Duration = 90, Rating = 4.5, BookingsThisMonth = 68, MonthlyRevenue = 3060000, UtilizationRate = 88, IsActive = true, IsPopular = true, IsNew = false, StaffMembers = new List<string> { "Ana Rodriguez" } },
+            new() { ServiceId = 7, Name = "Body Wrap", Category = "Wellness", Description = "Detoxifying body wrap with natural ingredients", Price = 120000, Duration = 120, Rating = 4.4, BookingsThisMonth = 18, MonthlyRevenue = 2160000, UtilizationRate = 45, IsActive = true, IsPopular = false, IsNew = false, StaffMembers = new List<string> { "Isabella Garcia" } },
+            new() { ServiceId = 8, Name = "Eyebrow Threading", Category = "Beauty", Description = "Precision eyebrow shaping using traditional threading technique", Price = 25000, Duration = 30, Rating = 4.9, BookingsThisMonth = 89, MonthlyRevenue = 2225000, UtilizationRate = 95, IsActive = true, IsPopular = true, IsNew = false, StaffMembers = new List<string> { "Nina Volkov" } },
+            new() { ServiceId = 9, Name = "Couples Massage", Category = "Massage", Description = "Romantic massage experience for couples in private suite", Price = 180000, Duration = 90, Rating = 4.7, BookingsThisMonth = 12, MonthlyRevenue = 2160000, UtilizationRate = 40, IsActive = true, IsPopular = false, IsNew = true, StaffMembers = new List<string> { "Maria Santos", "Carlos Martinez" } },
+            new() { ServiceId = 10, Name = "Chemical Peel", Category = "Skincare", Description = "Professional chemical peel for skin rejuvenation", Price = 85000, Duration = 45, Rating = 4.6, BookingsThisMonth = 24, MonthlyRevenue = 2040000, UtilizationRate = 60, IsActive = false, IsPopular = false, IsNew = false, StaffMembers = new List<string> { "Lisa Chen" } }
+        };
+        
+        UpdateStats();
+        ApplyFilters();
+    }
+
+    private void LoadCategories()
+    {
+        categories = new List<ServiceCategoryDto>
+        {
+            new() { Name = "Massage", Icon = "💆", ServiceCount = services.Count(s => s.Category == "Massage") },
+            new() { Name = "Skincare", Icon = "🧴", ServiceCount = services.Count(s => s.Category == "Skincare") },
+            new() { Name = "Wellness", Icon = "🧘", ServiceCount = services.Count(s => s.Category == "Wellness") },
+            new() { Name = "Nail Care", Icon = "💅", ServiceCount = services.Count(s => s.Category == "Nail Care") },
+            new() { Name = "Beauty", Icon = "💄", ServiceCount = services.Count(s => s.Category == "Beauty") }
+        };
+    }
+
+    private void UpdateStats()
+    {
+        totalServices = services.Count;
+        popularServices = services.Count(s => s.IsPopular);
+        averagePrice = services.Any() ? services.Average(s => s.Price) : 0;
+        totalRevenue = services.Sum(s => s.MonthlyRevenue);
+    }
+
+    private void SelectCategory(string category)
+    {
+        selectedCategory = category;
+        ApplyFilters();
+    }
+
+    private void ApplyFilters()
+    {
+        filteredServices = services.Where(s => 
+            (string.IsNullOrEmpty(searchQuery) || 
+             s.Name.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             s.Description.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             s.Category.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrEmpty(selectedCategory) || s.Category == selectedCategory) &&
+            FilterByPriceRange(s.Price) &&
+            FilterByDuration(s.Duration)
+        ).ToList();
+
+        // Apply sorting
+        filteredServices = selectedSortBy switch
+        {
+            "Name" => filteredServices.OrderBy(s => s.Name).ToList(),
+            "Price" => filteredServices.OrderBy(s => s.Price).ToList(),
+            "Duration" => filteredServices.OrderBy(s => s.Duration).ToList(),
+            "Popularity" => filteredServices.OrderByDescending(s => s.BookingsThisMonth).ToList(),
+            _ => filteredServices
+        };
+
+        totalPages = (int)Math.Ceiling((double)filteredServices.Count / pageSize);
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private bool FilterByPriceRange(decimal price)
+    {
+        return selectedPriceRange switch
+        {
+            "0-50000" => price <= 50000,
+            "50000-100000" => price > 50000 && price <= 100000,
+            "100000-200000" => price > 100000 && price <= 200000,
+            "200000+" => price > 200000,
+            _ => true
+        };
+    }
+
+    private bool FilterByDuration(int duration)
+    {
+        return selectedDuration switch
+        {
+            "0-30" => duration <= 30,
+            "30-60" => duration > 30 && duration <= 60,
+            "60-90" => duration > 60 && duration <= 90,
+            "90+" => duration > 90,
+            _ => true
+        };
+    }
+
+    private void UpdatePagination()
+    {
+        var startIndex = (currentPage - 1) * pageSize;
+        paginatedServices = filteredServices.Skip(startIndex).Take(pageSize).ToList();
+        LoadCategories(); // Update category counts
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? "";
+        ApplyFilters();
+    }
+
+    private void ResetFilters()
+    {
+        searchQuery = "";
+        selectedCategory = "";
+        selectedPriceRange = "";
+        selectedDuration = "";
+        selectedSortBy = "Name";
+        ApplyFilters();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagination();
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagination();
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        currentPage = page;
+        UpdatePagination();
+    }
+
+    private string GetServiceImageUrl(ServiceDto service)
+    {
+        // In a real app, this would return the actual service image URL
+        var imageId = service.ServiceId % 10 + 1;
+        return $"https://picsum.photos/300/200?random={imageId}";
+    }
+
+    private string GetStaffAvatarUrl(string staffName)
+    {
+        return $"https://ui-avatars.com/api/?name={Uri.EscapeDataString(staffName)}&background=ff1493&color=fff&size=32";
+    }
+
+    private async Task OpenAddServiceModal()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Add Service modal will be implemented soon!");
+    }
+
+    private async Task OpenCategoryManager()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Category manager will be implemented soon!");
+    }
+
+    private async Task ViewService(ServiceDto service)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"View details for {service.Name}");
+    }
+
+    private async Task EditService(ServiceDto service)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Edit {service.Name}");
+    }
+
+    private async Task ToggleServiceStatus(ServiceDto service)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Toggle status for {service.Name}");
+    }
+
+    private async Task BookService(ServiceDto service)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Book {service.Name}");
+    }
+
+    private async Task ViewBookings(ServiceDto service)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"View bookings for {service.Name}");
+    }
+
+    private async Task ShareService(ServiceDto service)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Share {service.Name}");
+    }
+
+    public class ServiceCategoryDto
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Icon { get; set; } = string.Empty;
+        public int ServiceCount { get; set; }
+    }
+}

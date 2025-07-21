@@ -1,0 +1,71 @@
+﻿@inherits LayoutComponentBase
+@inject AuthenticationService AuthService
+@inject IJSRuntime JSRuntime
+
+<CascadingAuthenticationState>
+    <div class="admin-layout">
+        <!-- Top Navigation Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <div class="logo">
+                    <h2>Wellness Spa</h2>
+                    <span class="subtitle">Admin Panel</span>
+                </div>
+            </div>
+
+            <div class="header-center">
+                <NavMenu />
+            </div>
+
+            <div class="header-right">
+                <div class="search-section">
+                    <div class="search-box">
+                        <input type="text" placeholder="Search..." class="search-input" />
+                        <span class="search-icon">🔍</span>
+                    </div>
+                </div>
+                
+                <div class="user-section">
+                    <div class="notifications">
+                        <span class="notification-icon">🔔</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <div class="user-profile">
+                        <AuthorizeView>
+                            <Authorized>
+                                <span class="user-name">@context.User.Identity?.Name</span>
+                                <button class="logout-btn" @onclick="LogoutAsync">Logout</button>
+                            </Authorized>
+                            <NotAuthorized>
+                                <a href="/login" class="login-link">Login</a>
+                                <span style="margin: 0 0.5rem; color: #666;">|</span>
+                                <a href="/onboarding" class="login-link">Sign Up</a>
+                            </NotAuthorized>
+                        </AuthorizeView>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="content-area">
+                @Body
+            </div>
+        </main>
+    </div>
+</CascadingAuthenticationState>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+@code {
+    private async Task LogoutAsync()
+    {
+        await AuthService.LogoutAsync();
+        await JSRuntime.InvokeVoidAsync("location.reload");
+    }
+}

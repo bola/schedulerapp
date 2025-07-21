@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management - Wellness Spa Admin</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .inventory-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            border: none;
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+            color: white;
+            transition: all 0.2s ease-in-out;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+            background: linear-gradient(135deg, var(--primary-600), var(--accent-600));
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .inventory-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-input {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            padding: 0.875rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            min-width: 300px;
+            transition: all 0.2s ease-in-out;
+        }
+        .search-input:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        .filter-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            padding: 0.875rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .filter-select:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .product-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            box-shadow: var(--shadow-md);
+        }
+        .product-card:hover {
+            border-color: var(--primary-500);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .product-image {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, var(--gray-100), var(--gray-200));
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary-500);
+            border: 1px solid var(--border-light);
+        }
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        .product-category {
+            color: var(--primary-600);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .product-sku {
+            color: var(--gray-500);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .product-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .product-stat {
+            text-align: center;
+            padding: 0.75rem 0.5rem;
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+        }
+        .product-stat-number {
+            font-weight: 600;
+            color: var(--gray-800);
+            font-size: 0.9rem;
+        }
+        .product-stat-label {
+            color: var(--gray-600);
+            font-size: 0.7rem;
+            margin-top: 0.25rem;
+        }
+        .stock-level {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .stock-level.low {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .stock-level.medium {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-500);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .stock-level.high {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-500);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            border: none;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-600), var(--accent-600));
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-secondary {
+            background-color: var(--gray-600);
+            color: white;
+            border: none;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-secondary:hover {
+            background-color: var(--gray-700);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-warning {
+            background-color: var(--warning-500);
+            color: var(--gray-800);
+            border: none;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-warning:hover {
+            background-color: var(--warning-600);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: var(--bg-primary);
+            margin: 2% auto;
+            padding: 0;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-light);
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+        .form-input {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .form-input:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        .form-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+        }
+        .form-textarea {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            min-height: 100px;
+            resize: vertical;
+            transition: all 0.2s ease-in-out;
+        }
+        .form-textarea:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        .low-stock-alert {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error-500);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+        .alert-title {
+            color: var(--error-500);
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .alert-item {
+            color: var(--gray-600);
+            margin-bottom: 0.25rem;
+        }
+        @media (max-width: 768px) {
+            .inventory-grid {
+                grid-template-columns: 1fr;
+            }
+            .inventory-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-input {
+                min-width: auto;
+            }
+            .inventory-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="bookings.html">Bookings</a></li>
+                    <li><a href="clients.html">Clients</a></li>
+                    <li><a href="visits.html">Visits</a></li>
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="packages.html">Packages</a></li>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="quick-sale.html">Quick Sale</a></li>
+                    <li><a href="inventory.html" class="active">Inventory</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="inventory-header">
+            <h1>Inventory Management</h1>
+            <button class="btn btn-primary" onclick="openAddProductModal()">+ Add Product</button>
+        </div>
+
+        <!-- Inventory Stats -->
+        <div class="inventory-stats">
+            <div class="stat-card">
+                <div class="stat-number" id="total-products">248</div>
+                <div class="stat-label">Total Products</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="low-stock-items">12</div>
+                <div class="stat-label">Low Stock Items</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-value">₦2.4M</div>
+                <div class="stat-label">Total Inventory Value</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="categories">8</div>
+                <div class="stat-label">Product Categories</div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alert -->
+        <div class="low-stock-alert" id="low-stock-alert">
+            <div class="alert-title">⚠️ Low Stock Alert</div>
+            <div class="alert-item">• Hair Serum - Only 5 units remaining</div>
+            <div class="alert-item">• Face Mask - Only 3 units remaining</div>
+            <div class="alert-item">• Moisturizer - Only 8 units remaining</div>
+        </div>
+
+        <!-- Filters -->
+        <div class="inventory-filters">
+            <input type="text" class="search-input" placeholder="Search products by name, SKU, or category..." id="product-search">
+            
+            <select class="filter-select" id="category-filter">
+                <option value="all">All Categories</option>
+                <option value="skincare">Skincare</option>
+                <option value="haircare">Hair Care</option>
+                <option value="massage">Massage Products</option>
+                <option value="wellness">Wellness Supplements</option>
+                <option value="equipment">Equipment</option>
+                <option value="cleaning">Cleaning Supplies</option>
+            </select>
+            
+            <select class="filter-select" id="stock-filter">
+                <option value="all">All Stock Levels</option>
+                <option value="low">Low Stock</option>
+                <option value="medium">Medium Stock</option>
+                <option value="high">High Stock</option>
+            </select>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="inventory-grid" id="inventory-grid">
+            <!-- Products will be dynamically generated -->
+        </div>
+    </main>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Add New Product</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <div class="form-group">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" class="form-input" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">SKU</label>
+                        <input type="text" class="form-input" name="sku" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="skincare">Skincare</option>
+                            <option value="haircare">Hair Care</option>
+                            <option value="massage">Massage Products</option>
+                            <option value="wellness">Wellness Supplements</option>
+                            <option value="equipment">Equipment</option>
+                            <option value="cleaning">Cleaning Supplies</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Cost Price (₦)</label>
+                            <input type="number" class="form-input" name="costPrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Selling Price (₦)</label>
+                            <input type="number" class="form-input" name="sellingPrice" step="0.01" required>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Current Stock</label>
+                            <input type="number" class="form-input" name="currentStock" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Minimum Stock</label>
+                            <input type="number" class="form-input" name="minStock" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Supplier</label>
+                        <input type="text" class="form-input" name="supplier">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" name="description"></textarea>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [
+            {
+                id: 1,
+                name: 'Premium Hair Serum',
+                sku: 'HS001',
+                category: 'haircare',
+                costPrice: 2500,
+                sellingPrice: 4500,
+                currentStock: 5,
+                minStock: 10,
+                supplier: 'Beauty Supplies Co.',
+                description: 'Nourishing hair serum for damaged hair',
+                icon: '💆‍♀️'
+            },
+            {
+                id: 2,
+                name: 'Hydrating Face Mask',
+                sku: 'FM002',
+                category: 'skincare',
+                costPrice: 1800,
+                sellingPrice: 3200,
+                currentStock: 3,
+                minStock: 15,
+                supplier: 'Skincare Essentials',
+                description: 'Deep hydrating face mask for all skin types',
+                icon: '🧴'
+            },
+            {
+                id: 3,
+                name: 'Massage Oil - Lavender',
+                sku: 'MO003',
+                category: 'massage',
+                costPrice: 3200,
+                sellingPrice: 5800,
+                currentStock: 25,
+                minStock: 12,
+                supplier: 'Aromatherapy Plus',
+                description: 'Premium lavender massage oil for relaxation',
+                icon: '🫧'
+            },
+            {
+                id: 4,
+                name: 'Daily Moisturizer',
+                sku: 'DM004',
+                category: 'skincare',
+                costPrice: 2100,
+                sellingPrice: 3800,
+                currentStock: 8,
+                minStock: 20,
+                supplier: 'Skincare Essentials',
+                description: 'Lightweight daily moisturizer with SPF',
+                icon: '🧴'
+            },
+            {
+                id: 5,
+                name: 'Vitamin C Serum',
+                sku: 'VC005',
+                category: 'skincare',
+                costPrice: 4500,
+                sellingPrice: 7200,
+                currentStock: 18,
+                minStock: 10,
+                supplier: 'Advanced Skincare',
+                description: 'High-potency vitamin C serum for brightening',
+                icon: '💧'
+            },
+            {
+                id: 6,
+                name: 'Hot Stone Set',
+                sku: 'HS006',
+                category: 'equipment',
+                costPrice: 15000,
+                sellingPrice: 28000,
+                currentStock: 4,
+                minStock: 2,
+                supplier: 'Spa Equipment Ltd',
+                description: 'Professional hot stone massage set',
+                icon: '🪨'
+            }
+        ];
+
+        function getStockLevel(current, min) {
+            if (current <= min) return 'low';
+            if (current <= min * 2) return 'medium';
+            return 'high';
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('inventory-grid');
+            container.innerHTML = '';
+
+            products.forEach(product => {
+                const stockLevel = getStockLevel(product.currentStock, product.minStock);
+                const stockText = stockLevel === 'low' ? 'Low Stock' : 
+                                stockLevel === 'medium' ? 'Medium' : 'In Stock';
+
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                
+                productCard.innerHTML = `
+                    <div class="stock-level ${stockLevel}">${stockText}</div>
+                    <div class="product-image">${product.icon}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-category">${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</div>
+                    <div class="product-sku">SKU: ${product.sku}</div>
+                    <div class="product-stats">
+                        <div class="product-stat">
+                            <div class="product-stat-number">${product.currentStock}</div>
+                            <div class="product-stat-label">In Stock</div>
+                        </div>
+                        <div class="product-stat">
+                            <div class="product-stat-number">₦${product.sellingPrice.toLocaleString()}</div>
+                            <div class="product-stat-label">Price</div>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-small btn-primary" onclick="editProduct(${product.id})">Edit</button>
+                        <button class="btn-small btn-secondary" onclick="adjustStock(${product.id})">Adjust</button>
+                        ${stockLevel === 'low' ? '<button class="btn-small btn-warning" onclick="reorder(' + product.id + ')">Reorder</button>' : ''}
+                    </div>
+                `;
+                
+                container.appendChild(productCard);
+            });
+        }
+
+        function openAddProductModal() {
+            document.getElementById('modal-title').textContent = 'Add New Product';
+            document.getElementById('product-form').reset();
+            document.getElementById('product-modal').style.display = 'block';
+        }
+
+        function editProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            document.getElementById('modal-title').textContent = 'Edit Product';
+            const form = document.getElementById('product-form');
+            
+            form.name.value = product.name;
+            form.sku.value = product.sku;
+            form.category.value = product.category;
+            form.costPrice.value = product.costPrice;
+            form.sellingPrice.value = product.sellingPrice;
+            form.currentStock.value = product.currentStock;
+            form.minStock.value = product.minStock;
+            form.supplier.value = product.supplier;
+            form.description.value = product.description;
+            
+            document.getElementById('product-modal').style.display = 'block';
+        }
+
+        function adjustStock(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const newStock = prompt(`Current stock: ${product.currentStock}\nEnter new stock quantity:`);
+            if (newStock !== null && !isNaN(newStock)) {
+                product.currentStock = parseInt(newStock);
+                renderProducts();
+                updateStats();
+            }
+        }
+
+        function reorder(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const quantity = prompt(`Reorder ${product.name}\nSuggested quantity: ${product.minStock * 2}\nEnter quantity to order:`);
+            if (quantity !== null && !isNaN(quantity)) {
+                alert(`Reorder request sent for ${quantity} units of ${product.name}`);
+            }
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function updateStats() {
+            const totalProducts = products.length;
+            const lowStockItems = products.filter(p => getStockLevel(p.currentStock, p.minStock) === 'low').length;
+            const totalValue = products.reduce((sum, p) => sum + (p.currentStock * p.costPrice), 0);
+            const categories = [...new Set(products.map(p => p.category))].length;
+
+            document.getElementById('total-products').textContent = totalProducts;
+            document.getElementById('low-stock-items').textContent = lowStockItems;
+            document.getElementById('total-value').textContent = '₦' + (totalValue / 1000000).toFixed(1) + 'M';
+            document.getElementById('categories').textContent = categories;
+
+            // Update low stock alert
+            const lowStockProducts = products.filter(p => getStockLevel(p.currentStock, p.minStock) === 'low');
+            const alertContainer = document.getElementById('low-stock-alert');
+            
+            if (lowStockProducts.length > 0) {
+                alertContainer.style.display = 'block';
+                alertContainer.innerHTML = `
+                    <div class="alert-title">⚠️ Low Stock Alert</div>
+                    ${lowStockProducts.map(p => `<div class="alert-item">• ${p.name} - Only ${p.currentStock} units remaining</div>`).join('')}
+                `;
+            } else {
+                alertContainer.style.display = 'none';
+            }
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        // Handle form submission
+        document.getElementById('product-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const productData = Object.fromEntries(formData);
+            
+            // Generate new ID
+            productData.id = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+            productData.costPrice = parseFloat(productData.costPrice);
+            productData.sellingPrice = parseFloat(productData.sellingPrice);
+            productData.currentStock = parseInt(productData.currentStock);
+            productData.minStock = parseInt(productData.minStock);
+            productData.icon = '📦'; // Default icon
+            
+            products.push(productData);
+            renderProducts();
+            updateStats();
+            closeModal();
+        });
+
+        // Search functionality
+        document.getElementById('product-search').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            // Filter logic would go here
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProducts();
+            updateStats();
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

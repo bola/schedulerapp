@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Information - Wellness Spa</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .client-form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .service-summary {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            padding: 2rem;
+            color: white;
+            border-radius: var(--radius-xl);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+        .main-content {
+            padding: 2rem;
+        }
+        
+        /* Mobile Responsive Design */
+        @media (min-width: 1024px) {
+            .client-form-container {
+                display: flex;
+                gap: 2rem;
+            }
+            .service-summary {
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 400px;
+                height: 100vh;
+                margin-bottom: 0;
+                border-radius: 0;
+                z-index: 1000;
+                overflow-y: auto;
+            }
+            .main-content {
+                margin-right: 400px;
+                flex: 1;
+            }
+        }
+        .service-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .service-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .service-price {
+            font-size: 1.2rem;
+            color: #ffeb3b;
+            margin-bottom: 1rem;
+        }
+        .form-section {
+            background-color: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+        }
+        .section-title {
+            color: var(--primary-600);
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+        .form-input {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .form-input:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+        .phone-input-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .country-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            padding: 0.875rem;
+            border-radius: var(--radius-md);
+            width: 120px;
+            transition: all 0.2s ease-in-out;
+        }
+        .consent-question {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .consent-question.required {
+            border-left: 4px solid var(--primary-500);
+        }
+        .consent-question.warning {
+            border-left: 4px solid var(--warning-500);
+        }
+        .consent-question.info {
+            border-left: 4px solid var(--accent-500);
+        }
+        .radio-group {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        .radio-option input[type="radio"] {
+            transform: scale(1.2);
+        }
+        .continue-btn {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 1rem;
+            transition: all 0.2s ease-in-out;
+            box-shadow: var(--shadow-md);
+        }
+        .continue-btn:hover {
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+        .continue-btn:disabled {
+            background-color: var(--gray-300);
+            color: var(--gray-500);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .checkbox-group {
+            margin-top: 1rem;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+        }
+        .checkbox-item input[type="checkbox"] {
+            margin-top: 0.25rem;
+            transform: scale(1.1);
+        }
+        .error-message {
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        .required-field::after {
+            content: " *";
+            color: #ff1493;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        @media (min-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html">Book Appointment</a></li>
+                    <li><a href="services.html">Our Services</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="../admin/dashboard.html" class="btn btn-secondary">Admin Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Service Summary Panel -->
+        <div class="service-summary">
+            <img src="https://via.placeholder.com/350x200/ff1493/ffffff?text=Lip+Filler" alt="Service Image" class="service-image">
+            <div class="service-title">🧴 PUCKER IT UP (MLL Lip Fillers) 🧴</div>
+            <div class="service-price">₦155.00</div>
+            <div style="margin-bottom: 1rem; font-size: 0.9rem;">
+                <strong>Thursday, July 3rd, 2025 at 12:30 PM CDT</strong>
+            </div>
+            <div style="margin-bottom: 2rem; line-height: 1.5; font-size: 0.9rem;">
+                PUCKER IT UP 🧴 that gives you a very natural plump! This is Never Enough TML is performed with a Needle FREE Hyaluronic Pen. EXTREMELY LESS PAINFUL! Results Last 6-8 months. Touch-up is highly recommended within 10 days to 3 weeks of in...
+            </div>
+            
+            <!-- Service Details -->
+            <div style="background-color: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1rem;">
+                <h4 style="margin-bottom: 1rem; color: rgba(255,255,255,0.9);">Service Details</h4>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Duration</span>
+                    <span>60 minutes</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Service Type</span>
+                    <span>Beauty Treatment</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Specialist</span>
+                    <span>Maria Garcia</span>
+                </div>
+            </div>
+            
+            <div style="text-align: center; font-size: 0.9rem; color: rgba(255,255,255,0.8); line-height: 1.4;">
+                Please complete the form to confirm your appointment. 
+                <br>Payment will be handled at the spa.
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <form id="client-form">
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <div class="section-title">Personal Information</div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required-field">First Name</label>
+                            <input type="text" class="form-input" name="firstName" required>
+                            <div class="error-message">First name is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required-field">Last Name</label>
+                            <input type="text" class="form-input" name="lastName" required>
+                            <div class="error-message">Last name is required</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required-field">Phone</label>
+                        <div class="phone-input-container">
+                            <select class="country-select" name="countryCode">
+                                <option value="+1">🇺🇸 +1</option>
+                                <option value="+234" selected>🇳🇬 +234</option>
+                                <option value="+44">🇬🇧 +44</option>
+                                <option value="+33">🇫🇷 +33</option>
+                                <option value="+49">🇩🇪 +49</option>
+                                <option value="+86">🇨🇳 +86</option>
+                                <option value="+91">🇮🇳 +91</option>
+                                <option value="+81">🇯🇵 +81</option>
+                                <option value="+55">🇧🇷 +55</option>
+                                <option value="+52">🇲🇽 +52</option>
+                                <option value="+61">🇦🇺 +61</option>
+                                <option value="+27">🇿🇦 +27</option>
+                            </select>
+                            <input type="tel" class="form-input" name="phone" placeholder="8123456789" required style="flex: 1;">
+                        </div>
+                        <div class="error-message">Valid phone number is required</div>
+                        <div style="font-size: 0.8rem; color: #999; margin-top: 0.25rem;">
+                            Use a comma or press enter/return to add additional email addresses
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required-field">Email</label>
+                        <input type="email" class="form-input" name="email" placeholder="your@email.com" required>
+                        <div class="error-message">Valid email address is required</div>
+                    </div>
+                </div>
+
+                <!-- Consent Form -->
+                <div class="form-section">
+                    <div class="section-title">Lip Filler Consent Form</div>
+                    <p style="margin-bottom: 1.5rem; color: #ccc;">
+                        Click Link For Derma Lip Filler Brochure.
+                        <a href="#" style="color: #ff1493; text-decoration: underline;">
+                            1q.0%n*pRu7J3c%5Q%w%3BVi4%QU=uyKqVf8Ku#d6%=ky#eTwYI8)qkCRrt%eA9+%kGAET
+                        </a>
+                    </p>
+                    
+                    <div class="consent-question required">
+                        <p style="margin-bottom: 1rem; font-weight: 500; line-height: 1.4;">
+                            I UNDERSTAND THIS PROCEDURE: Hyaluronic Lip Filler is a cosmetic procedure done with Hyaluronic needleless pen device. Using Hyaluronic Acid, which is natural and found in our body.
+                        </p>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="procedure-understanding" value="yes" required>
+                                <span style="color: #28a745;">Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="procedure-understanding" value="no">
+                                <span style="color: #dc3545;">No</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="consent-question warning">
+                        <p style="margin-bottom: 1rem; font-weight: 500; line-height: 1.4;">
+                            I UNDERSTAND THAT THE HYALURONIC PEN FILLER (DERMA FILLER) CAN CAUSE BRUISING TO MY LIPS, WHICH IS NORMAL AND DIFFERS BETWEEN GUEST.
+                        </p>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="bruising-understanding" value="yes" required>
+                                <span style="color: #28a745;">Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="bruising-understanding" value="no">
+                                <span style="color: #dc3545;">No</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="consent-question info">
+                        <p style="margin-bottom: 1rem; font-weight: 500; line-height: 1.4;">
+                            IF YOU ARE ALLERGIC TO LIDOCAINE OR ANY OTHER NUMBING AGENT SELECT YES. IF NOT SELECT NO
+                        </p>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="allergy-lidocaine" value="yes" required>
+                                <span style="color: #28a745;">Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="allergy-lidocaine" value="no">
+                                <span style="color: #dc3545;">No</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="consent-question required">
+                        <p style="margin-bottom: 1rem; font-weight: 500; line-height: 1.4;">
+                            I UNDERSTAND THAT BRUISING IS DIFFERENT FOR EACH & EVERY GUEST AND CAN LAST BETWEEN THE 1ST-5TH DAY MAYBE LONGER DEPENDING ON THE GUEST.
+                        </p>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="bruising-duration" value="yes" required>
+                                <span style="color: #28a745;">Yes</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="bruising-duration" value="no">
+                                <span style="color: #dc3545;">No</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Information (Optional) -->
+                <div class="form-section">
+                    <div class="section-title">Health Information (Optional)</div>
+                    <p style="margin-bottom: 1.5rem; color: #ccc;">
+                        Please let us know about any health conditions that might affect your treatment.
+                    </p>
+                    
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health-conditions" value="pregnancy">
+                            <span>I am currently pregnant or nursing</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health-conditions" value="allergies">
+                            <span>I have known allergies to skincare products or cosmetic procedures</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health-conditions" value="medications">
+                            <span>I am currently taking blood-thinning medications</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health-conditions" value="recent-procedures">
+                            <span>I have had lip fillers or cosmetic procedures within the last 6 months</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health-conditions" value="skin-conditions">
+                            <span>I have active cold sores, infections, or skin conditions around the lip area</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 1.5rem;">
+                        <label class="form-label">Additional Health Information or Concerns</label>
+                        <textarea class="form-input" rows="3" name="health-notes" placeholder="Please describe any other health conditions, medications, or concerns we should be aware of..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Confirm Appointment Button -->
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button type="button" class="continue-btn" style="width: 100%; max-width: 400px;" onclick="confirmAppointment()">
+                        CONFIRM APPOINTMENT
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        function validateForm() {
+            const form = document.getElementById('client-form');
+            const inputs = form.querySelectorAll('input[required], select[required]');
+            let isValid = true;
+            
+            // Clear previous error messages
+            document.querySelectorAll('.error-message').forEach(msg => {
+                msg.style.display = 'none';
+            });
+            
+            // Remove error styling
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.style.borderColor = '#444';
+            });
+            
+            inputs.forEach(input => {
+                if (input.type === 'radio') {
+                    const name = input.name;
+                    const radioGroup = form.querySelectorAll(`input[name="${name}"]`);
+                    const isChecked = Array.from(radioGroup).some(radio => radio.checked);
+                    
+                    if (!isChecked) {
+                        isValid = false;
+                        // Highlight the consent question
+                        const consentQuestion = input.closest('.consent-question');
+                        if (consentQuestion) {
+                            consentQuestion.style.borderColor = '#ff6b6b';
+                        }
+                    }
+                } else if (!input.value.trim()) {
+                    isValid = false;
+                    input.style.borderColor = '#ff6b6b';
+                    const errorMsg = input.parentNode.querySelector('.error-message');
+                    if (errorMsg) {
+                        errorMsg.style.display = 'block';
+                    }
+                }
+            });
+            
+            // Email validation
+            const emailInput = form.querySelector('input[name="email"]');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (emailInput.value && !emailRegex.test(emailInput.value)) {
+                isValid = false;
+                emailInput.style.borderColor = '#ff6b6b';
+                const errorMsg = emailInput.parentNode.querySelector('.error-message');
+                if (errorMsg) {
+                    errorMsg.style.display = 'block';
+                }
+            }
+            
+            // Phone validation
+            const phoneInput = form.querySelector('input[name="phone"]');
+            const phoneRegex = /^\d{7,15}$/;
+            if (phoneInput.value && !phoneRegex.test(phoneInput.value.replace(/\s+/g, ''))) {
+                isValid = false;
+                phoneInput.style.borderColor = '#ff6b6b';
+                const errorMsg = phoneInput.parentNode.querySelector('.error-message');
+                if (errorMsg) {
+                    errorMsg.style.display = 'block';
+                }
+            }
+            
+            return isValid;
+        }
+        
+        function confirmAppointment() {
+            if (validateForm()) {
+                // Collect form data
+                const formData = new FormData(document.getElementById('client-form'));
+                const data = Object.fromEntries(formData.entries());
+                
+                // Store data in localStorage
+                localStorage.setItem('clientInfo', JSON.stringify(data));
+                
+                // Show confirmation and redirect
+                alert('Appointment confirmed! You will receive a confirmation email shortly. Payment will be handled at the spa.');
+                window.location.href = 'index.html';
+            } else {
+                // Scroll to first error
+                const firstError = document.querySelector('.form-input[style*="border-color: rgb(255, 107, 107)"], .consent-question[style*="border-color: rgb(255, 107, 107)"]');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+        
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+        
+        // Real-time validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('client-form');
+            
+            // Add input event listeners for real-time validation
+            form.querySelectorAll('input, select').forEach(input => {
+                input.addEventListener('input', function() {
+                    // Clear error styling on input
+                    this.style.borderColor = '#444';
+                    const errorMsg = this.parentNode.querySelector('.error-message');
+                    if (errorMsg) {
+                        errorMsg.style.display = 'none';
+                    }
+                });
+                
+                input.addEventListener('change', function() {
+                    if (this.type === 'radio') {
+                        // Clear consent question error styling
+                        const consentQuestion = this.closest('.consent-question');
+                        if (consentQuestion) {
+                            consentQuestion.style.borderColor = '';
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

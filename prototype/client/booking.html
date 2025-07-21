@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Wellness Spa</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+        }
+        .header {
+            background-color: #111;
+            border-bottom: 1px solid #333;
+        }
+        .nav-links a {
+            color: #fff;
+        }
+        .nav-links a:hover {
+            background-color: #333;
+        }
+        .booking-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .service-summary {
+            background: linear-gradient(135deg, #ff1493, #c2185b);
+            padding: 2rem;
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        .main-content {
+            padding: 2rem;
+        }
+        
+        /* Mobile Responsive Design */
+        @media (min-width: 1024px) {
+            .booking-container {
+                display: flex;
+                gap: 2rem;
+            }
+            .service-summary {
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 400px;
+                height: 100vh;
+                margin-bottom: 0;
+                border-radius: 0;
+                z-index: 1000;
+                overflow-y: auto;
+            }
+            .main-content {
+                margin-right: 400px;
+                flex: 1;
+            }
+        }
+        .service-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .service-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .service-price {
+            font-size: 1.2rem;
+            color: #ffeb3b;
+            margin-bottom: 1rem;
+        }
+        .datetime-container {
+            background-color: #111;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .calendar-section {
+            margin-bottom: 2rem;
+        }
+        .time-section {
+            padding-top: 2rem;
+            border-top: 1px solid #333;
+        }
+        
+        @media (min-width: 768px) {
+            .datetime-container {
+                display: flex;
+                gap: 2rem;
+            }
+            .calendar-section {
+                flex: 1;
+                margin-bottom: 0;
+            }
+            .time-section {
+                flex: 1;
+                border-left: 1px solid #333;
+                border-top: none;
+                padding-left: 2rem;
+                padding-top: 0;
+            }
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .calendar-day {
+            padding: 0.75rem;
+            background-color: #222;
+            border: 1px solid #444;
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #fff;
+        }
+        .calendar-day:hover {
+            border-color: #ff1493;
+            background-color: #333;
+        }
+        .calendar-day.selected {
+            background-color: #ff1493;
+            color: white;
+            border-color: #ff1493;
+        }
+        .calendar-day.unavailable {
+            background-color: #111;
+            color: #666;
+            cursor: not-allowed;
+        }
+        .time-slot {
+            background-color: #222;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .time-slot:hover {
+            border-color: #ff1493;
+            background-color: #333;
+        }
+        .time-slot.selected {
+            background-color: #ff1493;
+            border-color: #ff1493;
+        }
+        .time-slot.unavailable {
+            background-color: #111;
+            color: #666;
+            cursor: not-allowed;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        .select-continue-btn {
+            background-color: #ffeb3b;
+            color: #000;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .select-continue-btn:hover {
+            background-color: #fdd835;
+        }
+        .select-continue-btn:disabled {
+            background-color: #666;
+            color: #999;
+            cursor: not-allowed;
+        }
+        .add-another-btn {
+            background-color: transparent;
+            color: #ff1493;
+            border: 1px solid #ff1493;
+            padding: 1rem 2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .month-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .month-nav-btn {
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .month-nav-btn:hover {
+            background-color: #444;
+        }
+        .section-title {
+            color: #ff1493;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+        .calendar-header {
+            text-align: center;
+            font-weight: bold;
+            color: #999;
+            padding: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html">Book Appointment</a></li>
+                    <li><a href="services.html">Our Services</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="../admin/dashboard.html" class="btn btn-secondary">Admin Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Service Summary Panel -->
+        <div class="service-summary">
+            <img src="https://via.placeholder.com/350x200/ff1493/ffffff?text=Lip+Filler" alt="Service Image" class="service-image">
+            <div class="service-title">💄 PUCKER IT UP (MLL Lip Fillers) 💄</div>
+            <div class="service-price">₦155.00</div>
+            <div style="margin-bottom: 1rem; font-size: 0.9rem;">
+                <strong>Thursday, July 3rd, 2025 at 12:30 PM CDT</strong>
+            </div>
+            <div style="margin-bottom: 2rem; line-height: 1.5; font-size: 0.9rem;">
+                PUCKER IT UP 💄 that gives you a very natural plump! This is Never Enough TML is performed with a Needle FREE Hyaluronic Pen. EXTREMELY LESS PAINFUL! Results Last 6-8 months. Touch-up is highly recommended within 10 days to 3 weeks of in...
+            </div>
+            <button class="select-continue-btn" style="width: 100%; margin-bottom: 1rem;" onclick="proceedToClientInfo()">Continue to Client Information</button>
+            <div style="text-align: center; font-size: 0.8rem; color: rgba(255,255,255,0.8);">
+                Package, gift, or coupon code can be added on the next step
+            </div>
+        </div>
+
+        <!-- Main Booking Content -->
+        <div class="main-content">
+            <div class="datetime-container">
+                <!-- Calendar Section -->
+                <div class="calendar-section">
+                    <div class="section-title">Select Date</div>
+                    <div class="month-navigation">
+                        <button class="month-nav-btn" onclick="previousMonth()">‹ July 2025</button>
+                        <h3 style="color: #fff; margin: 0;">Thursday, July 3</h3>
+                        <button class="month-nav-btn" onclick="nextMonth()">August 2025 ›</button>
+                    </div>
+                    
+                    <!-- Calendar Header -->
+                    <div class="calendar-grid">
+                        <div class="calendar-header">M</div>
+                        <div class="calendar-header">T</div>
+                        <div class="calendar-header">W</div>
+                        <div class="calendar-header">T</div>
+                        <div class="calendar-header">F</div>
+                        <div class="calendar-header">S</div>
+                        <div class="calendar-header">S</div>
+                    </div>
+                    
+                    <!-- Calendar Days -->
+                    <div class="calendar-grid">
+                        <div class="calendar-day unavailable">30</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-01')">1</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-02')">2</div>
+                        <div class="calendar-day selected" onclick="selectDate('2025-07-03')">3</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-04')">4</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-05')">5</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-06')">6</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-07')">7</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-08')">8</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-09')">9</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-10')">10</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-11')">11</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-12')">12</div>
+                        <div class="calendar-day unavailable">13</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-14')">14</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-15')">15</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-16')">16</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-17')">17</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-18')">18</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-19')">19</div>
+                        <div class="calendar-day unavailable">20</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-21')">21</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-22')">22</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-23')">23</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-24')">24</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-25')">25</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-26')">26</div>
+                        <div class="calendar-day unavailable">27</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-28')">28</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-29')">29</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-30')">30</div>
+                        <div class="calendar-day" onclick="selectDate('2025-07-31')">31</div>
+                        <div class="calendar-day unavailable">1</div>
+                        <div class="calendar-day unavailable">2</div>
+                        <div class="calendar-day unavailable">3</div>
+                    </div>
+                    
+                    <div style="color: #999; font-size: 0.9rem; margin-top: 1rem; text-align: center;">
+                        TIME ZONE: CENTRAL TIME (GMT-6:00)
+                    </div>
+                </div>
+                
+                <!-- Time Section -->
+                <div class="time-section">
+                    <div class="section-title">Available Times</div>
+                    <div id="time-slots-container">
+                        <div class="time-slot selected" onclick="selectTime('12:30')">12:30 PM</div>
+                        <div class="time-slot" onclick="selectTime('13:00')">1:00 PM</div>
+                        <div class="time-slot" onclick="selectTime('13:30')">1:30 PM</div>
+                        <div class="time-slot" onclick="selectTime('14:30')">2:30 PM</div>
+                        <div class="time-slot" onclick="selectTime('15:00')">3:00 PM</div>
+                        <div class="time-slot" onclick="selectTime('16:00')">4:00 PM</div>
+                        <div class="time-slot" onclick="selectTime('16:30')">4:30 PM</div>
+                    </div>
+                    
+                    <div class="action-buttons" style="margin-top: 2rem;">
+                        <button class="select-continue-btn" id="select-continue" onclick="proceedToClientInfo()">Select and continue</button>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <button class="add-another-btn" onclick="addAnotherTime()">Select and add another time</button>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <button class="add-another-btn" onclick="makeRecurring()">Select and make recurring</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        </div>
+    </main>
+
+    <script>
+        let selectedDate = '2025-07-03';
+        let selectedTime = '12:30';
+        let selectedTipAmount = 0;
+        let servicePrice = 155;
+        let depositAmount = 47;
+        let balanceAmount = 108;
+
+        function previousMonth() {
+            // Navigate to previous month
+            console.log('Previous month clicked');
+        }
+        
+        function nextMonth() {
+            // Navigate to next month
+            console.log('Next month clicked');
+        }
+
+        function selectDate(date) {
+            selectedDate = date;
+            
+            // Update UI
+            document.querySelectorAll('.calendar-day').forEach(day => {
+                day.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // Update time slots based on selected date
+            updateTimeSlots(date);
+            
+            // Update service summary with new date
+            updateServiceSummary();
+        }
+
+        function selectTime(time) {
+            selectedTime = time;
+            
+            // Update UI
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // Update service summary with new time
+            updateServiceSummary();
+        }
+        
+        function updateTimeSlots(date) {
+            // Simulate different available times based on selected date
+            const timeSlots = {
+                '2025-07-01': ['10:00 AM', '11:00 AM', '2:00 PM', '3:30 PM'],
+                '2025-07-02': ['9:00 AM', '10:30 AM', '1:00 PM', '2:30 PM', '4:00 PM'],
+                '2025-07-03': ['12:30 PM', '1:00 PM', '1:30 PM', '2:30 PM', '3:00 PM', '4:00 PM', '4:30 PM'],
+                '2025-07-04': ['9:30 AM', '11:00 AM', '12:00 PM', '2:00 PM', '3:00 PM'],
+                'default': ['12:30 PM', '1:00 PM', '1:30 PM', '2:30 PM', '3:00 PM', '4:00 PM', '4:30 PM']
+            };
+            
+            const availableTimes = timeSlots[date] || timeSlots['default'];
+            const container = document.getElementById('time-slots-container');
+            
+            container.innerHTML = '';
+            availableTimes.forEach((time, index) => {
+                const timeSlot = document.createElement('div');
+                timeSlot.className = 'time-slot';
+                if (index === 0) timeSlot.classList.add('selected'); // Select first slot by default
+                timeSlot.textContent = time;
+                timeSlot.onclick = () => selectTime(time);
+                container.appendChild(timeSlot);
+            });
+            
+            // Update selected time to first available
+            selectedTime = availableTimes[0];
+            updateServiceSummary();
+        }
+        
+        function updateServiceSummary() {
+            // Update the service summary panel with current selections
+            const dateObj = new Date(selectedDate);
+            const formattedDate = dateObj.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                month: 'long', 
+                day: 'numeric',
+                year: 'numeric'
+            });
+            
+            // This would update the service summary panel
+            // For now, we'll just log the update
+            console.log(`Updated: ${formattedDate} at ${selectedTime}`);
+        }
+
+        function proceedToClientInfo() {
+            // Navigate to client information page
+            window.location.href = 'client-info.html?service=lip-filler&date=' + selectedDate + '&time=' + selectedTime;
+        }
+        
+        function addAnotherTime() {
+            // Add another appointment time
+            alert('Add another time slot functionality - would open a new time selection');
+        }
+        
+        function makeRecurring() {
+            // Make appointment recurring
+            alert('Make recurring functionality - would open recurring options');
+        }
+
+
+
+
+
+
+
+
+
+
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize with default time slots for selected date
+            updateTimeSlots(selectedDate);
+            updateServiceSummary();
+        });
+    </script>
+</body>
+</html>

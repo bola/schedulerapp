@@ -1,0 +1,406 @@
+@page "/clients"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@using WellnessSpa.Admin.Blazor.Services
+@using WellnessSpa.Business.DTOs
+@inject ClientService ClientService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Clients - Wellness Spa Admin</PageTitle>
+
+<div class="clients-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1>Client Management</h1>
+            <p class="page-description">Manage your client database, track preferences, and view appointment history</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" @onclick="OpenAddClientModal">
+                <span class="btn-icon">👥</span>
+                Add New Client
+            </button>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search clients by name, email, or phone..." 
+                   @bind="searchQuery" @oninput="OnSearchChanged" />
+        </div>
+        <div class="filter-group">
+            <select class="filter-select" @bind="selectedStatus">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="VIP">VIP</option>
+            </select>
+            <select class="filter-select" @bind="selectedSortBy">
+                <option value="Name">Sort by Name</option>
+                <option value="Created">Sort by Registration Date</option>
+                <option value="LastVisit">Sort by Last Visit</option>
+            </select>
+            <button class="btn btn-secondary" @onclick="ResetFilters">
+                <span class="btn-icon">🔄</span>
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <div class="stat-number">@totalClients</div>
+                <div class="stat-label">Total Clients</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-content">
+                <div class="stat-number">@vipClients</div>
+                <div class="stat-label">VIP Clients</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-content">
+                <div class="stat-number">@newClientsThisMonth</div>
+                <div class="stat-label">New This Month</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-number">@activeClients</div>
+                <div class="stat-label">Active Clients</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clients Table -->
+    <div class="clients-table-container">
+        <div class="table-header">
+            <h3>Client Directory</h3>
+            <div class="table-controls">
+                <span class="results-count">@filteredClients.Count clients found</span>
+                <button class="btn btn-outline" @onclick="ExportClients">
+                    <span class="btn-icon">📥</span>
+                    Export
+                </button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="clients-table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Contact</th>
+                        <th>Status</th>
+                        <th>Last Visit</th>
+                        <th>Total Spent</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var client in paginatedClients)
+                    {
+                        <tr class="client-row">
+                            <td>
+                                <div class="client-info">
+                                    <div class="client-avatar">
+                                        @client.FirstName.Substring(0, 1)@client.LastName.Substring(0, 1)
+                                    </div>
+                                    <div class="client-details">
+                                        <div class="client-name">@client.FirstName @client.LastName</div>
+                                        <div class="client-meta">
+                                            @if (client.IsVIP)
+                                            {
+                                                <span class="vip-badge">VIP</span>
+                                            }
+                                            <span class="client-id">ID: @client.ClientId</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="contact-info">
+                                    <div class="contact-email">@client.Email</div>
+                                    <div class="contact-phone">@client.PhoneNumber</div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge @(client.IsActive ? "active" : "inactive")">
+                                    @(client.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="date-info">
+                                    @if (client.LastVisitDate.HasValue)
+                                    {
+                                        <span class="date-text">@client.LastVisitDate.Value.ToString("MMM dd, yyyy")</span>
+                                        <span class="date-relative">@GetRelativeTime(client.LastVisitDate.Value)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="date-text">No visits</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <div class="amount-info">
+                                    <span class="amount">₦@(client.TotalSpent?.ToString("N0") ?? "0")</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-outline" @onclick="() => ViewClient(client)">
+                                        <span class="btn-icon">👁️</span>
+                                        View
+                                    </button>
+                                    <button class="btn btn-sm btn-outline" @onclick="() => EditClient(client)">
+                                        <span class="btn-icon">✏️</span>
+                                        Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-outline" @onclick="() => BookAppointment(client)">
+                                        <span class="btn-icon">📅</span>
+                                        Book
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing @((currentPage - 1) * pageSize + 1) to @Math.Min(currentPage * pageSize, filteredClients.Count) of @filteredClients.Count clients
+            </div>
+            <div class="pagination-controls">
+                <button class="btn btn-pagination" @onclick="PreviousPage" disabled="@(currentPage == 1)">
+                    ← Previous
+                </button>
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <button class="btn btn-pagination @(i == currentPage ? "active" : "")" @onclick="() => GoToPage(i)">
+                        @i
+                    </button>
+                }
+                <button class="btn btn-pagination" @onclick="NextPage" disabled="@(currentPage == totalPages)">
+                    Next →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-overlay">
+            <div class="loading-spinner">Loading clients...</div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ClientDto> clients = new();
+    private List<ClientDto> filteredClients = new();
+    private List<ClientDto> paginatedClients = new();
+    private bool isLoading = true;
+    private string searchQuery = "";
+    private string selectedStatus = "";
+    private string selectedSortBy = "Name";
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+
+    // Stats
+    private int totalClients = 0;
+    private int vipClients = 0;
+    private int newClientsThisMonth = 0;
+    private int activeClients = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadClients();
+    }
+
+    private async Task LoadClients()
+    {
+        try
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            // Try to load real data
+            clients = await ClientService.GetClientsAsync();
+            
+            if (clients.Any())
+            {
+                // Real data loaded
+                UpdateStats();
+                ApplyFilters();
+            }
+            else
+            {
+                // Load demo data
+                LoadDemoData();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading clients: {ex.Message}");
+            LoadDemoData();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void LoadDemoData()
+    {
+        clients = new List<ClientDto>
+        {
+            new() { ClientId = 1, FirstName = "Sarah", LastName = "Johnson", Email = "sarah.johnson@email.com", PhoneNumber = "+234 801 234 5678", IsActive = true, IsVIP = true, LastVisitDate = DateTime.Now.AddDays(-5), TotalSpent = 450000 },
+            new() { ClientId = 2, FirstName = "Michael", LastName = "Brown", Email = "michael.brown@email.com", PhoneNumber = "+234 802 345 6789", IsActive = true, IsVIP = false, LastVisitDate = DateTime.Now.AddDays(-10), TotalSpent = 125000 },
+            new() { ClientId = 3, FirstName = "Lisa", LastName = "Chen", Email = "lisa.chen@email.com", PhoneNumber = "+234 803 456 7890", IsActive = true, IsVIP = true, LastVisitDate = DateTime.Now.AddDays(-3), TotalSpent = 780000 },
+            new() { ClientId = 4, FirstName = "David", LastName = "Wilson", Email = "david.wilson@email.com", PhoneNumber = "+234 804 567 8901", IsActive = false, IsVIP = false, LastVisitDate = DateTime.Now.AddDays(-45), TotalSpent = 95000 },
+            new() { ClientId = 5, FirstName = "Emma", LastName = "Davis", Email = "emma.davis@email.com", PhoneNumber = "+234 805 678 9012", IsActive = true, IsVIP = false, LastVisitDate = DateTime.Now.AddDays(-1), TotalSpent = 67000 },
+            new() { ClientId = 6, FirstName = "James", LastName = "Miller", Email = "james.miller@email.com", PhoneNumber = "+234 806 789 0123", IsActive = true, IsVIP = true, LastVisitDate = DateTime.Now.AddDays(-7), TotalSpent = 890000 },
+            new() { ClientId = 7, FirstName = "Maria", LastName = "Garcia", Email = "maria.garcia@email.com", PhoneNumber = "+234 807 890 1234", IsActive = true, IsVIP = false, LastVisitDate = DateTime.Now.AddDays(-12), TotalSpent = 234000 },
+            new() { ClientId = 8, FirstName = "Robert", LastName = "Taylor", Email = "robert.taylor@email.com", PhoneNumber = "+234 808 901 2345", IsActive = true, IsVIP = false, LastVisitDate = DateTime.Now.AddDays(-2), TotalSpent = 156000 }
+        };
+        
+        UpdateStats();
+        ApplyFilters();
+    }
+
+    private void UpdateStats()
+    {
+        totalClients = clients.Count;
+        vipClients = clients.Count(c => c.IsVIP);
+        newClientsThisMonth = clients.Count(c => c.CreatedDate.Month == DateTime.Now.Month && c.CreatedDate.Year == DateTime.Now.Year);
+        activeClients = clients.Count(c => c.IsActive);
+    }
+
+    private void ApplyFilters()
+    {
+        filteredClients = clients.Where(c => 
+            (string.IsNullOrEmpty(searchQuery) || 
+             c.FirstName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             c.LastName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             c.Email.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             c.PhoneNumber.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrEmpty(selectedStatus) || 
+             (selectedStatus == "Active" && c.IsActive) ||
+             (selectedStatus == "Inactive" && !c.IsActive) ||
+             (selectedStatus == "VIP" && c.IsVIP))
+        ).ToList();
+
+        // Apply sorting
+        filteredClients = selectedSortBy switch
+        {
+            "Name" => filteredClients.OrderBy(c => c.FirstName).ToList(),
+            "Created" => filteredClients.OrderByDescending(c => c.CreatedDate).ToList(),
+            "LastVisit" => filteredClients.OrderByDescending(c => c.LastVisitDate).ToList(),
+            _ => filteredClients
+        };
+
+        totalPages = (int)Math.Ceiling((double)filteredClients.Count / pageSize);
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private void UpdatePagination()
+    {
+        var startIndex = (currentPage - 1) * pageSize;
+        paginatedClients = filteredClients.Skip(startIndex).Take(pageSize).ToList();
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? "";
+        ApplyFilters();
+    }
+
+    private void ResetFilters()
+    {
+        searchQuery = "";
+        selectedStatus = "";
+        selectedSortBy = "Name";
+        ApplyFilters();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagination();
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagination();
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        currentPage = page;
+        UpdatePagination();
+    }
+
+    private string GetRelativeTime(DateTime date)
+    {
+        var timeSpan = DateTime.Now - date;
+        if (timeSpan.Days > 0)
+            return $"{timeSpan.Days} days ago";
+        else if (timeSpan.Hours > 0)
+            return $"{timeSpan.Hours} hours ago";
+        else
+            return $"{timeSpan.Minutes} minutes ago";
+    }
+
+    private async Task OpenAddClientModal()
+    {
+        // TODO: Implement add client modal
+        await JSRuntime.InvokeVoidAsync("alert", "Add Client functionality will be implemented soon!");
+    }
+
+    private async Task ViewClient(ClientDto client)
+    {
+        // TODO: Implement view client details
+        await JSRuntime.InvokeVoidAsync("alert", $"View details for {client.FirstName} {client.LastName}");
+    }
+
+    private async Task EditClient(ClientDto client)
+    {
+        // TODO: Implement edit client modal
+        await JSRuntime.InvokeVoidAsync("alert", $"Edit {client.FirstName} {client.LastName}");
+    }
+
+    private async Task BookAppointment(ClientDto client)
+    {
+        // TODO: Navigate to booking page with client pre-selected
+        await JSRuntime.InvokeVoidAsync("alert", $"Book appointment for {client.FirstName} {client.LastName}");
+    }
+
+    private async Task ExportClients()
+    {
+        // TODO: Implement export functionality
+        await JSRuntime.InvokeVoidAsync("alert", "Export functionality will be implemented soon!");
+    }
+}

@@ -1,5 +1,5 @@
 using Dapper;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using System.Data;
 using System.Reflection;
 using WellnessSpa.Core.Entities.Base;
@@ -19,7 +19,7 @@ namespace WellnessSpa.Data.Repositories.Base
 
         protected async Task<IDbConnection> GetConnectionAsync()
         {
-            var connection = new SqlConnection(_connectionString);
+            var connection = new SqliteConnection(_connectionString);
             await connection.OpenAsync();
             return connection;
         }
@@ -32,14 +32,23 @@ namespace WellnessSpa.Data.Repositories.Base
             var columns = string.Join(", ", properties.Where(p => p != GetIdPropertyName()).Select(p => $"[{p}]"));
             var values = string.Join(", ", properties.Where(p => p != GetIdPropertyName()).Select(p => $"@{p}"));
             
-            var sql = $@"
+            // SQLite doesn't support OUTPUT INSERTED, so we need to do INSERT then SELECT
+            var insertSql = $@"
                 INSERT INTO [{_tableName}] ({columns}) 
-                OUTPUT INSERTED.* 
                 VALUES ({values})";
+            
+            var selectSql = $@"
+                SELECT * FROM [{_tableName}] 
+                WHERE [{GetIdPropertyName()}] = last_insert_rowid()";
 
             // Create a parameter object with proper type conversion for enums
             var parameters = CreateParameterObject(entity);
-            var result = await connection.QuerySingleAsync<T>(sql, parameters);
+            
+            // Execute the INSERT
+            await connection.ExecuteAsync(insertSql, parameters);
+            
+            // Then SELECT the inserted record
+            var result = await connection.QuerySingleAsync<T>(selectSql);
             return result;
         }
 

@@ -1,0 +1,606 @@
+@page "/inventory"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@using WellnessSpa.Admin.Blazor.Services
+@using WellnessSpa.Business.DTOs
+@inject InventoryService InventoryService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Inventory - Wellness Spa Admin</PageTitle>
+
+<div class="inventory-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1>Inventory Management</h1>
+            <p class="page-description">Track stock levels, manage products, and monitor inventory performance</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" @onclick="OpenAddItemModal">
+                <span class="btn-icon">➕</span>
+                Add New Item
+            </button>
+            <button class="btn btn-secondary" @onclick="OpenBulkImport">
+                <span class="btn-icon">📊</span>
+                Bulk Import
+            </button>
+        </div>
+    </div>
+
+    <!-- Inventory Overview -->
+    <div class="inventory-overview">
+        <div class="overview-card total-value">
+            <div class="card-header">
+                <h3>Total Inventory Value</h3>
+                <span class="period-selector">Current</span>
+            </div>
+            <div class="value-stats">
+                <div class="main-stat">
+                    <div class="stat-amount">₦@totalInventoryValue.ToString("N0")</div>
+                    <div class="stat-label">Total Value</div>
+                    <div class="stat-change positive">+5% this month</div>
+                </div>
+                <div class="sub-stats">
+                    <div class="sub-stat">
+                        <span class="sub-amount">₦@totalCostValue.ToString("N0")</span>
+                        <span class="sub-label">Cost Value</span>
+                    </div>
+                    <div class="sub-stat">
+                        <span class="sub-amount">₦@totalRetailValue.ToString("N0")</span>
+                        <span class="sub-label">Retail Value</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overview-card stock-status">
+            <div class="card-header">
+                <h3>Stock Status</h3>
+            </div>
+            <div class="stock-stats">
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-icon in-stock">✅</div>
+                        <div class="stat-details">
+                            <div class="stat-number">@inStockItems</div>
+                            <div class="stat-label">In Stock</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon low-stock">⚠️</div>
+                        <div class="stat-details">
+                            <div class="stat-number">@lowStockItems</div>
+                            <div class="stat-label">Low Stock</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-icon out-of-stock">❌</div>
+                        <div class="stat-details">
+                            <div class="stat-number">@outOfStockItems</div>
+                            <div class="stat-label">Out of Stock</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon expired">⏰</div>
+                        <div class="stat-details">
+                            <div class="stat-number">@expiredItems</div>
+                            <div class="stat-label">Expired</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overview-card top-products">
+            <div class="card-header">
+                <h3>Top Products</h3>
+            </div>
+            <div class="products-list">
+                @foreach (var product in topProducts.Take(5))
+                {
+                    <div class="product-item">
+                        <div class="product-info">
+                            <span class="product-name">@product.ProductName</span>
+                            <span class="product-category">@product.Category</span>
+                        </div>
+                        <div class="product-stats">
+                            <div class="product-sold">@product.SoldThisMonth sold</div>
+                            <div class="product-revenue">₦@product.RevenueThisMonth.ToString("N0")</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-section">
+        <div class="section-title">Quick Actions</div>
+        <div class="actions-grid">
+            <button class="action-card" @onclick="ViewLowStock">
+                <div class="action-icon">⚠️</div>
+                <div class="action-text">Low Stock Alerts</div>
+                <div class="action-count">@lowStockItems items</div>
+            </button>
+            <button class="action-card" @onclick="ViewExpired">
+                <div class="action-icon">⏰</div>
+                <div class="action-text">Expired Items</div>
+                <div class="action-count">@expiredItems items</div>
+            </button>
+            <button class="action-card" @onclick="ProcessRestock">
+                <div class="action-icon">📦</div>
+                <div class="action-text">Restock Items</div>
+                <div class="action-count">Bulk restock</div>
+            </button>
+            <button class="action-card" @onclick="ExportInventory">
+                <div class="action-icon">📥</div>
+                <div class="action-text">Export Report</div>
+                <div class="action-count">Full inventory</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search by product name, code, or category..." 
+                   @bind="searchQuery" @oninput="OnSearchChanged" />
+        </div>
+        <div class="filter-group">
+            <select class="filter-select" @bind="selectedCategory">
+                <option value="">All Categories</option>
+                @foreach (var category in categories)
+                {
+                    <option value="@category">@category</option>
+                }
+            </select>
+            <select class="filter-select" @bind="selectedStatus">
+                <option value="">All Status</option>
+                <option value="InStock">In Stock</option>
+                <option value="LowStock">Low Stock</option>
+                <option value="OutOfStock">Out of Stock</option>
+                <option value="Expired">Expired</option>
+            </select>
+            <select class="filter-select" @bind="selectedSupplier">
+                <option value="">All Suppliers</option>
+                @foreach (var supplier in suppliers)
+                {
+                    <option value="@supplier">@supplier</option>
+                }
+            </select>
+            <button class="btn btn-secondary" @onclick="ResetFilters">
+                <span class="btn-icon">🔄</span>
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="inventory-table-container">
+        <div class="table-header">
+            <h3>Inventory Items</h3>
+            <div class="table-controls">
+                <span class="results-count">@filteredInventory.Count items found</span>
+                <div class="table-actions">
+                    <button class="btn btn-outline" @onclick="ExportInventory">
+                        <span class="btn-icon">📥</span>
+                        Export
+                    </button>
+                    <button class="btn btn-outline" @onclick="RefreshInventory">
+                        <span class="btn-icon">🔄</span>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Pricing</th>
+                        <th>Supplier</th>
+                        <th>Performance</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in paginatedInventory)
+                    {
+                        <tr class="inventory-row @GetStockStatusClass(item)">
+                            <td>
+                                <div class="product-info">
+                                    <div class="product-image">
+                                        <img src="@GetProductImageUrl(item)" alt="@item.ProductName" />
+                                    </div>
+                                    <div class="product-details">
+                                        <div class="product-name">@item.ProductName</div>
+                                        <div class="product-code">@item.ProductCode</div>
+                                        <div class="product-brand">@item.Brand</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="category-info">
+                                    <div class="category-name">@item.Category</div>
+                                    <div class="category-location">@item.Location</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="stock-info">
+                                    <div class="stock-current">@item.CurrentStock @item.Unit</div>
+                                    <div class="stock-range">Min: @item.MinimumStock | Max: @item.MaximumStock</div>
+                                    <div class="stock-bar">
+                                        <div class="stock-fill" style="width: @GetStockPercentage(item)%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge @GetStatusBadgeClass(item)">
+                                    @GetStatusText(item)
+                                </span>
+                            </td>
+                            <td>
+                                <div class="pricing-info">
+                                    <div class="price-retail">₦@item.RetailPrice.ToString("N0")</div>
+                                    <div class="price-cost">Cost: ₦@item.CostPrice.ToString("N0")</div>
+                                    <div class="price-margin">@item.ProfitMargin.ToString("0.0")% margin</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="supplier-info">
+                                    <div class="supplier-name">@item.Supplier</div>
+                                    <div class="supplier-date">Last: @item.LastRestocked.ToString("MMM dd")</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="performance-info">
+                                    <div class="performance-sold">@item.SoldThisMonth sold</div>
+                                    <div class="performance-revenue">₦@item.RevenueThisMonth.ToString("N0")</div>
+                                    <div class="performance-turnover">@item.TurnoverRate.ToString("0.0")x turnover</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-outline" @onclick="() => ViewItem(item)">
+                                        <span class="btn-icon">👁️</span>
+                                        View
+                                    </button>
+                                    <button class="btn btn-sm btn-outline" @onclick="() => EditItem(item)">
+                                        <span class="btn-icon">✏️</span>
+                                        Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-primary" @onclick="() => UpdateStock(item)">
+                                        <span class="btn-icon">📦</span>
+                                        Stock
+                                    </button>
+                                    @if (item.IsLowStock || item.IsOutOfStock)
+                                    {
+                                        <button class="btn btn-sm btn-secondary" @onclick="() => RestockItem(item)">
+                                            <span class="btn-icon">🔄</span>
+                                            Restock
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing @((currentPage - 1) * pageSize + 1) to @Math.Min(currentPage * pageSize, filteredInventory.Count) of @filteredInventory.Count items
+            </div>
+            <div class="pagination-controls">
+                <button class="btn btn-pagination" @onclick="PreviousPage" disabled="@(currentPage == 1)">
+                    ← Previous
+                </button>
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <button class="btn btn-pagination @(i == currentPage ? "active" : "")" @onclick="() => GoToPage(i)">
+                        @i
+                    </button>
+                }
+                <button class="btn btn-pagination" @onclick="NextPage" disabled="@(currentPage == totalPages)">
+                    Next →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-overlay">
+            <div class="loading-spinner">Loading inventory...</div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<InventoryDto> inventory = new();
+    private List<InventoryDto> filteredInventory = new();
+    private List<InventoryDto> paginatedInventory = new();
+    private List<InventoryDto> topProducts = new();
+    private List<string> categories = new();
+    private List<string> suppliers = new();
+    private bool isLoading = true;
+    private string searchQuery = "";
+    private string selectedCategory = "";
+    private string selectedStatus = "";
+    private string selectedSupplier = "";
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+
+    // Stats
+    private decimal totalInventoryValue = 0;
+    private decimal totalCostValue = 0;
+    private decimal totalRetailValue = 0;
+    private int inStockItems = 0;
+    private int lowStockItems = 0;
+    private int outOfStockItems = 0;
+    private int expiredItems = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadInventory();
+        LoadCategories();
+        LoadSuppliers();
+    }
+
+    private async Task LoadInventory()
+    {
+        try
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            // Try to load real data
+            inventory = await InventoryService.GetInventoryAsync();
+            
+            if (inventory.Any())
+            {
+                // Real data loaded
+                UpdateStats();
+                ApplyFilters();
+            }
+            else
+            {
+                // Load demo data
+                LoadDemoData();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading inventory: {ex.Message}");
+            LoadDemoData();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void LoadDemoData()
+    {
+        var today = DateTime.Today;
+        inventory = new List<InventoryDto>
+        {
+            new() { InventoryId = 1, ProductName = "Lavender Essential Oil", ProductCode = "LEO001", Category = "Oils", Brand = "PureSpa", Description = "Premium lavender oil for aromatherapy", CurrentStock = 25, MinimumStock = 10, MaximumStock = 50, UnitPrice = 15000, CostPrice = 8000, RetailPrice = 15000, Unit = "bottles", Supplier = "Essential Oils Co", LastRestocked = today.AddDays(-15), ExpiryDate = today.AddMonths(18), Location = "Storage A1", Status = "Active", IsLowStock = false, IsExpired = false, IsOutOfStock = false, SoldThisMonth = 18, RevenueThisMonth = 270000, ProfitMargin = 46.7m, TurnoverRate = 2.4 },
+            new() { InventoryId = 2, ProductName = "Eucalyptus Oil", ProductCode = "EO002", Category = "Oils", Brand = "PureSpa", Description = "Therapeutic eucalyptus oil", CurrentStock = 8, MinimumStock = 10, MaximumStock = 40, UnitPrice = 12000, CostPrice = 6500, RetailPrice = 12000, Unit = "bottles", Supplier = "Essential Oils Co", LastRestocked = today.AddDays(-20), ExpiryDate = today.AddMonths(12), Location = "Storage A1", Status = "Active", IsLowStock = true, IsExpired = false, IsOutOfStock = false, SoldThisMonth = 22, RevenueThisMonth = 264000, ProfitMargin = 45.8m, TurnoverRate = 2.9 },
+            new() { InventoryId = 3, ProductName = "Massage Stones Set", ProductCode = "MS003", Category = "Equipment", Brand = "SpaTools", Description = "Hot stone massage therapy set", CurrentStock = 12, MinimumStock = 5, MaximumStock = 20, UnitPrice = 45000, CostPrice = 25000, RetailPrice = 45000, Unit = "sets", Supplier = "Spa Equipment Ltd", LastRestocked = today.AddDays(-30), ExpiryDate = today.AddYears(5), Location = "Equipment B2", Status = "Active", IsLowStock = false, IsExpired = false, IsOutOfStock = false, SoldThisMonth = 3, RevenueThisMonth = 135000, ProfitMargin = 44.4m, TurnoverRate = 0.8 },
+            new() { InventoryId = 4, ProductName = "Facial Cleanser", ProductCode = "FC004", Category = "Skincare", Brand = "GlowPro", Description = "Deep cleansing facial treatment", CurrentStock = 0, MinimumStock = 15, MaximumStock = 60, UnitPrice = 8500, CostPrice = 4200, RetailPrice = 8500, Unit = "bottles", Supplier = "Beauty Supply Co", LastRestocked = today.AddDays(-45), ExpiryDate = today.AddMonths(24), Location = "Storage C3", Status = "Active", IsLowStock = false, IsExpired = false, IsOutOfStock = true, SoldThisMonth = 35, RevenueThisMonth = 297500, ProfitMargin = 50.6m, TurnoverRate = 4.2 },
+            new() { InventoryId = 5, ProductName = "Moisturizing Cream", ProductCode = "MC005", Category = "Skincare", Brand = "SkinLux", Description = "Hydrating moisturizer for all skin types", CurrentStock = 32, MinimumStock = 20, MaximumStock = 80, UnitPrice = 6800, CostPrice = 3400, RetailPrice = 6800, Unit = "tubes", Supplier = "Beauty Supply Co", LastRestocked = today.AddDays(-10), ExpiryDate = today.AddMonths(18), Location = "Storage C3", Status = "Active", IsLowStock = false, IsExpired = false, IsOutOfStock = false, SoldThisMonth = 28, RevenueThisMonth = 190400, ProfitMargin = 50.0m, TurnoverRate = 2.8 },
+            new() { InventoryId = 6, ProductName = "Nail Polish Set", ProductCode = "NP006", Category = "Nail Care", Brand = "ColorPro", Description = "Professional nail polish collection", CurrentStock = 45, MinimumStock = 30, MaximumStock = 100, UnitPrice = 3500, CostPrice = 1800, RetailPrice = 3500, Unit = "sets", Supplier = "Nail Art Supplies", LastRestocked = today.AddDays(-5), ExpiryDate = today.AddMonths(36), Location = "Storage D4", Status = "Active", IsLowStock = false, IsExpired = false, IsOutOfStock = false, SoldThisMonth = 42, RevenueThisMonth = 147000, ProfitMargin = 48.6m, TurnoverRate = 3.5 },
+            new() { InventoryId = 7, ProductName = "Towel Set (Premium)", ProductCode = "TS007", Category = "Linens", Brand = "LuxuryLinens", Description = "Premium cotton towel set", CurrentStock = 18, MinimumStock = 15, MaximumStock = 40, UnitPrice = 12000, CostPrice = 7500, RetailPrice = 12000, Unit = "sets", Supplier = "Textile Wholesale", LastRestocked = today.AddDays(-25), ExpiryDate = today.AddYears(3), Location = "Linen Storage", Status = "Active", IsLowStock = false, IsExpired = false, IsOutOfStock = false, SoldThisMonth = 8, RevenueThisMonth = 96000, ProfitMargin = 37.5m, TurnoverRate = 1.6 },
+            new() { InventoryId = 8, ProductName = "Expired Serum", ProductCode = "ES008", Category = "Skincare", Brand = "OldBrand", Description = "Anti-aging serum (expired)", CurrentStock = 5, MinimumStock = 10, MaximumStock = 30, UnitPrice = 25000, CostPrice = 12000, RetailPrice = 25000, Unit = "bottles", Supplier = "Beauty Supply Co", LastRestocked = today.AddDays(-180), ExpiryDate = today.AddDays(-30), Location = "Storage C3", Status = "Expired", IsLowStock = true, IsExpired = true, IsOutOfStock = false, SoldThisMonth = 0, RevenueThisMonth = 0, ProfitMargin = 52.0m, TurnoverRate = 0.0 }
+        };
+        
+        UpdateStats();
+        ApplyFilters();
+    }
+
+    private void LoadCategories()
+    {
+        categories = inventory.Select(i => i.Category).Distinct().OrderBy(c => c).ToList();
+    }
+
+    private void LoadSuppliers()
+    {
+        suppliers = inventory.Select(i => i.Supplier).Distinct().OrderBy(s => s).ToList();
+    }
+
+    private void UpdateStats()
+    {
+        totalInventoryValue = inventory.Sum(i => i.CurrentStock * i.UnitPrice);
+        totalCostValue = inventory.Sum(i => i.CurrentStock * i.CostPrice);
+        totalRetailValue = inventory.Sum(i => i.CurrentStock * i.RetailPrice);
+        
+        inStockItems = inventory.Count(i => !i.IsLowStock && !i.IsOutOfStock && !i.IsExpired);
+        lowStockItems = inventory.Count(i => i.IsLowStock);
+        outOfStockItems = inventory.Count(i => i.IsOutOfStock);
+        expiredItems = inventory.Count(i => i.IsExpired);
+        
+        topProducts = inventory.OrderByDescending(i => i.SoldThisMonth).ToList();
+    }
+
+    private void ApplyFilters()
+    {
+        filteredInventory = inventory.Where(i => 
+            (string.IsNullOrEmpty(searchQuery) || 
+             i.ProductName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             i.ProductCode.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             i.Category.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             i.Brand.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrEmpty(selectedCategory) || i.Category == selectedCategory) &&
+            (string.IsNullOrEmpty(selectedSupplier) || i.Supplier == selectedSupplier) &&
+            FilterByStatus(i)
+        ).ToList();
+
+        // Apply sorting by name
+        filteredInventory = filteredInventory.OrderBy(i => i.ProductName).ToList();
+
+        totalPages = (int)Math.Ceiling((double)filteredInventory.Count / pageSize);
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private bool FilterByStatus(InventoryDto item)
+    {
+        return selectedStatus switch
+        {
+            "InStock" => !item.IsLowStock && !item.IsOutOfStock && !item.IsExpired,
+            "LowStock" => item.IsLowStock,
+            "OutOfStock" => item.IsOutOfStock,
+            "Expired" => item.IsExpired,
+            _ => true
+        };
+    }
+
+    private void UpdatePagination()
+    {
+        var startIndex = (currentPage - 1) * pageSize;
+        paginatedInventory = filteredInventory.Skip(startIndex).Take(pageSize).ToList();
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? "";
+        ApplyFilters();
+    }
+
+    private void ResetFilters()
+    {
+        searchQuery = "";
+        selectedCategory = "";
+        selectedStatus = "";
+        selectedSupplier = "";
+        ApplyFilters();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagination();
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagination();
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        currentPage = page;
+        UpdatePagination();
+    }
+
+    private string GetStockStatusClass(InventoryDto item)
+    {
+        if (item.IsExpired) return "expired";
+        if (item.IsOutOfStock) return "out-of-stock";
+        if (item.IsLowStock) return "low-stock";
+        return "in-stock";
+    }
+
+    private string GetStatusBadgeClass(InventoryDto item)
+    {
+        if (item.IsExpired) return "status-expired";
+        if (item.IsOutOfStock) return "status-out-of-stock";
+        if (item.IsLowStock) return "status-low-stock";
+        return "status-in-stock";
+    }
+
+    private string GetStatusText(InventoryDto item)
+    {
+        if (item.IsExpired) return "Expired";
+        if (item.IsOutOfStock) return "Out of Stock";
+        if (item.IsLowStock) return "Low Stock";
+        return "In Stock";
+    }
+
+    private int GetStockPercentage(InventoryDto item)
+    {
+        if (item.MaximumStock == 0) return 0;
+        return (int)((double)item.CurrentStock / item.MaximumStock * 100);
+    }
+
+    private string GetProductImageUrl(InventoryDto item)
+    {
+        var imageId = item.InventoryId % 10 + 1;
+        return $"https://picsum.photos/80/80?random={imageId}";
+    }
+
+    private async Task OpenAddItemModal()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Add Item modal will be implemented soon!");
+    }
+
+    private async Task OpenBulkImport()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Bulk Import functionality will be implemented soon!");
+    }
+
+    private async Task ViewLowStock()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Low Stock view will be implemented soon!");
+    }
+
+    private async Task ViewExpired()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Expired Items view will be implemented soon!");
+    }
+
+    private async Task ProcessRestock()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Restock processing will be implemented soon!");
+    }
+
+    private async Task ExportInventory()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Export inventory functionality will be implemented soon!");
+    }
+
+    private async Task ViewItem(InventoryDto item)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"View details for {item.ProductName}");
+    }
+
+    private async Task EditItem(InventoryDto item)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Edit {item.ProductName}");
+    }
+
+    private async Task UpdateStock(InventoryDto item)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Update stock for {item.ProductName}");
+    }
+
+    private async Task RestockItem(InventoryDto item)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Restock {item.ProductName}");
+    }
+
+    private async Task RefreshInventory()
+    {
+        await LoadInventory();
+    }
+}

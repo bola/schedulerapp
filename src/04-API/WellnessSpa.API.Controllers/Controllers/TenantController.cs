@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using WellnessSpa.API.Controllers.Base;
 using WellnessSpa.API.Controllers.Common;
+using WellnessSpa.API.Controllers.Services;
 using WellnessSpa.API.Interfaces.Common;
 using WellnessSpa.Core.Entities.Identity;
 using WellnessSpa.Data.Interfaces;
@@ -14,13 +16,15 @@ namespace WellnessSpa.API.Controllers.Controllers
         private readonly ITenantRepository _tenantRepository;
         private readonly IUserRepository _userRepository;
 
-        public TenantController(ITenantRepository tenantRepository, IUserRepository userRepository)
+        public TenantController(ITenantRepository tenantRepository, IUserRepository userRepository, ITenantContext tenantContext)
+            : base(tenantContext)
         {
             _tenantRepository = tenantRepository;
             _userRepository = userRepository;
         }
 
         [HttpPost("onboard")]
+        [AllowAnonymous]
         public async Task<ActionResult<IApiResult<OnboardingResponse>>> OnboardTenantAsync([FromBody] OnboardingRequest request)
         {
             // Validate request
@@ -111,6 +115,7 @@ namespace WellnessSpa.API.Controllers.Controllers
         }
 
         [HttpGet("check-subdomain/{subdomain}")]
+        [AllowAnonymous]
         public async Task<ActionResult<IApiResult<SubdomainCheckResponse>>> CheckSubdomainAsync(string subdomain)
         {
             var isAvailable = await _tenantRepository.IsDomainAvailableAsync(subdomain.ToLower());

@@ -1,0 +1,511 @@
+@page "/packages"
+@using Microsoft.AspNetCore.Authorization
+@using WellnessSpa.Admin.Blazor.Services
+@using WellnessSpa.Business.DTOs
+@attribute [Authorize]
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Packages - Wellness Spa Admin</PageTitle>
+
+<div class="packages-container">
+    <div class="page-header">
+        <div class="header-content">
+            <h1 class="page-title">📦 Package Management</h1>
+            <p class="page-subtitle">Create and manage service packages and bundles</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" @onclick="ShowCreatePackageModal">
+                <span class="btn-icon">➕</span>
+                Create Package
+            </button>
+        </div>
+    </div>
+
+    <!-- Package Stats -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-content">
+                <div class="stat-number">12</div>
+                <div class="stat-label">Active Packages</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <div class="stat-number">89</div>
+                <div class="stat-label">Package Holders</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+                <div class="stat-number">$18,540</div>
+                <div class="stat-label">Package Revenue</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-content">
+                <div class="stat-number">76%</div>
+                <div class="stat-label">Utilization Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Package Grid -->
+    <div class="packages-grid">
+        @for (int i = 1; i <= 8; i++)
+        {
+            <div class="package-card">
+                <div class="package-header">
+                    <div class="package-title">@GetPackageName(i)</div>
+                    <div class="package-status @(i % 3 == 0 ? "inactive" : "active")">
+                        @(i % 3 == 0 ? "Inactive" : "Active")
+                    </div>
+                </div>
+
+                <div class="package-price">
+                    <span class="price">$@((199 + i * 50))</span>
+                    <span class="discount">Save @((i * 5 + 10))%</span>
+                </div>
+
+                <div class="package-services">
+                    <div class="service-item">
+                        <span class="service-count">@((i % 3) + 3)</span>
+                        <span class="service-name">@GetServiceName(i)</span>
+                    </div>
+                    @if (i % 2 == 0)
+                    {
+                        <div class="service-item">
+                            <span class="service-count">@((i % 2) + 1)</span>
+                            <span class="service-name">@GetServiceName(i + 1)</span>
+                        </div>
+                    }
+                    @if (i % 3 == 0)
+                    {
+                        <div class="service-item">
+                            <span class="service-count">1</span>
+                            <span class="service-name">Consultation</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="package-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Sold</span>
+                        <span class="stat-value">@((i * 3 + 5))</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Active</span>
+                        <span class="stat-value">@((i * 2 + 3))</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Expiring</span>
+                        <span class="stat-value">@((i % 3))</span>
+                    </div>
+                </div>
+
+                <div class="package-validity">
+                    <span class="validity-label">Valid for:</span>
+                    <span class="validity-period">@((i % 2 == 0 ? "6" : "3")) months</span>
+                </div>
+
+                <div class="package-actions">
+                    <button class="action-btn edit" @onclick="() => EditPackage(i)">
+                        <span class="btn-icon">✏️</span>
+                        Edit
+                    </button>
+                    <button class="action-btn view" @onclick="() => ViewPackage(i)">
+                        <span class="btn-icon">👁️</span>
+                        View Sales
+                    </button>
+                    <button class="action-btn @(i % 3 == 0 ? "activate" : "deactivate")" 
+                            @onclick="() => TogglePackage(i)">
+                        <span class="btn-icon">@(i % 3 == 0 ? "▶️" : "⏸️")</span>
+                        @(i % 3 == 0 ? "Activate" : "Deactivate")
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.packages-container {
+    padding: 2rem;
+    background: #0f0f0f;
+    min-height: 100vh;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #333;
+}
+
+.header-content {
+    flex: 1;
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 0.5rem 0;
+}
+
+.page-subtitle {
+    color: #888;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #ff1493, #ff6b9d);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #e6127e, #ff5a90);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 20, 147, 0.3);
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    border-color: #ff1493;
+    box-shadow: 0 8px 25px rgba(255, 20, 147, 0.1);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    width: 60px;
+    text-align: center;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ff1493;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.package-card {
+    background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+    border: 1px solid #333;
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.package-card:hover {
+    transform: translateY(-4px);
+    border-color: #ff1493;
+    box-shadow: 0 12px 35px rgba(255, 20, 147, 0.15);
+}
+
+.package-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.package-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.package-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.package-status.active {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    border: 1px solid rgba(46, 204, 113, 0.3);
+}
+
+.package-status.inactive {
+    background: rgba(149, 165, 166, 0.2);
+    color: #95a5a6;
+    border: 1px solid rgba(149, 165, 166, 0.3);
+}
+
+.package-price {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.price {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ff1493;
+}
+
+.discount {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    padding: 0.25rem 0.5rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: 1px solid rgba(46, 204, 113, 0.3);
+}
+
+.package-services {
+    margin-bottom: 1.5rem;
+}
+
+.service-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.service-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.service-count {
+    background: rgba(255, 20, 147, 0.2);
+    color: #ff1493;
+    border: 1px solid rgba(255, 20, 147, 0.3);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.service-name {
+    color: #ccc;
+    font-size: 0.9rem;
+}
+
+.package-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.8rem;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.stat-value {
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.package-validity {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    padding: 0.75rem;
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid rgba(52, 152, 219, 0.2);
+    border-radius: 8px;
+}
+
+.validity-label {
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.validity-period {
+    color: #3498db;
+    font-weight: 600;
+}
+
+.package-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #444;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ccc;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    justify-content: center;
+}
+
+.action-btn:hover {
+    border-color: #ff1493;
+    color: #ff1493;
+    background: rgba(255, 20, 147, 0.1);
+}
+
+.action-btn.activate {
+    border-color: #2ecc71;
+    color: #2ecc71;
+}
+
+.action-btn.activate:hover {
+    background: rgba(46, 204, 113, 0.1);
+}
+
+.action-btn.deactivate {
+    border-color: #e74c3c;
+    color: #e74c3c;
+}
+
+.action-btn.deactivate:hover {
+    background: rgba(231, 76, 60, 0.1);
+}
+
+@@media (max-width: 768px) {
+    .packages-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .package-actions {
+        flex-direction: column;
+    }
+}
+</style>
+
+@code {
+    private string GetPackageName(int index)
+    {
+        string[] names = {
+            "Relaxation Package",
+            "Deep Tissue Bundle", 
+            "Aromatherapy Special",
+            "Hot Stone Therapy",
+            "Couples Package",
+            "Wellness Journey",
+            "Ultimate Spa Day",
+            "Stress Relief Package"
+        };
+        return names[(index - 1) % names.Length];
+    }
+
+    private string GetServiceName(int index)
+    {
+        string[] services = {
+            "Swedish Massage",
+            "Deep Tissue Massage",
+            "Aromatherapy", 
+            "Hot Stone Therapy",
+            "Facial Treatment",
+            "Body Wrap",
+            "Reflexology"
+        };
+        return services[(index - 1) % services.Length];
+    }
+
+    private async Task ShowCreatePackageModal()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Create Package functionality would be implemented here.");
+    }
+
+    private async Task EditPackage(int packageId)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Edit Package {packageId} functionality would be implemented here.");
+    }
+
+    private async Task ViewPackage(int packageId)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"View Package {packageId} sales functionality would be implemented here.");
+    }
+
+    private async Task TogglePackage(int packageId)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Toggle Package {packageId} status functionality would be implemented here.");
+    }
+}

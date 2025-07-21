@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Management - Wellness Spa Admin</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <script src="../shared/api-client.js"></script>
+    <script src="../shared/subdomain-manager.js"></script>
+    <script src="../shared/tenant-utils.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .clients-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .search-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-input {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            padding: 0.875rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            min-width: 300px;
+            transition: all 0.2s ease-in-out;
+        }
+        .search-input:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        .filter-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+            padding: 0.875rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+        }
+        .clients-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        .view-toggle {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .view-btn {
+            background-color: var(--gray-100);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-700);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+        }
+        .view-btn.active {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            border-color: var(--primary-600);
+            color: white;
+        }
+        .client-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+        }
+        .client-card:hover {
+            border-color: var(--primary-500);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .client-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .client-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 1rem;
+            color: white;
+        }
+        .client-info {
+            flex: 1;
+        }
+        .client-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 0.25rem;
+        }
+        .client-contact {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+        .client-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .client-stat {
+            text-align: center;
+            padding: 0.75rem;
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+        }
+        .client-stat-number {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-600);
+        }
+        .client-stat-label {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+        .client-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .client-tag {
+            background-color: #333;
+            color: #fff;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        .client-tag.vip {
+            background-color: #ffd700;
+            color: #000;
+        }
+        .client-tag.new {
+            background-color: #28a745;
+        }
+        .client-tag.frequent {
+            background-color: #17a2b8;
+        }
+        .table-view {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table th {
+            background-color: #222;
+            color: #ff1493;
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid #333;
+            color: #fff;
+        }
+        .table tr:hover {
+            background-color: #1a1a1a;
+        }
+        .client-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #ff1493;
+            color: #fff;
+        }
+        .btn-secondary {
+            background-color: #333;
+            color: #fff;
+        }
+        .btn-success {
+            background-color: #28a745;
+            color: #fff;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: #111;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 12px;
+            border: 1px solid #333;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #ff1493, #c2185b);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .client-360 {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+        .client-profile {
+            background-color: #222;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff1493, #c2185b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+        .profile-name {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .profile-details {
+            margin-top: 1.5rem;
+        }
+        .profile-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #333;
+        }
+        .profile-detail:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+        .detail-value {
+            color: #fff;
+            font-weight: 500;
+        }
+        .client-tabs {
+            display: flex;
+            border-bottom: 1px solid #333;
+            margin-bottom: 1.5rem;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-btn.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-600);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .appointment-history {
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-light);
+        }
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .appointment-item:last-child {
+            border-bottom: none;
+        }
+        .appointment-info {
+            flex: 1;
+        }
+        .appointment-service {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        .appointment-date {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        .appointment-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        .status-completed {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+        .status-scheduled {
+            background-color: rgba(23, 162, 184, 0.2);
+            color: #17a2b8;
+        }
+        .status-cancelled {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+        }
+        @media (max-width: 768px) {
+            .client-360 {
+                grid-template-columns: 1fr;
+            }
+            .search-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-input {
+                min-width: auto;
+            }
+            .client-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="bookings.html">Bookings</a></li>
+                    <li><a href="clients.html" class="active">Clients</a></li>
+                    <li><a href="visits.html">Visits</a></li>
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="packages.html">Packages</a></li>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="quick-sale.html">Quick Sale</a></li>
+                    <li><a href="inventory.html">Inventory</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="clients-header">
+            <h1>Client Management</h1>
+            <button class="btn btn-primary" onclick="openAddClientModal()">+ Add New Client</button>
+        </div>
+
+        <div class="search-filters">
+            <input type="text" class="search-input" placeholder="Search clients by name, email, or phone..." id="client-search">
+            
+            <select class="filter-select" id="status-filter">
+                <option value="all">All Clients</option>
+                <option value="active">Active Clients</option>
+                <option value="vip">VIP Clients</option>
+                <option value="new">New Clients</option>
+                <option value="inactive">Inactive Clients</option>
+            </select>
+            
+            <select class="filter-select" id="service-filter">
+                <option value="all">All Services</option>
+                <option value="massage">Massage Therapy</option>
+                <option value="beauty">Beauty Treatments</option>
+                <option value="wellness">Wellness Services</option>
+                <option value="fitness">Fitness Classes</option>
+            </select>
+            
+            <div class="view-toggle">
+                <button class="view-btn active" onclick="setView('cards')" id="cards-view">Cards</button>
+                <button class="view-btn" onclick="setView('table')" id="table-view">Table</button>
+            </div>
+        </div>
+
+        <!-- Cards View -->
+        <div id="clients-cards" class="clients-grid">
+            <!-- Client cards will be dynamically generated -->
+        </div>
+
+        <!-- Table View -->
+        <div id="clients-table" class="table-view" style="display: none;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Contact</th>
+                        <th>Total Visits</th>
+                        <th>Total Spent</th>
+                        <th>Last Visit</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="clients-table-body">
+                    <!-- Table rows will be dynamically generated -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Client 360� Modal -->
+    <div id="client-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Client 360� Profile</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="client-360">
+                    <!-- Client Profile Sidebar -->
+                    <div class="client-profile">
+                        <div class="profile-avatar" id="profile-avatar">SJ</div>
+                        <div class="profile-name" id="profile-name">Sarah Johnson</div>
+                        <div class="client-tags" id="profile-tags">
+                            <span class="client-tag vip">VIP</span>
+                            <span class="client-tag frequent">Frequent</span>
+                        </div>
+                        
+                        <div class="profile-details">
+                            <div class="profile-detail">
+                                <span class="detail-label">Email:</span>
+                                <span class="detail-value" id="profile-email">sarah@email.com</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Phone:</span>
+                                <span class="detail-value" id="profile-phone">+234 801 234 5678</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Birthday:</span>
+                                <span class="detail-value" id="profile-birthday">March 15, 1992</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Member Since:</span>
+                                <span class="detail-value" id="profile-member-since">January 2023</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Total Visits:</span>
+                                <span class="detail-value" id="profile-visits">24</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Total Spent:</span>
+                                <span class="detail-value" id="profile-spent">�485,500</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="detail-label">Loyalty Points:</span>
+                                <span class="detail-value" id="profile-points">1,250 pts</span>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.5rem;">
+                            <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="bookAppointment()">Book Appointment</button>
+                            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem;" onclick="sendMessage()">Send Message</button>
+                            <button class="btn btn-success" style="width: 100%;" onclick="editClient()">Edit Profile</button>
+                        </div>
+                    </div>
+
+                    <!-- Client Details Tabs -->
+                    <div>
+                        <div class="client-tabs">
+                            <button class="tab-btn active" onclick="showTab('appointments')">Appointments</button>
+                            <button class="tab-btn" onclick="showTab('payments')">Payments</button>
+                            <button class="tab-btn" onclick="showTab('preferences')">Preferences</button>
+                            <button class="tab-btn" onclick="showTab('notes')">Notes</button>
+                        </div>
+
+                        <!-- Appointments Tab -->
+                        <div class="tab-content active" id="appointments-tab">
+                            <div class="appointment-history">
+                                <h4 style="margin-bottom: 1rem; color: #ff1493;">Appointment History</h4>
+                                <div class="appointment-item">
+                                    <div class="appointment-info">
+                                        <div class="appointment-service">Deep Tissue Massage</div>
+                                        <div class="appointment-date">March 10, 2025 - Lisa Chen</div>
+                                    </div>
+                                    <div class="appointment-status status-completed">Completed</div>
+                                </div>
+                                <div class="appointment-item">
+                                    <div class="appointment-info">
+                                        <div class="appointment-service">Facial Treatment</div>
+                                        <div class="appointment-date">March 15, 2025 - Maria Garcia</div>
+                                    </div>
+                                    <div class="appointment-status status-scheduled">Scheduled</div>
+                                </div>
+                                <div class="appointment-item">
+                                    <div class="appointment-info">
+                                        <div class="appointment-service">Yoga Class</div>
+                                        <div class="appointment-date">February 28, 2025 - Chris Lee</div>
+                                    </div>
+                                    <div class="appointment-status status-completed">Completed</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payments Tab -->
+                        <div class="tab-content" id="payments-tab">
+                            <div class="appointment-history">
+                                <h4 style="margin-bottom: 1rem; color: #ff1493;">Payment History</h4>
+                                <div class="appointment-item">
+                                    <div class="appointment-info">
+                                        <div class="appointment-service">Deep Tissue Massage</div>
+                                        <div class="appointment-date">March 10, 2025 - Paid �25,500</div>
+                                    </div>
+                                    <div class="appointment-status status-completed">Paid</div>
+                                </div>
+                                <div class="appointment-item">
+                                    <div class="appointment-info">
+                                        <div class="appointment-service">Facial Treatment</div>
+                                        <div class="appointment-date">March 15, 2025 - �19,500</div>
+                                    </div>
+                                    <div class="appointment-status status-scheduled">Pending</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preferences Tab -->
+                        <div class="tab-content" id="preferences-tab">
+                            <div class="appointment-history">
+                                <h4 style="margin-bottom: 1rem; color: #ff1493;">Client Preferences</h4>
+                                <div style="color: #ccc;">
+                                    <p><strong>Preferred Services:</strong> Massage Therapy, Facial Treatments</p>
+                                    <p><strong>Preferred Staff:</strong> Lisa Chen, Maria Garcia</p>
+                                    <p><strong>Preferred Time:</strong> Weekday mornings</p>
+                                    <p><strong>Communication:</strong> SMS reminders, Email promotions</p>
+                                    <p><strong>Special Notes:</strong> Allergic to lavender oils</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notes Tab -->
+                        <div class="tab-content" id="notes-tab">
+                            <div class="appointment-history">
+                                <h4 style="margin-bottom: 1rem; color: #ff1493;">Internal Notes</h4>
+                                <textarea style="width: 100%; height: 150px; background-color: #222; border: 1px solid #333; color: #fff; padding: 1rem; border-radius: 8px; resize: vertical;" placeholder="Add internal notes about this client...">Very polite and punctual. Prefers firm pressure during massages. Excellent tipper.</textarea>
+                                <button class="btn btn-primary" style="margin-top: 1rem;">Save Notes</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentView = 'cards';
+
+        function renderClients() {
+            if (currentView === 'cards') {
+                renderCardsView();
+            } else {
+                renderTableView();
+            }
+        }
+
+        function renderCardsView() {
+            const container = document.getElementById('clients-cards');
+            container.innerHTML = '';
+
+            clients.forEach(client => {
+                const clientCard = document.createElement('div');
+                clientCard.className = 'client-card';
+                clientCard.onclick = () => openClientModal(client);
+                
+                clientCard.innerHTML = `
+                    <div class="client-header">
+                        <div class="client-avatar">${client.avatar}</div>
+                        <div class="client-info">
+                            <div class="client-name">${client.name}</div>
+                            <div class="client-contact">${client.email} " ${client.phone}</div>
+                        </div>
+                    </div>
+                    <div class="client-stats">
+                        <div class="client-stat">
+                            <div class="client-stat-number">${client.totalVisits}</div>
+                            <div class="client-stat-label">Total Visits</div>
+                        </div>
+                        <div class="client-stat">
+                            <div class="client-stat-number">�${client.totalSpent.toLocaleString()}</div>
+                            <div class="client-stat-label">Total Spent</div>
+                        </div>
+                        <div class="client-stat">
+                            <div class="client-stat-number">${new Date(client.lastVisit).toLocaleDateString()}</div>
+                            <div class="client-stat-label">Last Visit</div>
+                        </div>
+                    </div>
+                    <div class="client-tags">
+                        ${client.tags.map(tag => `<span class="client-tag ${tag.toLowerCase()}">${tag}</span>`).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(clientCard);
+            });
+        }
+
+        function renderTableView() {
+            const tbody = document.getElementById('clients-table-body');
+            tbody.innerHTML = '';
+
+            clients.forEach(client => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #ff1493, #c2185b); display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 1rem;">${client.avatar}</div>
+                            <div>
+                                <div style="font-weight: bold;">${client.name}</div>
+                                <div style="color: #ccc; font-size: 0.9rem;">${client.tags.join(', ')}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>${client.email}</div>
+                        <div style="color: #ccc; font-size: 0.9rem;">${client.phone}</div>
+                    </td>
+                    <td>${client.totalVisits}</td>
+                    <td>�${client.totalSpent.toLocaleString()}</td>
+                    <td>${new Date(client.lastVisit).toLocaleDateString()}</td>
+                    <td>
+                        <span class="client-tag ${client.status}">${client.status.toUpperCase()}</span>
+                    </td>
+                    <td>
+                        <div class="client-actions">
+                            <button class="btn-small btn-primary" onclick="openClientModal(clients.find(c => c.id === ${client.id}))">View</button>
+                            <button class="btn-small btn-secondary" onclick="editClient(${client.id})">Edit</button>
+                            <button class="btn-small btn-success" onclick="bookAppointment(${client.id})">Book</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function setView(view) {
+            currentView = view;
+            
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(view + '-view').classList.add('active');
+            
+            if (view === 'cards') {
+                document.getElementById('clients-cards').style.display = 'grid';
+                document.getElementById('clients-table').style.display = 'none';
+            } else {
+                document.getElementById('clients-cards').style.display = 'none';
+                document.getElementById('clients-table').style.display = 'block';
+            }
+            
+            renderClients();
+        }
+
+        function openClientModal(client) {
+            document.getElementById('profile-avatar').textContent = client.avatar;
+            document.getElementById('profile-name').textContent = client.name;
+            document.getElementById('profile-email').textContent = client.email;
+            document.getElementById('profile-phone').textContent = client.phone;
+            document.getElementById('profile-birthday').textContent = new Date(client.birthday).toLocaleDateString();
+            document.getElementById('profile-member-since').textContent = new Date(client.memberSince).toLocaleDateString();
+            document.getElementById('profile-visits').textContent = client.totalVisits;
+            document.getElementById('profile-spent').textContent = '�' + client.totalSpent.toLocaleString();
+            document.getElementById('profile-points').textContent = Math.floor(client.totalSpent / 100) + ' pts';
+            
+            const tagsContainer = document.getElementById('profile-tags');
+            tagsContainer.innerHTML = client.tags.map(tag => `<span class="client-tag ${tag.toLowerCase()}">${tag}</span>`).join('');
+            
+            document.getElementById('client-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        function openAddClientModal() {
+            // Placeholder for add client functionality
+            alert('Add Client functionality would open here');
+        }
+
+        function bookAppointment(clientId) {
+            window.location.href = 'bookings.html?action=new&client=' + clientId;
+        }
+
+        function editClient(clientId) {
+            alert('Edit client functionality would open here');
+        }
+
+        function sendMessage() {
+            alert('Send message functionality would open here');
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        // Search functionality
+        document.getElementById('client-search').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            // Filter clients based on search term
+            // Implementation would filter the clients array and re-render
+        });
+
+        // API Integration
+        let clients = [];
+        
+        async function loadClients() {
+            try {
+                const response = await apiClient.getClients();
+                if (response.success && response.data) {
+                    // Map API response to frontend format
+                    clients = response.data.map(client => ({
+                        id: client.clientId,
+                        name: `${client.firstName} ${client.lastName}`,
+                        email: client.email,
+                        phone: client.phone,
+                        avatar: (client.firstName.charAt(0) + client.lastName.charAt(0)).toUpperCase(),
+                        totalVisits: client.totalVisits || 0,
+                        totalSpent: client.totalSpent || 0,
+                        lastVisit: client.lastVisitDate || new Date().toISOString().split('T')[0],
+                        memberSince: client.createdOn ? client.createdOn.split('T')[0] : new Date().toISOString().split('T')[0],
+                        birthday: '1990-01-01', // Default, would come from client profile
+                        status: client.vipStatus?.toLowerCase() === 'vip' ? 'vip' : 'active',
+                        tags: client.vipStatus === 'VIP' ? ['VIP'] : ['Regular'],
+                        preferredServices: [],
+                        notes: ''
+                    }));
+                    renderClients();
+                } else {
+                    console.error('Failed to load clients:', response.message);
+                    // Use demo data as fallback
+                    loadDemoClients();
+                }
+            } catch (error) {
+                console.error('Error loading clients:', error);
+                // Use demo data as fallback
+                loadDemoClients();
+            }
+        }
+        
+        function loadDemoClients() {
+            clients = [
+                {
+                    id: 1,
+                    name: 'Sarah Johnson',
+                    email: 'sarah@email.com',
+                    phone: '+234 801 234 5678',
+                    avatar: 'SJ',
+                    totalVisits: 24,
+                    totalSpent: 485500,
+                    lastVisit: '2025-03-10',
+                    memberSince: '2023-01-15',
+                    birthday: '1992-03-15',
+                    status: 'vip',
+                    tags: ['VIP', 'Frequent'],
+                    preferredServices: ['Massage Therapy', 'Facial Treatments'],
+                    notes: 'Very polite and punctual. Prefers firm pressure during massages.'
+                }
+            ];
+            renderClients();
+        }
+        
+        async function searchClients(searchTerm) {
+            try {
+                const response = await apiClient.searchClients(searchTerm);
+                if (response.success) {
+                    clients = response.data || [];
+                    renderClients();
+                }
+            } catch (error) {
+                console.error('Error searching clients:', error);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadClients();
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

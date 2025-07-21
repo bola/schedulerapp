@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Scheduling System</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/auth.js"></script>
+    <style>
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--gray-800);
+        }
+        .card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+        }
+        .form-input {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            color: var(--gray-800);
+        }
+        .form-input:focus {
+            border-color: var(--primary-500);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background-color: var(--primary-50);
+        }
+        .form-label {
+            color: var(--gray-700);
+        }
+        h1, h2, h3, h4, h5 {
+            color: var(--gray-800);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa Admin</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="bookings.html">Bookings</a></li>
+                    <li><a href="clients.html">Clients</a></li>
+                    <li><a href="visits.html">Visits</a></li>
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="packages.html">Packages</a></li>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="quick-sale.html">Quick Sale</a></li>
+                    <li><a href="inventory.html">Inventory</a></li>
+                    <li><a href="settings.html" class="active">Settings</a></li>
+                    <li><a href="#" class="btn btn-danger" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 style="margin-bottom: 2rem;">Business Settings</h1>
+
+        <!-- Settings Navigation -->
+        <div style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid #333; padding-bottom: 1rem; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="showTab('general')">General</button>
+            <button class="btn btn-secondary" onclick="showTab('payments')">Payments & Tips</button>
+            <button class="btn btn-secondary" onclick="showTab('consent')">Consent Forms</button>
+            <button class="btn btn-secondary" onclick="showTab('health')">Health Information</button>
+            <button class="btn btn-secondary" onclick="showTab('notifications')">Notifications</button>
+            <button class="btn btn-secondary" onclick="showTab('booking')">Booking Rules</button>
+            <button class="btn btn-secondary" onclick="showTab('integrations')">Integrations</button>
+        </div>
+
+        <!-- General Settings Tab -->
+        <div id="general-tab" class="settings-tab">
+            <div class="card">
+                <h3>Business Information</h3>
+                <form>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                        <div class="form-group">
+                            <label class="form-label">Business Name</label>
+                            <input type="text" class="form-input" value="Wellness Spa Lagos" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Business Type</label>
+                            <select class="form-input" required>
+                                <option value="spa">Spa & Wellness</option>
+                                <option value="fitness">Fitness Center</option>
+                                <option value="beauty">Beauty Salon</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-input" value="+234 801 234 5678" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" value="contact@wellnessspa.ng" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Business Address</label>
+                        <textarea class="form-input" rows="3" required>123 Victoria Island Road
+Lagos Island, Lagos State
+Nigeria</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Business Description</label>
+                        <textarea class="form-input" rows="3" placeholder="Describe your business...">Premium wellness spa offering therapeutic massages, beauty treatments, and holistic wellness services in the heart of Lagos.</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Timezone</label>
+                        <select class="form-input" required>
+                            <option value="Africa/Lagos" selected>West Africa Time (WAT)</option>
+                            <option value="Africa/Cairo">Egypt Standard Time</option>
+                            <option value="Europe/London">Greenwich Mean Time</option>
+                            <option value="America/New_York">Eastern Time</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-success">Save Changes</button>
+                        <button type="button" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Payments & Tips Tab -->
+        <div id="payments-tab" class="settings-tab" style="display: none;">
+            <div class="card">
+                <h3>Payment Settings</h3>
+                <form>
+                    <div class="form-group" style="background-color: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h4 style="margin-bottom: 1rem; color: #007bff;">Payment Gateways</h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; padding: 1rem; border: 1px solid #e9ecef; border-radius: 6px; cursor: pointer;">
+                                <input type="checkbox" checked>
+                                <div>
+                                    <strong>Paystack</strong><br>
+                                    <small style="color: #6c757d;">Cards, Bank Transfer, USSD</small>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; padding: 1rem; border: 1px solid #e9ecef; border-radius: 6px; cursor: pointer;">
+                                <input type="checkbox">
+                                <div>
+                                    <strong>Flutterwave</strong><br>
+                                    <small style="color: #6c757d;">Multiple payment options</small>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; padding: 1rem; border: 1px solid #e9ecef; border-radius: 6px; cursor: pointer;">
+                                <input type="checkbox">
+                                <div>
+                                    <strong>Bank Transfer</strong><br>
+                                    <small style="color: #6c757d;">Direct bank payments</small>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; padding: 1rem; border: 1px solid #e9ecef; border-radius: 6px; cursor: pointer;">
+                                <input type="checkbox" checked>
+                                <div>
+                                    <strong>Pay at Location</strong><br>
+                                    <small style="color: #6c757d;">Cash or POS payment</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tip Configuration -->
+                    <div class="form-group" style="background-color: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h4 style="margin-bottom: 1rem; color: #007bff;">Tip Configuration</h4>
+                        
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                                <input type="checkbox" id="enable-tips" checked onchange="toggleTipSettings()">
+                                <strong>Enable tipping for customers</strong>
+                            </label>
+                        </div>
+
+                        <div id="tip-settings">
+                            <div class="form-group">
+                                <label class="form-label">Default Tip Percentages</label>
+                                <p style="color: #6c757d; font-size: 0.9rem; margin-bottom: 1rem;">
+                                    Configure the tip percentage options that customers will see during booking.
+                                </p>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                                    <div class="form-group">
+                                        <label class="form-label">Option 1 (%)</label>
+                                        <input type="number" class="form-input" value="15" min="0" max="50" oninput="updateTipPreview()">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Option 2 (%)</label>
+                                        <input type="number" class="form-input" value="18" min="0" max="50" oninput="updateTipPreview()">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Option 3 (%)</label>
+                                        <input type="number" class="form-input" value="20" min="0" max="50" oninput="updateTipPreview()">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Option 4 (%)</label>
+                                        <input type="number" class="form-input" value="25" min="0" max="50" oninput="updateTipPreview()">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" checked>
+                                    Allow custom tip amounts
+                                </label>
+                            </div>
+
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" checked>
+                                    Include "No Tip" option
+                                </label>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Tip Distribution</label>
+                                <select class="form-input">
+                                    <option value="individual">100% to service provider</option>
+                                    <option value="shared">Split between all staff</option>
+                                    <option value="business">Shared with business (specify %)</option>
+                                </select>
+                            </div>
+
+                            <!-- Tip Preview -->
+                            <div style="background-color: white; border: 1px solid #e9ecef; border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem;">
+                                <h5 style="margin-bottom: 1rem;">Preview - How customers will see tip options:</h5>
+                                <p style="color: #6c757d; margin-bottom: 1rem; font-size: 0.9rem;">
+                                    Example service: �25,500 Deep Tissue Massage
+                                </p>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 0.75rem;" id="tip-preview">
+                                    <div style="padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; text-align: center;">
+                                        <div style="font-weight: bold; color: #007bff;">15%</div>
+                                        <div style="font-size: 0.8rem; color: #6c757d;">�3,825</div>
+                                    </div>
+                                    <div style="padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; text-align: center;">
+                                        <div style="font-weight: bold; color: #007bff;">18%</div>
+                                        <div style="font-size: 0.8rem; color: #6c757d;">�4,590</div>
+                                    </div>
+                                    <div style="padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; text-align: center;">
+                                        <div style="font-weight: bold; color: #007bff;">20%</div>
+                                        <div style="font-size: 0.8rem; color: #6c757d;">�5,100</div>
+                                    </div>
+                                    <div style="padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; text-align: center;">
+                                        <div style="font-weight: bold; color: #007bff;">25%</div>
+                                        <div style="font-size: 0.8rem; color: #6c757d;">�6,375</div>
+                                    </div>
+                                    <div style="padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; text-align: center;">
+                                        <div style="font-weight: bold; color: #6c757d;">No Tip</div>
+                                        <div style="font-size: 0.8rem; color: #6c757d;">�0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-success">Save Payment Settings</button>
+                        <button type="button" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Consent Forms Tab -->
+        <div id="consent-tab" class="settings-tab" style="display: none;">
+            <div class="card">
+                <h3>Consent Forms Configuration</h3>
+                <p style="color: #ccc; margin-bottom: 2rem;">Configure consent questions that clients must answer before booking. Different service types can have different consent requirements.</p>
+                
+                <form>
+                    <div class="form-group" style="background-color: #222; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h4 style="margin-bottom: 1rem; color: #ff1493;">Consent Questions Management</h4>
+                        
+                        <div id="consent-questions">
+                            <div class="consent-question-item" style="background-color: #333; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #ff1493;">
+                                <div style="display: flex; justify-content: between; align-items: start; gap: 1rem;">
+                                    <div style="flex: 1;">
+                                        <div class="form-group">
+                                            <label class="form-label">Question Text</label>
+                                            <textarea class="form-input" rows="2" placeholder="Enter consent question text...">I UNDERSTAND THIS PROCEDURE: Hyaluronic Lip Filler is a cosmetic procedure done with Hyaluronic needleless pen device. Using Hyaluronic Acid, which is natural and found in our body.</textarea>
+                                        </div>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                                            <div class="form-group">
+                                                <label class="form-label">Question Type</label>
+                                                <select class="form-input">
+                                                    <option value="required">Required (Yes/No)</option>
+                                                    <option value="warning">Warning (Yes/No)</option>
+                                                    <option value="info">Information (Yes/No)</option>
+                                                    <option value="text">Text Input</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Applies to Services</label>
+                                                <select class="form-input" multiple>
+                                                    <option value="all" selected>All Services</option>
+                                                    <option value="beauty">Beauty Services</option>
+                                                    <option value="medical">Medical Procedures</option>
+                                                    <option value="fitness">Fitness Classes</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Order</label>
+                                                <input type="number" class="form-input" value="1" min="1">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-danger" style="padding: 0.5rem;" onclick="removeConsentQuestion(this)">×</button>
+                                </div>
+                            </div>
+                            
+                            <div class="consent-question-item" style="background-color: #333; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #ffc107;">
+                                <div style="display: flex; justify-content: between; align-items: start; gap: 1rem;">
+                                    <div style="flex: 1;">
+                                        <div class="form-group">
+                                            <label class="form-label">Question Text</label>
+                                            <textarea class="form-input" rows="2" placeholder="Enter consent question text...">I UNDERSTAND THAT THE HYALURONIC PEN FILLER (DERMA FILLER) CAN CAUSE BRUISING TO MY LIPS, WHICH IS NORMAL AND DIFFERS BETWEEN GUEST.</textarea>
+                                        </div>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                                            <div class="form-group">
+                                                <label class="form-label">Question Type</label>
+                                                <select class="form-input">
+                                                    <option value="required">Required (Yes/No)</option>
+                                                    <option value="warning" selected>Warning (Yes/No)</option>
+                                                    <option value="info">Information (Yes/No)</option>
+                                                    <option value="text">Text Input</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Applies to Services</label>
+                                                <select class="form-input" multiple>
+                                                    <option value="beauty" selected>Beauty Services</option>
+                                                    <option value="medical">Medical Procedures</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Order</label>
+                                                <input type="number" class="form-input" value="2" min="1">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-danger" style="padding: 0.5rem;" onclick="removeConsentQuestion(this)">×</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-success" onclick="addConsentQuestion()" style="margin-top: 1rem;">+ Add New Consent Question</button>
+                    </div>
+
+                    <div class="form-group" style="background-color: #222; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h4 style="margin-bottom: 1rem; color: #ff1493;">Preview</h4>
+                        <p style="color: #ccc; margin-bottom: 1rem;">This is how consent questions will appear to clients:</p>
+                        
+                        <div style="background-color: #111; padding: 1.5rem; border-radius: 8px; border: 1px solid #444;">
+                            <div style="margin-bottom: 1rem; padding: 1rem; background-color: #222; border-radius: 6px; border-left: 4px solid #ff1493;">
+                                <p style="margin-bottom: 1rem; font-weight: 500; line-height: 1.4;">
+                                    I UNDERSTAND THIS PROCEDURE: Hyaluronic Lip Filler is a cosmetic procedure done with Hyaluronic needleless pen device.
+                                </p>
+                                <div style="display: flex; gap: 2rem;">
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                        <input type="radio" name="preview1" style="transform: scale(1.2);">
+                                        <span style="color: #28a745;">Yes</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                        <input type="radio" name="preview1" style="transform: scale(1.2);">
+                                        <span style="color: #dc3545;">No</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 1rem; padding: 1rem; background-color: #222; border-radius: 6px; border-left: 4px solid #ffc107;">
+                                <p style="margin-bottom: 1rem; font-weight: 500; line-height: 1.4;">
+                                    I UNDERSTAND THAT THE HYALURONIC PEN FILLER CAN CAUSE BRUISING TO MY LIPS.
+                                </p>
+                                <div style="display: flex; gap: 2rem;">
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                        <input type="radio" name="preview2" style="transform: scale(1.2);">
+                                        <span style="color: #28a745;">Yes</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                        <input type="radio" name="preview2" style="transform: scale(1.2);">
+                                        <span style="color: #dc3545;">No</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-success">Save Consent Forms</button>
+                        <button type="button" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Health Information Tab -->
+        <div id="health-tab" class="settings-tab" style="display: none;">
+            <div class="card">
+                <h3>Health Information Configuration</h3>
+                <p style="color: #ccc; margin-bottom: 2rem;">Configure health-related questions and information fields that clients can optionally provide.</p>
+                
+                <form>
+                    <div class="form-group" style="background-color: #222; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h4 style="margin-bottom: 1rem; color: #ff1493;">Health Information Fields</h4>
+                        
+                        <div id="health-fields">
+                            <div class="health-field-item" style="background-color: #333; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <div style="display: flex; justify-content: between; align-items: start; gap: 1rem;">
+                                    <div style="flex: 1;">
+                                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;">
+                                            <div class="form-group">
+                                                <label class="form-label">Field Label</label>
+                                                <input type="text" class="form-input" value="I am currently pregnant or nursing" placeholder="Enter field label...">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Field Type</label>
+                                                <select class="form-input">
+                                                    <option value="checkbox" selected>Checkbox</option>
+                                                    <option value="radio">Radio Buttons</option>
+                                                    <option value="text">Text Input</option>
+                                                    <option value="textarea">Text Area</option>
+                                                    <option value="select">Dropdown</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Category</label>
+                                                <select class="form-input">
+                                                    <option value="general" selected>General Health</option>
+                                                    <option value="allergies">Allergies</option>
+                                                    <option value="medications">Medications</option>
+                                                    <option value="conditions">Medical Conditions</option>
+                                                    <option value="procedures">Previous Procedures</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-danger" style="padding: 0.5rem;" onclick="removeHealthField(this)">×</button>
+                                </div>
+                            </div>
+                            
+                            <div class="health-field-item" style="background-color: #333; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <div style="display: flex; justify-content: between; align-items: start; gap: 1rem;">
+                                    <div style="flex: 1;">
+                                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;">
+                                            <div class="form-group">
+                                                <label class="form-label">Field Label</label>
+                                                <input type="text" class="form-input" value="I have known allergies to skincare products or cosmetic procedures" placeholder="Enter field label...">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Field Type</label>
+                                                <select class="form-input">
+                                                    <option value="checkbox" selected>Checkbox</option>
+                                                    <option value="radio">Radio Buttons</option>
+                                                    <option value="text">Text Input</option>
+                                                    <option value="textarea">Text Area</option>
+                                                    <option value="select">Dropdown</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Category</label>
+                                                <select class="form-input">
+                                                    <option value="allergies" selected>Allergies</option>
+                                                    <option value="general">General Health</option>
+                                                    <option value="medications">Medications</option>
+                                                    <option value="conditions">Medical Conditions</option>
+                                                    <option value="procedures">Previous Procedures</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-danger" style="padding: 0.5rem;" onclick="removeHealthField(this)">×</button>
+                                </div>
+                            </div>
+                            
+                            <div class="health-field-item" style="background-color: #333; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <div style="display: flex; justify-content: between; align-items: start; gap: 1rem;">
+                                    <div style="flex: 1;">
+                                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;">
+                                            <div class="form-group">
+                                                <label class="form-label">Field Label</label>
+                                                <input type="text" class="form-input" value="Additional Health Information or Concerns" placeholder="Enter field label...">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Field Type</label>
+                                                <select class="form-input">
+                                                    <option value="checkbox">Checkbox</option>
+                                                    <option value="radio">Radio Buttons</option>
+                                                    <option value="text">Text Input</option>
+                                                    <option value="textarea" selected>Text Area</option>
+                                                    <option value="select">Dropdown</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Category</label>
+                                                <select class="form-input">
+                                                    <option value="general" selected>General Health</option>
+                                                    <option value="allergies">Allergies</option>
+                                                    <option value="medications">Medications</option>
+                                                    <option value="conditions">Medical Conditions</option>
+                                                    <option value="procedures">Previous Procedures</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-danger" style="padding: 0.5rem;" onclick="removeHealthField(this)">×</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-success" onclick="addHealthField()" style="margin-top: 1rem;">+ Add New Health Field</button>
+                    </div>
+
+                    <div class="form-group" style="background-color: #222; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h4 style="margin-bottom: 1rem; color: #ff1493;">Health Information Settings</h4>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" checked>
+                                    Show health information section to clients
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" checked>
+                                    Make health information optional
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox">
+                                    Require health information for certain services
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" checked>
+                                    Send health alerts to staff for flagged conditions
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-success">Save Health Information Settings</button>
+                        <button type="button" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Other tabs placeholders -->
+        <div id="notifications-tab" class="settings-tab" style="display: none;">
+            <div class="card">
+                <h3>Notification Settings</h3>
+                <p>Email, SMS, and WhatsApp notification configuration coming soon...</p>
+            </div>
+        </div>
+
+        <div id="booking-tab" class="settings-tab" style="display: none;">
+            <div class="card">
+                <h3>Booking Rules</h3>
+                <p>Cancellation policies, booking windows, and availability rules coming soon...</p>
+            </div>
+        </div>
+
+        <div id="integrations-tab" class="settings-tab" style="display: none;">
+            <div class="card">
+                <h3>Third-Party Integrations</h3>
+                <p>Calendar sync, analytics, and other integrations coming soon...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.settings-tab').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('button').forEach(btn => {
+                if (btn.textContent === 'General' || btn.textContent === 'Payments & Tips' || 
+                    btn.textContent === 'Consent Forms' || btn.textContent === 'Health Information' ||
+                    btn.textContent === 'Notifications' || btn.textContent === 'Booking Rules' || 
+                    btn.textContent === 'Integrations') {
+                    btn.className = 'btn btn-secondary';
+                }
+            });
+            
+            // Show selected tab and highlight button
+            document.getElementById(tabName + '-tab').style.display = 'block';
+            event.target.className = 'btn btn-primary';
+        }
+
+        function toggleTipSettings() {
+            const enableTips = document.getElementById('enable-tips').checked;
+            const tipSettings = document.getElementById('tip-settings');
+            tipSettings.style.display = enableTips ? 'block' : 'none';
+        }
+
+        function updateTipPreview() {
+            const servicePrice = 25500;
+            const previewContainer = document.getElementById('tip-preview');
+            const tipInputs = document.querySelectorAll('#tip-settings input[type="number"]');
+            
+            let previewHTML = '';
+            
+            tipInputs.forEach(input => {
+                const percentage = parseInt(input.value) || 0;
+                const tipAmount = Math.round(servicePrice * percentage / 100);
+                previewHTML += `
+                    <div style="padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; text-align: center;">
+                        <div style="font-weight: bold; color: #007bff;">${percentage}%</div>
+                        <div style="font-size: 0.8rem; color: #6c757d;">�${tipAmount.toLocaleString()}</div>
+                    </div>
+                `;
+            });
+            
+            // Add No Tip option
+            previewHTML += `
+                <div style="padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; text-align: center;">
+                    <div style="font-weight: bold; color: #6c757d;">No Tip</div>
+                    <div style="font-size: 0.8rem; color: #6c757d;">�0</div>
+                </div>
+            `;
+            
+            previewContainer.innerHTML = previewHTML;
+        }
+
+        function addConsentQuestion() {
+            const container = document.getElementById('consent-questions');
+            const newQuestion = document.createElement('div');
+            newQuestion.className = 'consent-question-item';
+            newQuestion.style.cssText = 'background-color: #333; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #17a2b8;';
+            newQuestion.innerHTML = `
+                <div style="display: flex; justify-content: between; align-items: start; gap: 1rem;">
+                    <div style="flex: 1;">
+                        <div class="form-group">
+                            <label class="form-label">Question Text</label>
+                            <textarea class="form-input" rows="2" placeholder="Enter consent question text..."></textarea>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label">Question Type</label>
+                                <select class="form-input">
+                                    <option value="required">Required (Yes/No)</option>
+                                    <option value="warning">Warning (Yes/No)</option>
+                                    <option value="info" selected>Information (Yes/No)</option>
+                                    <option value="text">Text Input</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Applies to Services</label>
+                                <select class="form-input" multiple>
+                                    <option value="all" selected>All Services</option>
+                                    <option value="beauty">Beauty Services</option>
+                                    <option value="medical">Medical Procedures</option>
+                                    <option value="fitness">Fitness Classes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Order</label>
+                                <input type="number" class="form-input" value="1" min="1">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-danger" style="padding: 0.5rem;" onclick="removeConsentQuestion(this)">×</button>
+                </div>
+            `;
+            container.appendChild(newQuestion);
+        }
+        
+        function removeConsentQuestion(button) {
+            button.closest('.consent-question-item').remove();
+        }
+        
+        function addHealthField() {
+            const container = document.getElementById('health-fields');
+            const newField = document.createElement('div');
+            newField.className = 'health-field-item';
+            newField.style.cssText = 'background-color: #333; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;';
+            newField.innerHTML = `
+                <div style="display: flex; justify-content: between; align-items: start; gap: 1rem;">
+                    <div style="flex: 1;">
+                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label">Field Label</label>
+                                <input type="text" class="form-input" placeholder="Enter field label...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Field Type</label>
+                                <select class="form-input">
+                                    <option value="checkbox" selected>Checkbox</option>
+                                    <option value="radio">Radio Buttons</option>
+                                    <option value="text">Text Input</option>
+                                    <option value="textarea">Text Area</option>
+                                    <option value="select">Dropdown</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Category</label>
+                                <select class="form-input">
+                                    <option value="general" selected>General Health</option>
+                                    <option value="allergies">Allergies</option>
+                                    <option value="medications">Medications</option>
+                                    <option value="conditions">Medical Conditions</option>
+                                    <option value="procedures">Previous Procedures</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-danger" style="padding: 0.5rem;" onclick="removeHealthField(this)">×</button>
+                </div>
+            `;
+            container.appendChild(newField);
+        }
+        
+        function removeHealthField(button) {
+            button.closest('.health-field-item').remove();
+        }
+        
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTipPreview();
+        });
+    </script>
+</body>
+</html>

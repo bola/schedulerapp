@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Appointment - Wellness Spa</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+        }
+        .header {
+            background-color: #111;
+            border-bottom: 1px solid #333;
+        }
+        .nav-links a {
+            color: #fff;
+        }
+        .nav-links a:hover {
+            background-color: #333;
+        }
+        .service-card {
+            background-color: #111;
+            border: 1px solid #333;
+        }
+        .service-title {
+            color: #fff;
+        }
+        .service-price {
+            color: #ff1493;
+        }
+        .card {
+            background-color: #111;
+            border: 1px solid #333;
+        }
+        .btn-primary {
+            background-color: #ff1493;
+            border-color: #ff1493;
+        }
+        .btn-primary:hover {
+            background-color: #c2185b;
+            border-color: #c2185b;
+        }
+        .btn-secondary {
+            background-color: #333;
+            border-color: #333;
+            color: #fff;
+        }
+        .btn-secondary:hover {
+            background-color: #444;
+            border-color: #444;
+        }
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        
+        @media (max-width: 768px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 2rem !important;
+            }
+            .hero-section p {
+                font-size: 1rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">Wellness Spa</div>
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html" class="active">Book Appointment</a></li>
+                    <li><a href="services.html">Our Services</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="../admin/dashboard.html" class="btn btn-secondary">Admin Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero Section -->
+        <section style="text-align: center; margin-bottom: 3rem; padding: 3rem 0; background: linear-gradient(135deg, #ff1493, #c2185b); color: white; border-radius: 12px;">
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Book Your Perfect Appointment</h1>
+            <p style="font-size: 1.2rem; opacity: 0.9; max-width: 600px; margin: 0 auto;">
+                Experience world-class wellness services with our expert team. 
+                Choose from massage therapy, fitness training, beauty treatments, and more.
+            </p>
+            <a href="#booking" class="btn btn-primary" style="margin-top: 2rem; font-size: 1.1rem; padding: 15px 30px;">Start Booking Now</a>
+        </section>
+
+        <!-- Service Categories -->
+        <section id="booking" style="margin-bottom: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Choose Your Service Category</h2>
+            <div class="card-grid">
+                <div class="service-card" onclick="selectCategory('massage')" style="cursor: pointer;">
+                    <img src="https://via.placeholder.com/300x200/007bff/ffffff?text=Massage+Therapy" alt="Massage Therapy" class="service-image">
+                    <div class="service-content">
+                        <div class="service-title">Massage Therapy</div>
+                        <p style="color: #6c757d;">Relaxing and therapeutic massage treatments</p>
+                        <div style="margin-top: 1rem;">
+                            <span style="background-color: #e3f2fd; color: #1976d2; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem;">
+                                3 Services Available
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-card" onclick="selectCategory('fitness')" style="cursor: pointer;">
+                    <img src="https://via.placeholder.com/300x200/28a745/ffffff?text=Fitness" alt="Fitness Training" class="service-image">
+                    <div class="service-content">
+                        <div class="service-title">Fitness Training</div>
+                        <p style="color: #6c757d;">Personal training and group fitness classes</p>
+                        <div style="margin-top: 1rem;">
+                            <span style="background-color: #e8f5e8; color: #2e7d32; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem;">
+                                2 Services Available
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-card" onclick="selectCategory('beauty')" style="cursor: pointer;">
+                    <img src="https://via.placeholder.com/300x200/e83e8c/ffffff?text=Beauty+%26+Spa" alt="Beauty & Spa" class="service-image">
+                    <div class="service-content">
+                        <div class="service-title">Beauty & Spa</div>
+                        <p style="color: #6c757d;">Facial treatments, manicures, and beauty services</p>
+                        <div style="margin-top: 1rem;">
+                            <span style="background-color: #fce4ec; color: #c2185b; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem;">
+                                4 Services Available
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-card" onclick="selectCategory('wellness')" style="cursor: pointer;">
+                    <img src="https://via.placeholder.com/300x200/17a2b8/ffffff?text=Wellness" alt="Wellness Services" class="service-image">
+                    <div class="service-content">
+                        <div class="service-title">Wellness Services</div>
+                        <p style="color: #6c757d;">Holistic wellness and therapeutic treatments</p>
+                        <div style="margin-top: 1rem;">
+                            <span style="background-color: #e0f2f1; color: #00695c; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem;">
+                                2 Services Available
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Popular Services -->
+        <section>
+            <h2 style="text-align: center; margin-bottom: 2rem;">Most Popular Services</h2>
+            <div class="card-grid">
+                <div class="service-card" onclick="selectService('deep-tissue-massage')" style="cursor: pointer;">
+                    <img src="https://via.placeholder.com/300x200/007bff/ffffff?text=Deep+Tissue" alt="Deep Tissue Massage" class="service-image">
+                    <div class="service-content">
+                        <div class="service-title">60-Minute Deep Tissue Massage</div>
+                        <div class="service-price">₦25,500</div>
+                        <div class="service-duration">60 minutes</div>
+                        <p style="color: #6c757d; margin: 0.5rem 0; font-size: 0.9rem;">
+                            Therapeutic massage targeting deep muscle tension and knots.
+                        </p>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-primary" style="width: 100%;">Book Now</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-card" onclick="selectService('yoga-class')" style="cursor: pointer;">
+                    <img src="https://via.placeholder.com/300x200/28a745/ffffff?text=Yoga+Class" alt="Group Yoga" class="service-image">
+                    <div class="service-content">
+                        <div class="service-title">Group Yoga Class</div>
+                        <div class="service-price">₦7,500</div>
+                        <div class="service-duration">75 minutes</div>
+                        <p style="color: #6c757d; margin: 0.5rem 0; font-size: 0.9rem;">
+                            Relaxing group yoga session suitable for all levels.
+                        </p>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-primary" style="width: 100%;">Book Now</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-card" onclick="selectService('facial')" style="cursor: pointer;">
+                    <img src="https://via.placeholder.com/300x200/e83e8c/ffffff?text=Facial" alt="Rejuvenating Facial" class="service-image">
+                    <div class="service-content">
+                        <div class="service-title">Rejuvenating Facial</div>
+                        <div class="service-price">₦19,500</div>
+                        <div class="service-duration">90 minutes</div>
+                        <p style="color: #6c757d; margin: 0.5rem 0; font-size: 0.9rem;">
+                            Deep cleansing facial with moisturizing treatment.
+                        </p>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-primary" style="width: 100%;">Book Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Booking Section -->
+        <section class="card" style="margin-top: 3rem; text-align: center; background: linear-gradient(135deg, #222, #333);">
+            <h3>Quick Booking</h3>
+            <p style="color: #6c757d; margin-bottom: 2rem;">
+                Already know what you want? Jump straight to booking your preferred service.
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="booking.html?service=massage" class="btn btn-primary">Book Massage</a>
+                <a href="booking.html?service=training" class="btn btn-success">Book Training</a>
+                <a href="booking.html?service=facial" class="btn btn-secondary">Book Facial</a>
+                <a href="services.html" class="btn btn-secondary">View All Services</a>
+            </div>
+        </section>
+
+        <!-- Contact Info -->
+        <section style="text-align: center; margin-top: 3rem; padding: 2rem; border-top: 1px solid #333;">
+            <h3 style="margin-bottom: 1rem;">Need Help?</h3>
+            <p style="color: #6c757d; margin-bottom: 1rem;">
+                Our friendly staff is here to help you choose the perfect service.
+            </p>
+            <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;">
+                <div>
+                    <strong>Phone:</strong> (555) 123-4567
+                </div>
+                <div>
+                    <strong>Email:</strong> book@wellnessspa.com
+                </div>
+                <div>
+                    <strong>Hours:</strong> Mon-Sat 9AM-8PM, Sun 10AM-6PM
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function selectCategory(category) {
+            // Navigate to services page with category filter
+            window.location.href = `services.html?category=${category}`;
+        }
+
+        function selectService(serviceId) {
+            // Navigate to booking page with pre-selected service
+            window.location.href = `booking.html?service=${serviceId}`;
+        }
+        
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

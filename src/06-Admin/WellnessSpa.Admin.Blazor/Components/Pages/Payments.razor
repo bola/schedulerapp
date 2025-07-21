@@ -1,0 +1,616 @@
+@page "/payments"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@using WellnessSpa.Admin.Blazor.Services
+@using WellnessSpa.Business.DTOs
+@inject PaymentService PaymentService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Payments - Wellness Spa Admin</PageTitle>
+
+<div class="payments-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1>Payment Management</h1>
+            <p class="page-description">Track payments, process refunds, and manage financial transactions</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" @onclick="OpenProcessPaymentModal">
+                <span class="btn-icon">💳</span>
+                Process Payment
+            </button>
+            <button class="btn btn-secondary" @onclick="OpenReportsView">
+                <span class="btn-icon">📊</span>
+                Financial Reports
+            </button>
+        </div>
+    </div>
+
+    <!-- Financial Overview -->
+    <div class="financial-overview">
+        <div class="overview-card revenue">
+            <div class="card-header">
+                <h3>Revenue Overview</h3>
+                <span class="period-selector">Today</span>
+            </div>
+            <div class="revenue-stats">
+                <div class="main-stat">
+                    <div class="stat-amount">₦@todaysRevenue.ToString("N0")</div>
+                    <div class="stat-label">Today's Revenue</div>
+                    <div class="stat-change positive">+12% vs yesterday</div>
+                </div>
+                <div class="sub-stats">
+                    <div class="sub-stat">
+                        <span class="sub-amount">₦@monthlyRevenue.ToString("N0")</span>
+                        <span class="sub-label">This Month</span>
+                    </div>
+                    <div class="sub-stat">
+                        <span class="sub-amount">₦@yearlyRevenue.ToString("N0")</span>
+                        <span class="sub-label">This Year</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overview-card payments">
+            <div class="card-header">
+                <h3>Payment Statistics</h3>
+            </div>
+            <div class="payment-stats">
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-icon completed">✅</div>
+                        <div class="stat-details">
+                            <div class="stat-number">@completedPayments</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon pending">⏳</div>
+                        <div class="stat-details">
+                            <div class="stat-number">@pendingPayments</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-icon refunded">🔄</div>
+                        <div class="stat-details">
+                            <div class="stat-number">@refundedPayments</div>
+                            <div class="stat-label">Refunded</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon failed">❌</div>
+                        <div class="stat-details">
+                            <div class="stat-number">@failedPayments</div>
+                            <div class="stat-label">Failed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overview-card methods">
+            <div class="card-header">
+                <h3>Payment Methods</h3>
+            </div>
+            <div class="methods-breakdown">
+                @foreach (var method in paymentMethods)
+                {
+                    <div class="method-item">
+                        <div class="method-info">
+                            <span class="method-icon">@method.Icon</span>
+                            <span class="method-name">@method.Name</span>
+                        </div>
+                        <div class="method-stats">
+                            <div class="method-amount">₦@method.Amount.ToString("N0")</div>
+                            <div class="method-percentage">@method.Percentage%</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-section">
+        <div class="section-title">Quick Actions</div>
+        <div class="actions-grid">
+            <button class="action-card" @onclick="ProcessQuickPayment">
+                <div class="action-icon">💳</div>
+                <div class="action-text">Quick Payment</div>
+            </button>
+            <button class="action-card" @onclick="ProcessRefund">
+                <div class="action-icon">🔄</div>
+                <div class="action-text">Process Refund</div>
+            </button>
+            <button class="action-card" @onclick="ViewOutstanding">
+                <div class="action-icon">⚠️</div>
+                <div class="action-text">Outstanding Bills</div>
+            </button>
+            <button class="action-card" @onclick="ExportFinancial">
+                <div class="action-icon">📥</div>
+                <div class="action-text">Export Report</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search by client, amount, or reference..." 
+                   @bind="searchQuery" @oninput="OnSearchChanged" />
+        </div>
+        <div class="filter-group">
+            <select class="filter-select" @bind="selectedStatus">
+                <option value="">All Statuses</option>
+                <option value="Completed">Completed</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+                <option value="Refunded">Refunded</option>
+            </select>
+            <select class="filter-select" @bind="selectedMethod">
+                <option value="">All Methods</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="Transfer">Bank Transfer</option>
+                <option value="Mobile">Mobile Money</option>
+            </select>
+            <select class="filter-select" @bind="selectedDateRange">
+                <option value="Today">Today</option>
+                <option value="Yesterday">Yesterday</option>
+                <option value="ThisWeek">This Week</option>
+                <option value="ThisMonth">This Month</option>
+                <option value="LastMonth">Last Month</option>
+                <option value="All">All Time</option>
+            </select>
+            <button class="btn btn-secondary" @onclick="ResetFilters">
+                <span class="btn-icon">🔄</span>
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="payments-table-container">
+        <div class="table-header">
+            <h3>Payment Transactions</h3>
+            <div class="table-controls">
+                <span class="results-count">@filteredPayments.Count transactions found</span>
+                <div class="table-actions">
+                    <button class="btn btn-outline" @onclick="ExportPayments">
+                        <span class="btn-icon">📥</span>
+                        Export
+                    </button>
+                    <button class="btn btn-outline" @onclick="RefreshPayments">
+                        <span class="btn-icon">🔄</span>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="payments-table">
+                <thead>
+                    <tr>
+                        <th>Transaction</th>
+                        <th>Client</th>
+                        <th>Service</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var payment in paginatedPayments)
+                    {
+                        <tr class="payment-row @GetPaymentStatusClass(payment.Status)">
+                            <td>
+                                <div class="transaction-info">
+                                    <div class="transaction-id">#@payment.TransactionId</div>
+                                    <div class="reference-number">@payment.ReferenceNumber</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="client-info">
+                                    <div class="client-avatar">
+                                        @GetClientInitials(payment.ClientName)
+                                    </div>
+                                    <div class="client-details">
+                                        <div class="client-name">@payment.ClientName</div>
+                                        <div class="client-email">@payment.ClientEmail</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="service-info">
+                                    <div class="service-name">@payment.ServiceName</div>
+                                    <div class="booking-reference">Booking #@payment.BookingId</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="amount-info">
+                                    <div class="amount-main">₦@payment.Amount.ToString("N0")</div>
+                                    @if (payment.DiscountAmount > 0)
+                                    {
+                                        <div class="amount-discount">-₦@payment.DiscountAmount.ToString("N0") discount</div>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <div class="method-display">
+                                    <span class="method-icon">@GetPaymentMethodIcon(payment.PaymentMethod)</span>
+                                    <span class="method-text">@payment.PaymentMethod</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge @GetPaymentStatusClass(payment.Status)">
+                                    @payment.Status
+                                </span>
+                            </td>
+                            <td>
+                                <div class="date-info">
+                                    <div class="date-text">@payment.PaymentDate.ToString("MMM dd, yyyy")</div>
+                                    <div class="time-text">@payment.PaymentDate.ToString("hh:mm tt")</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-outline" @onclick="() => ViewPayment(payment)">
+                                        <span class="btn-icon">👁️</span>
+                                        View
+                                    </button>
+                                    @if (payment.Status == "Completed" && !payment.IsRefunded)
+                                    {
+                                        <button class="btn btn-sm btn-outline" @onclick="() => ProcessPaymentRefund(payment)">
+                                            <span class="btn-icon">🔄</span>
+                                            Refund
+                                        </button>
+                                    }
+                                    @if (payment.Status == "Failed")
+                                    {
+                                        <button class="btn btn-sm btn-primary" @onclick="() => RetryPayment(payment)">
+                                            <span class="btn-icon">🔄</span>
+                                            Retry
+                                        </button>
+                                    }
+                                    <button class="btn btn-sm btn-outline" @onclick="() => SendReceipt(payment)">
+                                        <span class="btn-icon">📧</span>
+                                        Receipt
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing @((currentPage - 1) * pageSize + 1) to @Math.Min(currentPage * pageSize, filteredPayments.Count) of @filteredPayments.Count payments
+            </div>
+            <div class="pagination-controls">
+                <button class="btn btn-pagination" @onclick="PreviousPage" disabled="@(currentPage == 1)">
+                    ← Previous
+                </button>
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <button class="btn btn-pagination @(i == currentPage ? "active" : "")" @onclick="() => GoToPage(i)">
+                        @i
+                    </button>
+                }
+                <button class="btn btn-pagination" @onclick="NextPage" disabled="@(currentPage == totalPages)">
+                    Next →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-overlay">
+            <div class="loading-spinner">Loading payments...</div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<PaymentDto> payments = new();
+    private List<PaymentDto> filteredPayments = new();
+    private List<PaymentDto> paginatedPayments = new();
+    private List<PaymentMethodStat> paymentMethods = new();
+    private bool isLoading = true;
+    private string searchQuery = "";
+    private string selectedStatus = "";
+    private string selectedMethod = "";
+    private string selectedDateRange = "Today";
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+
+    // Financial Stats
+    private decimal todaysRevenue = 0;
+    private decimal monthlyRevenue = 0;
+    private decimal yearlyRevenue = 0;
+    private int completedPayments = 0;
+    private int pendingPayments = 0;
+    private int refundedPayments = 0;
+    private int failedPayments = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPayments();
+        LoadPaymentMethods();
+    }
+
+    private async Task LoadPayments()
+    {
+        try
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            // Try to load real data
+            payments = await PaymentService.GetPaymentsAsync();
+            
+            if (payments.Any())
+            {
+                // Real data loaded
+                UpdateFinancialStats();
+                ApplyFilters();
+            }
+            else
+            {
+                // Load demo data
+                LoadDemoData();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading payments: {ex.Message}");
+            LoadDemoData();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void LoadDemoData()
+    {
+        var today = DateTime.Today;
+        payments = new List<PaymentDto>
+        {
+            new() { PaymentId = 1, TransactionId = "TXN001", ReferenceNumber = "REF-2024-001", ClientName = "Sarah Johnson", ClientEmail = "sarah@email.com", ServiceName = "Relaxation Massage", BookingId = 101, Amount = 75000, DiscountAmount = 0, PaymentMethod = "Card", Status = "Completed", PaymentDate = today.AddHours(-2), IsRefunded = false },
+            new() { PaymentId = 2, TransactionId = "TXN002", ReferenceNumber = "REF-2024-002", ClientName = "Michael Brown", ClientEmail = "michael@email.com", ServiceName = "Facial Treatment", BookingId = 102, Amount = 65000, DiscountAmount = 5000, PaymentMethod = "Cash", Status = "Completed", PaymentDate = today.AddHours(-4), IsRefunded = false },
+            new() { PaymentId = 3, TransactionId = "TXN003", ReferenceNumber = "REF-2024-003", ClientName = "Lisa Chen", ClientEmail = "lisa@email.com", ServiceName = "Deep Tissue Massage", BookingId = 103, Amount = 95000, DiscountAmount = 0, PaymentMethod = "Transfer", Status = "Pending", PaymentDate = today.AddHours(-1), IsRefunded = false },
+            new() { PaymentId = 4, TransactionId = "TXN004", ReferenceNumber = "REF-2024-004", ClientName = "David Wilson", ClientEmail = "david@email.com", ServiceName = "Hot Stone Massage", BookingId = 104, Amount = 110000, DiscountAmount = 10000, PaymentMethod = "Card", Status = "Failed", PaymentDate = today.AddHours(-6), IsRefunded = false },
+            new() { PaymentId = 5, TransactionId = "TXN005", ReferenceNumber = "REF-2024-005", ClientName = "Emma Davis", ClientEmail = "emma@email.com", ServiceName = "Manicure & Pedicure", BookingId = 105, Amount = 45000, DiscountAmount = 0, PaymentMethod = "Mobile", Status = "Completed", PaymentDate = today.AddHours(-3), IsRefunded = false },
+            new() { PaymentId = 6, TransactionId = "TXN006", ReferenceNumber = "REF-2024-006", ClientName = "James Miller", ClientEmail = "james@email.com", ServiceName = "Aromatherapy Session", BookingId = 106, Amount = 85000, DiscountAmount = 0, PaymentMethod = "Card", Status = "Refunded", PaymentDate = today.AddDays(-1), IsRefunded = true },
+            new() { PaymentId = 7, TransactionId = "TXN007", ReferenceNumber = "REF-2024-007", ClientName = "Maria Garcia", ClientEmail = "maria@email.com", ServiceName = "Body Wrap", BookingId = 107, Amount = 120000, DiscountAmount = 15000, PaymentMethod = "Cash", Status = "Completed", PaymentDate = today.AddHours(-5), IsRefunded = false },
+            new() { PaymentId = 8, TransactionId = "TXN008", ReferenceNumber = "REF-2024-008", ClientName = "Robert Taylor", ClientEmail = "robert@email.com", ServiceName = "Eyebrow Threading", BookingId = 108, Amount = 25000, DiscountAmount = 0, PaymentMethod = "Transfer", Status = "Completed", PaymentDate = today.AddHours(-7), IsRefunded = false }
+        };
+        
+        UpdateFinancialStats();
+        ApplyFilters();
+    }
+
+    private void LoadPaymentMethods()
+    {
+        var totalAmount = payments.Where(p => p.Status == "Completed").Sum(p => p.Amount);
+        
+        paymentMethods = new List<PaymentMethodStat>
+        {
+            new() { Name = "Card", Icon = "💳", Amount = payments.Where(p => p.PaymentMethod == "Card" && p.Status == "Completed").Sum(p => p.Amount), Percentage = 45 },
+            new() { Name = "Cash", Icon = "💵", Amount = payments.Where(p => p.PaymentMethod == "Cash" && p.Status == "Completed").Sum(p => p.Amount), Percentage = 30 },
+            new() { Name = "Transfer", Icon = "🏦", Amount = payments.Where(p => p.PaymentMethod == "Transfer" && p.Status == "Completed").Sum(p => p.Amount), Percentage = 20 },
+            new() { Name = "Mobile Money", Icon = "📱", Amount = payments.Where(p => p.PaymentMethod == "Mobile" && p.Status == "Completed").Sum(p => p.Amount), Percentage = 5 }
+        };
+    }
+
+    private void UpdateFinancialStats()
+    {
+        var today = DateTime.Today;
+        var completedToday = payments.Where(p => p.Status == "Completed" && p.PaymentDate.Date == today);
+        
+        todaysRevenue = completedToday.Sum(p => p.Amount);
+        monthlyRevenue = payments.Where(p => p.Status == "Completed" && p.PaymentDate.Month == today.Month).Sum(p => p.Amount);
+        yearlyRevenue = payments.Where(p => p.Status == "Completed" && p.PaymentDate.Year == today.Year).Sum(p => p.Amount);
+        
+        completedPayments = payments.Count(p => p.Status == "Completed");
+        pendingPayments = payments.Count(p => p.Status == "Pending");
+        refundedPayments = payments.Count(p => p.Status == "Refunded");
+        failedPayments = payments.Count(p => p.Status == "Failed");
+    }
+
+    private void ApplyFilters()
+    {
+        filteredPayments = payments.Where(p => 
+            (string.IsNullOrEmpty(searchQuery) || 
+             p.ClientName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             p.TransactionId.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             p.ReferenceNumber.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+             p.Amount.ToString().Contains(searchQuery)) &&
+            (string.IsNullOrEmpty(selectedStatus) || p.Status == selectedStatus) &&
+            (string.IsNullOrEmpty(selectedMethod) || p.PaymentMethod == selectedMethod) &&
+            FilterByDateRange(p.PaymentDate)
+        ).ToList();
+
+        // Apply sorting by date (newest first)
+        filteredPayments = filteredPayments.OrderByDescending(p => p.PaymentDate).ToList();
+
+        totalPages = (int)Math.Ceiling((double)filteredPayments.Count / pageSize);
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private bool FilterByDateRange(DateTime paymentDate)
+    {
+        var today = DateTime.Today;
+        return selectedDateRange switch
+        {
+            "Today" => paymentDate.Date == today,
+            "Yesterday" => paymentDate.Date == today.AddDays(-1),
+            "ThisWeek" => paymentDate >= today.AddDays(-7),
+            "ThisMonth" => paymentDate.Month == today.Month && paymentDate.Year == today.Year,
+            "LastMonth" => paymentDate.Month == today.AddMonths(-1).Month && paymentDate.Year == today.AddMonths(-1).Year,
+            "All" => true,
+            _ => true
+        };
+    }
+
+    private void UpdatePagination()
+    {
+        var startIndex = (currentPage - 1) * pageSize;
+        paginatedPayments = filteredPayments.Skip(startIndex).Take(pageSize).ToList();
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? "";
+        ApplyFilters();
+    }
+
+    private void ResetFilters()
+    {
+        searchQuery = "";
+        selectedStatus = "";
+        selectedMethod = "";
+        selectedDateRange = "Today";
+        ApplyFilters();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagination();
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagination();
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        currentPage = page;
+        UpdatePagination();
+    }
+
+    private string GetPaymentStatusClass(string status)
+    {
+        return status.ToLower() switch
+        {
+            "completed" => "status-completed",
+            "pending" => "status-pending",
+            "failed" => "status-failed",
+            "refunded" => "status-refunded",
+            _ => "status-default"
+        };
+    }
+
+    private string GetPaymentMethodIcon(string method)
+    {
+        return method.ToLower() switch
+        {
+            "card" => "💳",
+            "cash" => "💵",
+            "transfer" => "🏦",
+            "mobile" => "📱",
+            _ => "💳"
+        };
+    }
+
+    private string GetClientInitials(string clientName)
+    {
+        var parts = clientName.Split(' ');
+        if (parts.Length >= 2)
+            return $"{parts[0][0]}{parts[1][0]}";
+        return clientName.Length > 0 ? clientName[0].ToString() : "?";
+    }
+
+    private async Task OpenProcessPaymentModal()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Process Payment modal will be implemented soon!");
+    }
+
+    private async Task OpenReportsView()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Financial Reports view will be implemented soon!");
+    }
+
+    private async Task ProcessQuickPayment()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Quick Payment processing will be implemented soon!");
+    }
+
+    private async Task ProcessRefund()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Refund processing will be implemented soon!");
+    }
+
+    private async Task ViewOutstanding()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Outstanding Bills view will be implemented soon!");
+    }
+
+    private async Task ExportFinancial()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Financial export will be implemented soon!");
+    }
+
+    private async Task ViewPayment(PaymentDto payment)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"View payment details for {payment.TransactionId}");
+    }
+
+    private async Task ProcessPaymentRefund(PaymentDto payment)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Process refund for {payment.TransactionId}");
+    }
+
+    private async Task RetryPayment(PaymentDto payment)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Retry payment for {payment.TransactionId}");
+    }
+
+    private async Task SendReceipt(PaymentDto payment)
+    {
+        await JSRuntime.InvokeVoidAsync("alert", $"Send receipt for {payment.TransactionId}");
+    }
+
+    private async Task ExportPayments()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Export payments functionality will be implemented soon!");
+    }
+
+    private async Task RefreshPayments()
+    {
+        await LoadPayments();
+    }
+
+    public class PaymentMethodStat
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Icon { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public int Percentage { get; set; }
+    }
+}
