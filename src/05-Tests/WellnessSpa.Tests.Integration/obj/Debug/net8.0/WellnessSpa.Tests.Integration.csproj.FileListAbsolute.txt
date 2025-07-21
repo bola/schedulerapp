@@ -1,8 +1,0 @@
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Integration/bin/Debug/net8.0/CoverletSourceRootsMapping_WellnessSpa.Tests.Integration
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Integration/obj/Debug/net8.0/WellnessSpa.Tests.Integration.csproj.AssemblyReference.cache
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Integration/obj/Debug/net8.0/MvcTestingAppManifest.json
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Integration/obj/Debug/net8.0/WellnessSpa.Tests.Integration.GeneratedMSBuildEditorConfig.editorconfig
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Integration/obj/Debug/net8.0/WellnessSpa.Tests.Integration.AssemblyInfoInputs.cache
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Integration/obj/Debug/net8.0/WellnessSpa.Tests.Integration.AssemblyInfo.cs
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Integration/obj/Debug/net8.0/WellnessSpa.Tests.Integration.csproj.CoreCompileInputs.cache
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Integration/obj/Debug/net8.0/WellnessSpa.Tests.Integration.sourcelink.json

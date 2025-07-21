@@ -1,7 +1,0 @@
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Unit/bin/Debug/net8.0/CoverletSourceRootsMapping_WellnessSpa.Tests.Unit
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Unit/obj/Debug/net8.0/WellnessSpa.Tests.Unit.csproj.AssemblyReference.cache
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Unit/obj/Debug/net8.0/WellnessSpa.Tests.Unit.GeneratedMSBuildEditorConfig.editorconfig
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Unit/obj/Debug/net8.0/WellnessSpa.Tests.Unit.AssemblyInfoInputs.cache
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Unit/obj/Debug/net8.0/WellnessSpa.Tests.Unit.AssemblyInfo.cs
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Unit/obj/Debug/net8.0/WellnessSpa.Tests.Unit.csproj.CoreCompileInputs.cache
-/mnt/c/sandbox/schedulerapp/src/05-Tests/WellnessSpa.Tests.Unit/obj/Debug/net8.0/WellnessSpa.Tests.Unit.sourcelink.json
