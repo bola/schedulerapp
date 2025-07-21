@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="../build/WellnessSpa.API.Controllers.props" />
-</Project>
