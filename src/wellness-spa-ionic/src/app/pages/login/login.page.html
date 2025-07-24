@@ -1,0 +1,77 @@
+<ion-content class="login-content">
+  <div class="login-container">
+    
+    <!-- Logo/Header Section -->
+    <div class="header-section">
+      <ion-icon name="flower-outline" class="logo-icon"></ion-icon>
+      <h1>Wellness Spa</h1>
+      <p>Welcome back! Please sign in to continue.</p>
+    </div>
+
+    <!-- Login Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="login-form">
+      
+      <!-- Email Input -->
+      <ion-item class="input-item">
+        <ion-label position="stacked">Email</ion-label>
+        <ion-input 
+          type="email" 
+          formControlName="email"
+          placeholder="Enter your email"
+          [class.invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+        </ion-input>
+      </ion-item>
+      
+      <!-- Email Errors -->
+      <div class="error-message" *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+        <span *ngIf="loginForm.get('email')?.errors?.['required']">Email is required</span>
+        <span *ngIf="loginForm.get('email')?.errors?.['email']">Please enter a valid email</span>
+      </div>
+
+      <!-- Password Input -->
+      <ion-item class="input-item">
+        <ion-label position="stacked">Password</ion-label>
+        <ion-input 
+          [type]="showPassword ? 'text' : 'password'" 
+          formControlName="password"
+          placeholder="Enter your password"
+          [class.invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+        </ion-input>
+        <ion-button 
+          slot="end" 
+          fill="clear" 
+          (click)="togglePasswordVisibility()"
+          class="password-toggle">
+          <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </ion-button>
+      </ion-item>
+      
+      <!-- Password Errors -->
+      <div class="error-message" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+        <span *ngIf="loginForm.get('password')?.errors?.['required']">Password is required</span>
+      </div>
+
+      <!-- Login Error -->
+      <div class="error-message login-error" *ngIf="loginError">
+        {{ loginError }}
+      </div>
+
+      <!-- Login Button -->
+      <ion-button 
+        type="submit" 
+        expand="block" 
+        class="login-button"
+        [disabled]="loginForm.invalid || isLoading">
+        <ion-spinner name="circular" *ngIf="isLoading"></ion-spinner>
+        <span *ngIf="!isLoading">Sign In</span>
+      </ion-button>
+
+    </form>
+
+    <!-- Footer Links -->
+    <div class="footer-links">
+      <ion-button fill="clear" size="small">Forgot Password?</ion-button>
+    </div>
+
+  </div>
+</ion-content>

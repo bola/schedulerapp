@@ -1,0 +1,126 @@
+<app-main-layout>
+  <div class="dashboard-content">
+  <!-- Welcome Header -->
+  <div class="welcome-section">
+    <div class="welcome-text">
+      <h2>Welcome back, {{ userDisplayName }}!</h2>
+      <p>{{ todayDate | date:'fullDate' }}</p>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-section">
+    <h3>Today's Overview</h3>
+    <div class="kpi-grid">
+      <ion-card class="kpi-card appointments">
+        <ion-card-content>
+          <div class="kpi-icon">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="kpi-content">
+            <h4>{{ todaysAppointments }}</h4>
+            <p>Today's Appointments</p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="kpi-card revenue">
+        <ion-card-content>
+          <div class="kpi-icon">
+            <ion-icon name="cash-outline"></ion-icon>
+          </div>
+          <div class="kpi-content">
+            <h4>${{ todaysRevenue | number:'1.0-0' }}</h4>
+            <p>Today's Revenue</p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="kpi-card clients">
+        <ion-card-content>
+          <div class="kpi-icon">
+            <ion-icon name="people-outline"></ion-icon>
+          </div>
+          <div class="kpi-content">
+            <h4>{{ totalClients }}</h4>
+            <p>Total Clients</p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="kpi-card booking-rate">
+        <ion-card-content>
+          <div class="kpi-icon">
+            <ion-icon name="trending-up-outline"></ion-icon>
+          </div>
+          <div class="kpi-content">
+            <h4>{{ bookingRate }}%</h4>
+            <p>Booking Rate</p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions-section">
+    <h3>Quick Actions</h3>
+    <div class="action-buttons">
+      <ion-button expand="block" fill="outline" class="action-btn" (click)="navigateToBookings()">
+        <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+        New Appointment
+      </ion-button>
+      
+      <ion-button expand="block" fill="outline" class="action-btn" (click)="navigateToClients()">
+        <ion-icon name="person-add-outline" slot="start"></ion-icon>
+        Add Client
+      </ion-button>
+      
+      <ion-button expand="block" fill="outline" class="action-btn" (click)="navigateToServices()">
+        <ion-icon name="flower-outline" slot="start"></ion-icon>
+        View Services
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="activity-section">
+    <h3>Recent Activity</h3>
+    <ion-card class="activity-card">
+      <ion-list>
+        <ion-item *ngFor="let activity of recentActivities" lines="inset">
+          <ion-icon [name]="activity.icon" slot="start" [color]="activity.color"></ion-icon>
+          <ion-label>
+            <h3>{{ activity.title }}</h3>
+            <p>{{ activity.description }}</p>
+            <p class="activity-time">{{ activity.timestamp | date:'short' }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-card>
+  </div>
+
+  <!-- Monthly Stats Preview -->
+  <div class="stats-section">
+    <h3>This Month</h3>
+    <ion-card class="stats-card">
+      <ion-card-content>
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-label">Appointments</span>
+            <span class="stat-value">{{ monthlyAppointments }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Revenue</span>
+            <span class="stat-value">${{ monthlyRevenue | number:'1.0-0' }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">New Clients</span>
+            <span class="stat-value">{{ newClientsThisMonth }}</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+  </div>
+</app-main-layout>

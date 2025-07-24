@@ -18,12 +18,14 @@ namespace WellnessSpa.API.Controllers.Controllers
     public class AuthController : BaseController
     {
         private readonly IUserRepository _userRepository;
+        private readonly ITenantRepository _tenantRepository;
         private readonly IConfiguration _configuration;
 
-        public AuthController(IUserRepository userRepository, IConfiguration configuration, ITenantContext tenantContext)
+        public AuthController(IUserRepository userRepository, ITenantRepository tenantRepository, IConfiguration configuration, ITenantContext tenantContext)
             : base(tenantContext)
         {
             _userRepository = userRepository;
+            _tenantRepository = tenantRepository;
             _configuration = configuration;
         }
 
@@ -32,8 +34,47 @@ namespace WellnessSpa.API.Controllers.Controllers
         {
             try
             {
-                // Default to tenant 1 for now
-                var user = await _userRepository.GetByEmailAsync(1, request.Email);
+                // Extract tenant information from multiple sources
+                var tenantSubdomain = Request.Headers["X-Tenant-Subdomain"].FirstOrDefault();
+                var tenantIdHeader = Request.Headers["X-Tenant-Id"].FirstOrDefault();
+                var clientHost = Request.Headers["X-Client-Host"].FirstOrDefault();
+                var requestTenantDomain = request.TenantDomain;
+                
+                Tenant? tenant = null;
+                
+                // Priority 1: Tenant domain from request body (for initial login)
+                if (!string.IsNullOrEmpty(requestTenantDomain))
+                {
+                    tenant = await _tenantRepository.GetByDomainAsync(requestTenantDomain);
+                }
+                // Priority 2: Tenant subdomain from headers (for subsequent API calls)
+                else if (!string.IsNullOrEmpty(tenantSubdomain))
+                {
+                    tenant = await _tenantRepository.GetByDomainAsync(tenantSubdomain);
+                }
+                // Priority 3: Extract from client host header
+                else if (!string.IsNullOrEmpty(clientHost))
+                {
+                    var extractedSubdomain = ExtractSubdomain(clientHost);
+                    if (!string.IsNullOrEmpty(extractedSubdomain) && !extractedSubdomain.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+                    {
+                        tenant = await _tenantRepository.GetByDomainAsync(extractedSubdomain);
+                    }
+                    else
+                    {
+                        // For localhost, use default tenant
+                        tenant = new Tenant { TenantId = 1, Domain = "localhost", Name = "Development Tenant" };
+                    }
+                }
+             
+
+                if (tenant == null)
+                {
+                    return BadRequest(ApiResult<LoginResponse>.ErrorResult("Invalid tenant domain. Please ensure you're accessing the correct subdomain."));
+                }
+
+                // Get user for the specific tenant
+                var user = await _userRepository.GetByEmailAsync(tenant.TenantId, request.Email);
                 if (user == null || !VerifyPassword(request.Password, user.PasswordHash))
                 {
                     return BadRequest(ApiResult<LoginResponse>.ErrorResult("Invalid email or password"));
@@ -59,7 +100,9 @@ namespace WellnessSpa.API.Controllers.Controllers
                         LastName = user.Profile?.LastName ?? "",
                         Role = user.Role.ToString(),
                         TenantId = user.TenantId
-                    }
+                    },
+                    TenantId = tenant.TenantId.ToString(),
+                    TenantSubdomain = tenant.Domain
                 };
 
                 return Success(response, "Login successful");
@@ -266,12 +309,36 @@ namespace WellnessSpa.API.Controllers.Controllers
                 return Error<UserInfo>(ex.Message);
             }
         }
+
+        private string ExtractSubdomain(string host)
+        {
+            if (string.IsNullOrEmpty(host))
+                return "";
+
+            // Remove port if present (e.g., "localhost:5001" -> "localhost")
+            var hostWithoutPort = host.Split(':')[0];
+
+            // For development, if it's localhost, return empty string to use fallback
+            if (hostWithoutPort.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+                return "";
+
+            // For production domains like "myspa.wellnessspa.app", extract "myspa"
+            var parts = hostWithoutPort.Split('.');
+            if (parts.Length > 2)
+            {
+                return parts[0]; // Return the first part as subdomain
+            }
+
+            // If no subdomain detected, return the full host
+            return hostWithoutPort;
+        }
     }
 
     public class LoginRequest
     {
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
+        public string? TenantDomain { get; set; }  // Optional: client can specify tenant domain
     }
 
     public class RegisterRequest
@@ -288,6 +355,8 @@ namespace WellnessSpa.API.Controllers.Controllers
     {
         public string Token { get; set; } = string.Empty;
         public UserInfo User { get; set; } = new();
+        public string TenantId { get; set; } = string.Empty;
+        public string TenantSubdomain { get; set; } = string.Empty;
     }
 
     public class UserInfo

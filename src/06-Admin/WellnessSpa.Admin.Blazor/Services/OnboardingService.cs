@@ -5,21 +5,16 @@ namespace WellnessSpa.Admin.Blazor.Services;
 
 public class SubdomainCheckResponse
 {
-   
     public bool sucess { get; set; }
     public string? message { get; set; }
-
-    public data data { get; set; }
+    public SubdomainCheckData data { get; set; } = new();
 }
 
-public class data
+public class SubdomainCheckData
 {
     public string subdomain { get; set; } = string.Empty;
     public bool available { get; set; }
-
     public string? reason { get; set; }
-
-
 }
 
 public class OnboardingResponse

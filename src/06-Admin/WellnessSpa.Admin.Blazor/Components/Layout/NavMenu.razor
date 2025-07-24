@@ -5,13 +5,13 @@
             <span class="nav-text">Dashboard</span>
         </NavLink>
 
-        <div class="nav-dropdown">
-            <button class="dropdown-toggle">
+        <div class="nav-dropdown @(activeDropdown == 0 ? "active" : "")">
+            <button class="dropdown-toggle" @onclick="() => ToggleDropdown(0)">
                 <span class="nav-icon">👥</span>
                 <span class="nav-text">Management</span>
                 <span class="dropdown-arrow">▼</span>
             </button>
-            <div class="dropdown-menu">
+            <div class="dropdown-menu @(activeDropdown == 0 ? "show" : "")">
                 <NavLink class="dropdown-link" href="/clients">
                     <span class="nav-icon">👥</span>
                     <span class="nav-text">Clients</span>
@@ -35,13 +35,13 @@
             </div>
         </div>
 
-        <div class="nav-dropdown">
-            <button class="dropdown-toggle">
+        <div class="nav-dropdown @(activeDropdown == 1 ? "active" : "")">
+            <button class="dropdown-toggle" @onclick="() => ToggleDropdown(1)">
                 <span class="nav-icon">💰</span>
                 <span class="nav-text">Business</span>
                 <span class="dropdown-arrow">▼</span>
             </button>
-            <div class="dropdown-menu">
+            <div class="dropdown-menu @(activeDropdown == 1 ? "show" : "")">
                 <NavLink class="dropdown-link" href="/payments">
                     <span class="nav-icon">💰</span>
                     <span class="nav-text">Payments</span>
@@ -67,4 +67,162 @@
         </NavLink>
     </div>
 </nav>
+
+@code {
+    private int activeDropdown = -1;
+
+    private void ToggleDropdown(int dropdownIndex)
+    {
+        Console.WriteLine($"ToggleDropdown called with index: {dropdownIndex}, current active: {activeDropdown}");
+        
+        if (activeDropdown == dropdownIndex)
+        {
+            activeDropdown = -1; // Close if already open
+            Console.WriteLine("Closing dropdown");
+        }
+        else
+        {
+            activeDropdown = dropdownIndex; // Open the clicked dropdown
+            Console.WriteLine($"Opening dropdown {dropdownIndex}");
+        }
+        
+        StateHasChanged(); // Force re-render
+    }
+}
+
+<style>
+    /* Dropdown Menu Styles */
+    .nav-dropdown {
+        position: relative;
+        display: inline-block;
+    }
+
+    .dropdown-toggle {
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .dropdown-toggle:hover {
+        background: rgba(255, 20, 147, 0.1);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .dropdown-arrow {
+        margin-left: 0.5rem;
+        font-size: 0.7rem;
+        transition: transform 0.3s ease;
+    }
+
+    .nav-dropdown.active .dropdown-arrow {
+        transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+        border: 1px solid #333;
+        border-radius: 8px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        min-width: 200px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        overflow: hidden;
+    }
+
+    .dropdown-menu.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        display: block !important;
+    }
+
+    .dropdown-link {
+        display: flex !important;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        color: rgba(255, 255, 255, 0.8) !important;
+        text-decoration: none !important;
+        transition: all 0.3s ease;
+        border: none;
+        background: transparent;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .dropdown-link:hover {
+        background: rgba(255, 20, 147, 0.2) !important;
+        color: #ffffff !important;
+        text-decoration: none !important;
+        transform: translateX(4px);
+    }
+
+    .dropdown-link .nav-icon {
+        margin-right: 0.75rem;
+        font-size: 1rem;
+        width: 18px;
+        text-align: center;
+    }
+
+    /* Top Navigation Styles */
+    .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .nav-main {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.8) !important;
+        text-decoration: none !important;
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .nav-link:hover {
+        background: rgba(255, 20, 147, 0.1);
+        color: #ffffff !important;
+        text-decoration: none !important;
+        transform: translateY(-1px);
+    }
+
+    .nav-link.active {
+        background: linear-gradient(135deg, #ff1493, #ff6b9d);
+        color: #ffffff !important;
+        box-shadow: 0 2px 10px rgba(255, 20, 147, 0.3);
+    }
+
+    .nav-icon {
+        margin-right: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .nav-text {
+        font-size: 0.9rem;
+    }
+</style>
 

@@ -1,60 +1,57 @@
 using System.Security.Claims;
-using System.Text.Json;
 using Microsoft.AspNetCore.Components.Authorization;
-using Blazored.LocalStorage;
 
 namespace WellnessSpa.Admin.Blazor.Services;
 
 public class CustomAuthenticationStateProvider : AuthenticationStateProvider
 {
-    private readonly ILocalStorageService _localStorage;
+    private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly ILogger<CustomAuthenticationStateProvider> _logger;
     private readonly ClaimsPrincipal _anonymous = new(new ClaimsIdentity());
 
-    public CustomAuthenticationStateProvider(ILocalStorageService localStorage)
+    public CustomAuthenticationStateProvider(IHttpContextAccessor httpContextAccessor, ILogger<CustomAuthenticationStateProvider> logger)
     {
-        _localStorage = localStorage;
+        _httpContextAccessor = httpContextAccessor;
+        _logger = logger;
     }
 
-    public override async Task<AuthenticationState> GetAuthenticationStateAsync()
+    public override Task<AuthenticationState> GetAuthenticationStateAsync()
     {
         try
         {
-            var token = await _localStorage.GetItemAsync<string>("auth_token");
+            _logger.LogInformation("=== SESSION-BASED AUTHENTICATION CHECK ===");
             
-            if (string.IsNullOrEmpty(token))
-                return new AuthenticationState(_anonymous);
-
-            var userInfo = await _localStorage.GetItemAsync<UserInfo>("user_info");
-            
-            if (userInfo == null)
-                return new AuthenticationState(_anonymous);
-
-            var claims = new List<Claim>
+            var httpContext = _httpContextAccessor.HttpContext;
+            if (httpContext?.User?.Identity?.IsAuthenticated == true)
             {
-                new(ClaimTypes.Name, userInfo.Name),
-                new(ClaimTypes.Email, userInfo.Email),
-                new(ClaimTypes.NameIdentifier, userInfo.Id),
-                new(ClaimTypes.Role, userInfo.Role)
-            };
-
-            var identity = new ClaimsIdentity(claims, "jwt");
-            var user = new ClaimsPrincipal(identity);
-
-            return new AuthenticationState(user);
+                _logger.LogInformation("User authenticated via session - User: {UserName}", httpContext.User.Identity.Name);
+                return Task.FromResult(new AuthenticationState(httpContext.User));
+            }
+            
+            _logger.LogInformation("No authenticated session found, returning anonymous");
+            return Task.FromResult(new AuthenticationState(_anonymous));
         }
-        catch
+        catch (Exception ex)
         {
-            return new AuthenticationState(_anonymous);
+            _logger.LogError("Auth check error: {Message}", ex.Message);
+            return Task.FromResult(new AuthenticationState(_anonymous));
         }
     }
 
     public void NotifyUserAuthentication(string token)
     {
+        _logger.LogInformation("=== NOTIFY USER AUTHENTICATION ===");
+        _logger.LogInformation("Token received (length): {TokenLength}", token?.Length ?? 0);
+        
+        // Trigger authentication state change
         NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
+        
+        _logger.LogInformation("Authentication state change notified");
     }
 
     public void NotifyUserLogout()
     {
+        _logger.LogInformation("NotifyUserLogout called");
         var authState = Task.FromResult(new AuthenticationState(_anonymous));
         NotifyAuthenticationStateChanged(authState);
     }

@@ -1,21 +1,35 @@
 ﻿<CascadingAuthenticationState>
     <Router AppAssembly="typeof(Program).Assembly">
         <Found Context="routeData">
-            <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
-                <NotAuthorized>
-                    @if (context.User.Identity?.IsAuthenticated != true)
-                    {
-                        <RedirectToLogin />
-                    }
-                    else
-                    {
-                        <div class="access-denied">
-                            <h3>Access Denied</h3>
-                            <p>You don't have permission to access this resource.</p>
-                        </div>
-                    }
-                </NotAuthorized>
-            </AuthorizeRouteView>
+            @{
+                // Check if this is an anonymous page (login, register)
+                var isAnonymousPage = routeData.PageType?.GetCustomAttributes(typeof(Microsoft.AspNetCore.Authorization.AllowAnonymousAttribute), false).Any() == true;
+            }
+            
+            @if (isAnonymousPage)
+            {
+                <!-- Use regular RouteView for anonymous pages -->
+                <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+            }
+            else
+            {
+                <!-- Use AuthorizeRouteView for protected pages -->
+                <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+                    <NotAuthorized>
+                        @if (context.User.Identity?.IsAuthenticated != true)
+                        {
+                            <RedirectToLogin />
+                        }
+                        else
+                        {
+                            <div class="access-denied">
+                                <h3>Access Denied</h3>
+                                <p>You don't have permission to access this resource.</p>
+                            </div>
+                        }
+                    </NotAuthorized>
+                </AuthorizeRouteView>
+            }
             <FocusOnNavigate RouteData="routeData" Selector="h1" />
         </Found>
         <NotFound>

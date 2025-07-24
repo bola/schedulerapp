@@ -1,16 +1,19 @@
 @page "/login"
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authorization
 @using WellnessSpa.Admin.Blazor.Services
-@inject AuthenticationService AuthService
+@attribute [AllowAnonymous]
+@layout Layout.LoginLayout
+@inject SessionAuthenticationService AuthService
+@inject TenantService TenantService
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IJSRuntime JSRuntime
 
 <PageTitle>Login - Wellness Spa Admin</PageTitle>
 
-<div class="login-container">
-    <div class="login-card">
+<div class="login-card">
         <div class="login-header">
             <h1 class="login-title">Wellness Spa</h1>
             <p class="login-subtitle">Admin Portal</p>
@@ -60,19 +63,9 @@
                 <p>Don't have an account? <a href="/onboarding" style="color: #ff1493;">Create one here</a></p>
             </div>
         </form>
-    </div>
 </div>
 
 <style>
-.login-container {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2d2d2d 100%);
-    padding: 2rem;
-}
-
 .login-card {
     background: rgba(26, 26, 26, 0.95);
     border-radius: 16px;
@@ -248,6 +241,7 @@
     private bool rememberMe = false;
     private bool isLoading = false;
     private string errorMessage = string.Empty;
+    private string? tenantDomain = null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -256,11 +250,19 @@
         {
             Navigation.NavigateTo("/");
         }
+
+        // Extract tenant domain from current URL - now safe during initialization
+        tenantDomain = await TenantService.ExtractTenantDomainFromCurrentUrl();
     }
 
     private async Task LoginAsync()
     {
         if (isLoading) return;
+
+        Console.WriteLine("=== LOGIN FORM SUBMISSION STARTED ===");
+        Console.WriteLine($"Email: {email}");
+        Console.WriteLine($"Password: [PRESENT: {!string.IsNullOrEmpty(password)}]");
+        Console.WriteLine($"Tenant Domain: {tenantDomain}");
 
         isLoading = true;
         errorMessage = string.Empty;
@@ -269,27 +271,51 @@
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
+                Console.WriteLine("LOGIN FAILED: Missing email or password");
                 errorMessage = "Please enter both email and password.";
                 return;
             }
 
-            var response = await AuthService.LoginAsync(email, password);
+            Console.WriteLine("Calling AuthService.LoginAsync...");
+            var response = await AuthService.LoginAsync(email, password, tenantDomain);
+            
+            Console.WriteLine($"AuthService response received - Success: {response.Success}");
+            Console.WriteLine($"AuthService response message: {response.Message}");
             
             if (response.Success)
             {
-                Navigation.NavigateTo("/", forceLoad: true);
+                Console.WriteLine("=== LOGIN SUCCESS - Starting redirect process ===");
+                
+                // Check if auth data was stored
+                await Task.Delay(100);
+                Console.WriteLine("Checking stored authentication data...");
+                
+                // Wait a moment for authentication state to be fully processed
+                await Task.Delay(300);
+                
+                Console.WriteLine("Attempting navigation to dashboard...");
+                Navigation.NavigateTo("/", forceLoad: false);
+                Console.WriteLine("Navigation.NavigateTo called - waiting for redirect...");
+                
+                // Give some time for redirect to happen
+                await Task.Delay(1000);
+                Console.WriteLine("Post-navigation delay completed");
             }
             else
             {
+                Console.WriteLine($"LOGIN FAILED: {response.Message}");
                 errorMessage = response.Message ?? "Invalid email or password. Please try again.";
             }
         }
         catch (Exception ex)
         {
+            Console.WriteLine($"LOGIN EXCEPTION: {ex.Message}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
             errorMessage = $"Login failed: {ex.Message}";
         }
         finally
         {
+            Console.WriteLine("=== LOGIN PROCESS COMPLETED ===");
             isLoading = false;
             StateHasChanged(); // Force UI update
         }

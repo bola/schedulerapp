@@ -1,11 +1,18 @@
 ﻿@page "/"
+@page "/dashboard"
 @using WellnessSpa.Admin.Blazor.Services
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @attribute [Authorize]
 @inject DashboardService DashboardService
+@inject AuthenticationStateProvider AuthStateProvider
 @inject IJSRuntime JSRuntime
 
 <PageTitle>Dashboard - Wellness Spa Admin</PageTitle>
+
+<div style="background: red; color: white; padding: 10px; margin: 10px;">
+    DEBUG: Dashboard page is loading... Time: @DateTime.Now.ToString("HH:mm:ss")
+</div>
 
 <div class="dashboard-container">
     <!-- Dashboard Header -->
@@ -172,6 +179,23 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Console.WriteLine("=== HOME PAGE INITIALIZED ===");
+        Console.WriteLine("Dashboard/Home page OnInitializedAsync called");
+        
+        // Check authentication state first
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        Console.WriteLine($"Auth state check: IsAuthenticated = {authState.User.Identity?.IsAuthenticated}");
+        
+        if (!authState.User.Identity?.IsAuthenticated == true)
+        {
+            Console.WriteLine("User not authenticated in dashboard - skipping data load");
+            // Don't return, still show the page but maybe with demo data
+        }
+        else
+        {
+            Console.WriteLine($"User authenticated in dashboard: {authState.User.Identity?.Name}");
+        }
+        
         await LoadDashboardData();
     }
 

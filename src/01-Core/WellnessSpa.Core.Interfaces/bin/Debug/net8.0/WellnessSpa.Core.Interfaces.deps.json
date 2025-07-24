@@ -16,10 +16,7 @@
       },
       "WellnessSpa.Core.Entities/1.0.0": {
         "runtime": {
-          "WellnessSpa.Core.Entities.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
+          "WellnessSpa.Core.Entities.dll": {}
         }
       }
     }

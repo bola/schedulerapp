@@ -8,32 +8,25 @@
     "net8.0": []
   },
   "packageFolders": {
-    "C:\\Users\\BolaOtusheso\\.nuget\\packages\\": {},
-    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+    "/home/botusheso/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Sandbox\\schedulerapp\\src\\01-Core\\WellnessSpa.Core.Entities\\WellnessSpa.Core.Entities.csproj",
+      "projectUniqueName": "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/WellnessSpa.Core.Entities.csproj",
       "projectName": "WellnessSpa.Core.Entities",
-      "projectPath": "C:\\Sandbox\\schedulerapp\\src\\01-Core\\WellnessSpa.Core.Entities\\WellnessSpa.Core.Entities.csproj",
-      "packagesPath": "C:\\Users\\BolaOtusheso\\.nuget\\packages\\",
-      "outputPath": "C:\\Sandbox\\schedulerapp\\src\\01-Core\\WellnessSpa.Core.Entities\\obj\\",
+      "projectPath": "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/WellnessSpa.Core.Entities.csproj",
+      "packagesPath": "/home/botusheso/.nuget/packages/",
+      "outputPath": "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/obj/",
       "projectStyle": "PackageReference",
-      "fallbackFolders": [
-        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-      ],
       "configFilePaths": [
-        "C:\\Sandbox\\schedulerapp\\NuGet.Config",
-        "C:\\Users\\BolaOtusheso\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        "/mnt/c/sandbox/schedulerapp/nuget.config",
+        "/home/botusheso/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
       ],
       "sources": {
-        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -46,13 +39,7 @@
         "warnAsError": [
           "NU1605"
         ]
-      },
-      "restoreAuditProperties": {
-        "enableAudit": "true",
-        "auditLevel": "low",
-        "auditMode": "direct"
-      },
-      "SdkAnalysisLevel": "9.0.300"
+      }
     },
     "frameworks": {
       "net8.0": {
@@ -73,7 +60,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.117/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

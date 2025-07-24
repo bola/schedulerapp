@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "vpT++nMY4h0=",
+  "dgSpecHash": "nX5+LolD5lfIrIw7CWwtchUComr2wlYcRYBMMGze9z/bNgkMqI+/TXIsT6MzZ7fTQKb2RZDUAPg13xHUZjs8vw==",
   "success": true,
-  "projectFilePath": "C:\\Sandbox\\schedulerapp\\src\\01-Core\\WellnessSpa.Core.Entities\\WellnessSpa.Core.Entities.csproj",
+  "projectFilePath": "/mnt/c/sandbox/schedulerapp/src/01-Core/WellnessSpa.Core.Entities/WellnessSpa.Core.Entities.csproj",
   "expectedPackageFiles": [],
   "logs": []
 }
