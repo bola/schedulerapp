@@ -59,7 +59,18 @@ namespace WellnessSpa.Business.Services
 
         public async Task<bool> UpdateClientAsync(Client client)
         {
+            // Fetch existing client to preserve audit fields
+            var existingClient = await _clientRepository.GetByIdAsync(client.ClientId, client.TenantId);
+            if (existingClient == null) return false;
+
+            // Preserve audit fields from existing client
+            client.Status = existingClient.Status;
+            client.CreatedOn = existingClient.CreatedOn;
+            client.CreatedBy = existingClient.CreatedBy;
+            
+            // Set modification fields
             client.ModifiedOn = DateTime.UtcNow;
+            
             return await _clientRepository.UpdateAsync(client);
         }
 

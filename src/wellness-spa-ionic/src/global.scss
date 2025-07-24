@@ -35,3 +35,39 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+/**
+ * Custom Global Styles
+ * -----------------------------------------------------
+ * Full height layout fixes and custom styling
+ */
+
+// Ensure full height for root elements
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+ion-app {
+  height: 100vh;
+}
+
+// Fix page content to be full height without scroll
+.page-content {
+  height: 100%;
+  overflow-y: auto;
+  --background: #f8f9fa;
+}
+
+// Ensure child components take full available space
+app-dashboard,
+app-clients,
+app-bookings,
+app-services,
+app-staff {
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+}

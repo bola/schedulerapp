@@ -3,6 +3,11 @@
 ## Project Overview
 Full-stack .NET 8 wellness spa/salon management application with multi-tenant architecture, similar to MioSalon functionality.
 
+## Development Environment
+- **Application Location**: Windows (C:\Sandbox\schedulerapp)
+- **Claude Development Environment**: Ubuntu/WSL
+- **Important**: The application code is hosted on Windows but Claude development is done from Ubuntu. Always use Windows paths for deployments and git operations work across both environments via network access.
+
 ## Application Architecture
 - **Clean Architecture**: Core → Business → Data → API → Admin layers
 - **Multi-tenant**: Tenant isolation with middleware

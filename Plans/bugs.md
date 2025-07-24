@@ -178,3 +178,138 @@ curl -X POST http://172.20.240.1/schedulerapi/api/v1/auth/login \
 ---
 
 *Status: RESOLVED - Core issues identified and fixed, requires application restart to complete*
+
+---
+
+## Bug #002: Client Data Corruption During Update Operation - CRITICAL 🚨
+
+**Date Reported**: 2025-07-24  
+**Priority**: CRITICAL  
+**Status**: ACTIVE  
+**Reporter**: Claude Code Testing  
+**Environment**: Production API (http://172.20.240.1/schedulerapi)
+
+### Description
+When updating client information via the PUT `/api/v1/clients/{id}` endpoint, the operation corrupts client records by setting the status field to 0 (inactive), causing clients to disappear from the frontend list. Additionally, audit fields (createdOn, createdBy) are corrupted or lost during the update process.
+
+### Steps to Reproduce
+1. Create a client via POST `/api/v1/clients` (client appears in list)
+2. Update the client via PUT `/api/v1/clients/{id}` with any field change
+3. Check client list via GET `/api/v1/clients`
+4. Observe: Client no longer appears in the list
+
+### Expected Behavior
+- Client update should preserve the active status (`status: 1`)
+- Audit fields (createdOn, createdBy) should be preserved
+- Updated client should remain visible in client list
+- Only modified fields should change during update
+
+### Actual Behavior
+- **Status Field Corrupted**: Changes from `status: 1` (active) to `status: 0` (inactive)
+- **Audit Data Lost**: `createdOn` becomes `0001-01-01T00:00:00`, `createdBy` becomes empty
+- **Client Disappears**: GET `/clients` filters out clients with `status: 0`
+- **Data Loss**: Original creation timestamp and creator information lost
+
+### Technical Details
+
+**Before Update (Correct Data)**:
+```json
+{
+  "clientId": 5,
+  "status": 1,
+  "createdOn": "2025-07-24T21:43:51.3295342",
+  "createdBy": "7",
+  "modifiedOn": "2025-07-24T21:43:51.3295344",
+  "modifiedBy": ""
+}
+```
+
+**After Update (Corrupted Data)**:
+```json
+{
+  "clientId": 5,
+  "status": 0,                              // ❌ CORRUPTED: Set to inactive
+  "createdOn": "0001-01-01T00:00:00",       // ❌ CORRUPTED: Lost original date
+  "createdBy": "",                          // ❌ CORRUPTED: Lost creator info
+  "modifiedOn": "2025-07-24T21:44:04.1147406Z",  // ✅ Correct
+  "modifiedBy": "7"                         // ✅ Correct
+}
+```
+
+### API Test Results
+
+**Create Client (Works)**:
+```bash
+curl -X POST http://172.20.240.1/schedulerapi/api/v1/clients \
+  -d '{"firstName":"Test","lastName":"Client","email":"test@example.com","phone":"15551234567","vipStatus":"Regular"}'
+# Response: {"success":true,"message":"Client created successfully","data":{...}}
+```
+
+**Update Client (Corrupts Data)**:
+```bash
+curl -X PUT http://172.20.240.1/schedulerapi/api/v1/clients/5 \
+  -d '{"firstName":"Test","lastName":"Client","email":"test@example.com","phone":"15551234567","vipStatus":"VIP","clientId":5,"isActive":true}'
+# Response: {"success":true,"message":"Client updated successfully","data":{...status:0...}}
+```
+
+**Get Client After Update (Not Found)**:
+```bash
+curl -X GET http://172.20.240.1/schedulerapi/api/v1/clients/5
+# Response: {"success":false,"message":"Client not found"}
+```
+
+### Impact
+- **Data Loss**: Critical audit trail information lost permanently
+- **Business Logic Failure**: Clients become invisible after any update
+- **User Experience Broken**: Frontend shows clients disappearing after edits
+- **Data Integrity Compromised**: Status field corruption affects business operations
+
+### Root Cause Analysis
+**Backend Repository/Controller Issue**: The PUT endpoint logic is incorrectly handling the update operation by:
+1. **Not preserving status field**: Setting `status: 0` instead of maintaining `status: 1`
+2. **Overwriting audit fields**: Losing `createdOn` and `createdBy` during update
+3. **Incorrect entity mapping**: Update logic not properly preserving existing field values
+
+### Investigation Areas
+1. **Backend Controller**: `WellnessSpa.API.Controllers/Controllers/ClientController.cs`
+2. **Repository Layer**: Client update method in repository implementation
+3. **Entity Mapping**: How ClientUpdateRequest maps to Client entity
+4. **Database Query**: Actual SQL UPDATE statement being executed
+
+### Frontend Impact
+- ✅ **Frontend Code**: Working correctly, calls API properly
+- ✅ **API Communication**: Correct HTTP requests and response handling
+- ❌ **Backend Processing**: Corrupts data during update operation
+
+### Workaround
+**Temporary Frontend Fix**: Modify update request to explicitly preserve status:
+```typescript
+const updateData: ClientUpdateRequest = {
+  ...clientData,
+  clientId: this.editingClient.clientId,
+  isActive: true,  // Force active status
+  status: 1        // Explicitly preserve status
+};
+```
+
+### Priority Justification
+- **CRITICAL**: Causes permanent data loss
+- **BLOCKING**: Prevents normal client management operations
+- **DATA INTEGRITY**: Compromises audit trail and business data
+
+### Testing Data Lost
+During investigation, the following test clients were lost due to this bug:
+- Sarah Johnson (clientId: 3) - Lost during status update test
+- Mike Wilson (estimated clientId: 4) - Lost during frontend testing
+- Test Client (clientId: 5) - Lost during API reproduction testing
+
+### Next Steps
+1. 🔥 **URGENT**: Fix backend PUT `/clients/{id}` endpoint to preserve status and audit fields
+2. Implement proper entity update logic that only modifies changed fields
+3. Add backend validation to prevent status corruption
+4. Restore lost test data or recreate client records
+5. Add comprehensive backend unit tests for update operations
+
+---
+
+*Status: ACTIVE - Critical data corruption bug requiring immediate backend fix*

@@ -136,6 +136,24 @@ ion-toolbar {
 
 .main-layout-content {
   --background: #f8f9fa;
+  height: calc(100vh - 60px); // Full height minus header
+  --overflow: hidden; // Prevent scroll on main content
+}
+
+// Ensure full height layout
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+ion-header {
+  flex-shrink: 0;
+}
+
+ion-content {
+  flex: 1;
+  --overflow: hidden;
 }
 
 // Responsive design

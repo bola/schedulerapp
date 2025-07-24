@@ -1,0 +1,457 @@
+<app-main-layout>
+  <div class="clients-content page-content">
+    
+    <!-- Page Header with Stats -->
+    <div class="page-header">
+      <h1>Client Management</h1>
+      <p>Manage your spa clients and their profiles</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="people-outline" class="stat-icon"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ clientStats.totalClients }}</h3>
+              <p>Total Clients</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="star-outline" class="stat-icon vip"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ clientStats.vipClients }}</h3>
+              <p>VIP Clients</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="person-add-outline" class="stat-icon new"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ clientStats.newClients }}</h3>
+              <p>New Clients</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="cash-outline" class="stat-icon revenue"></ion-icon>
+            <div class="stat-details">
+              <h3>${{ clientStats.totalRevenue | number:'1.0-0' }}</h3>
+              <p>Total Revenue</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Search and Filters -->
+    <ion-card class="search-card">
+      <ion-card-content>
+        <div class="search-container">
+          <!-- Search Bar -->
+          <ion-searchbar 
+            [(ngModel)]="searchTerm" 
+            (ionInput)="onSearchChange($event)"
+            placeholder="Search clients by name, email, or phone"
+            class="custom-searchbar">
+          </ion-searchbar>
+
+          <!-- Filter Buttons -->
+          <div class="filter-buttons">
+            <ion-button 
+              size="small" 
+              [fill]="activeFilter === 'all' ? 'solid' : 'outline'"
+              (click)="setFilter('all')"
+              class="filter-btn">
+              <ion-icon name="people-outline" slot="start"></ion-icon>
+              All
+            </ion-button>
+
+            <ion-button 
+              size="small" 
+              [fill]="activeFilter === 'vip' ? 'solid' : 'outline'"
+              (click)="setFilter('vip')"
+              class="filter-btn">
+              <ion-icon name="star-outline" slot="start"></ion-icon>
+              VIP
+            </ion-button>
+
+            <ion-button 
+              size="small" 
+              [fill]="activeFilter === 'new' ? 'solid' : 'outline'"
+              (click)="setFilter('new')"
+              class="filter-btn">
+              <ion-icon name="person-add-outline" slot="start"></ion-icon>
+              New
+            </ion-button>
+
+            <ion-button 
+              size="small" 
+              fill="outline"
+              (click)="openCreateModal()"
+              class="add-btn">
+              <ion-icon name="add-outline" slot="start"></ion-icon>
+              Add Client
+            </ion-button>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Loading Indicator -->
+    <div *ngIf="isLoading" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading clients...</p>
+    </div>
+
+    <!-- Clients List -->
+    <ion-card *ngIf="!isLoading" class="clients-card">
+      <ion-card-header>
+        <ion-card-title>
+          <span>Clients</span>
+          <ion-badge color="medium">{{ totalClients }} total</ion-badge>
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content class="clients-list-content">
+        <!-- No Results Message -->
+        <div *ngIf="clients.length === 0 && !isLoading" class="no-results">
+          <ion-icon name="people-outline" class="no-results-icon"></ion-icon>
+          <h3>No clients found</h3>
+          <p *ngIf="searchTerm">Try adjusting your search terms or filters.</p>
+          <p *ngIf="!searchTerm">Get started by adding your first client.</p>
+          <ion-button fill="outline" (click)="openAddClientModal()">
+            <ion-icon name="person-add-outline" slot="start"></ion-icon>
+            Add First Client
+          </ion-button>
+        </div>
+
+        <!-- Clients List -->
+        <ion-list *ngIf="clients.length > 0" class="clients-list">
+          <ion-item 
+            *ngFor="let client of clients; trackBy: trackByClientId" 
+            button 
+            (click)="viewClientDetail(client)"
+            class="client-item"
+            lines="inset">
+            
+            <!-- Client Avatar -->
+            <ion-avatar slot="start" class="client-avatar">
+              <div class="avatar-initials">
+                {{ getClientInitials(client) }}
+              </div>
+            </ion-avatar>
+
+            <!-- Client Information -->
+            <ion-label>
+              <div class="client-header">
+                <h2 class="client-name">{{ client.fullName }}</h2>
+                <ion-badge 
+                  [color]="client.statusBadgeColor" 
+                  class="status-badge">
+                  {{ client.vipStatus }}
+                </ion-badge>
+              </div>
+              
+              <div class="client-details">
+                <p class="client-contact">
+                  <ion-icon name="mail-outline"></ion-icon>
+                  {{ client.email }}
+                </p>
+                <p class="client-contact">
+                  <ion-icon name="call-outline"></ion-icon>
+                  {{ client.phone }}
+                </p>
+              </div>
+
+              <div class="client-stats">
+                <span class="stat-item">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  Last visit: {{ client.lastVisit }}
+                </span>
+                <span class="stat-item">
+                  <ion-icon name="repeat-outline"></ion-icon>
+                  {{ client.totalVisits }} visits
+                </span>
+                <span class="stat-item">
+                  <ion-icon name="cash-outline"></ion-icon>
+                  ${{ client.totalSpent | number:'1.0-0' }}
+                </span>
+              </div>
+            </ion-label>
+
+            <!-- Action Buttons -->
+            <div slot="end" class="client-actions">
+              <ion-button 
+                fill="clear" 
+                size="small"
+                (click)="openEditModal(client); $event.stopPropagation()"
+                class="action-btn">
+                <ion-icon name="create-outline"></ion-icon>
+              </ion-button>
+              
+              <ion-button 
+                fill="clear" 
+                size="small"
+                (click)="viewClientDetail(client)"
+                class="action-btn">
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-item>
+        </ion-list>
+
+        <!-- Pagination -->
+        <div *ngIf="totalPages > 1" class="pagination-container">
+          <ion-button 
+            fill="outline" 
+            size="small"
+            [disabled]="currentPage === 1"
+            (click)="previousPage()">
+            <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+            Previous
+          </ion-button>
+
+          <div class="page-info">
+            Page {{ currentPage }} of {{ totalPages }}
+          </div>
+
+          <ion-button 
+            fill="outline" 
+            size="small"
+            [disabled]="currentPage === totalPages"
+            (click)="nextPage()">
+            Next
+            <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Error Message -->
+    <ion-card *ngIf="errorMessage" class="error-card">
+      <ion-card-content>
+        <div class="error-content">
+          <ion-icon name="alert-circle-outline" class="error-icon"></ion-icon>
+          <div>
+            <h3>Error</h3>
+            <p>{{ errorMessage }}</p>
+            <ion-button fill="outline" size="small" (click)="retry()">
+              <ion-icon name="refresh-outline" slot="start"></ion-icon>
+              Try Again
+            </ion-button>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+
+  <!-- Create Client Modal -->
+  <ion-modal [isOpen]="isCreateModalOpen" (ionModalDidDismiss)="closeModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Add New Client</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeModal()">
+              <ion-icon name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="modal-content">
+        <form [formGroup]="clientForm" (ngSubmit)="saveClient()">
+          <div class="form-container">
+            <!-- First Name -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">First Name *</ion-label>
+              <ion-input
+                formControlName="firstName"
+                placeholder="Enter first name"
+                type="text">
+              </ion-input>
+            </ion-item>
+            <div class="error-message" *ngIf="getFieldError('firstName')">
+              {{ getFieldError('firstName') }}
+            </div>
+
+            <!-- Last Name -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">Last Name *</ion-label>
+              <ion-input
+                formControlName="lastName"
+                placeholder="Enter last name"
+                type="text">
+              </ion-input>
+            </ion-item>
+            <div class="error-message" *ngIf="getFieldError('lastName')">
+              {{ getFieldError('lastName') }}
+            </div>
+
+            <!-- Email -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">Email *</ion-label>
+              <ion-input
+                formControlName="email"
+                placeholder="Enter email address"
+                type="email">
+              </ion-input>
+            </ion-item>
+            <div class="error-message" *ngIf="getFieldError('email')">
+              {{ getFieldError('email') }}
+            </div>
+
+            <!-- Phone -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">Phone *</ion-label>
+              <ion-input
+                formControlName="phone"
+                placeholder="Enter phone number"
+                type="tel">
+              </ion-input>
+            </ion-item>
+            <div class="error-message" *ngIf="getFieldError('phone')">
+              {{ getFieldError('phone') }}
+            </div>
+
+            <!-- VIP Status -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">Status</ion-label>
+              <ion-select formControlName="vipStatus" placeholder="Select status">
+                <ion-select-option value="Regular">Regular</ion-select-option>
+                <ion-select-option value="VIP">VIP</ion-select-option>
+                <ion-select-option value="New">New</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </div>
+
+          <div class="modal-buttons">
+            <ion-button fill="outline" (click)="closeModal()" [disabled]="isSubmitting">
+              Cancel
+            </ion-button>
+            <ion-button 
+              type="submit" 
+              [disabled]="clientForm.invalid || isSubmitting"
+              class="save-btn">
+              <ion-spinner *ngIf="isSubmitting" name="crescent"></ion-spinner>
+              <span *ngIf="!isSubmitting">Create Client</span>
+            </ion-button>
+          </div>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Edit Client Modal -->
+  <ion-modal [isOpen]="isEditModalOpen" (ionModalDidDismiss)="closeModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Edit Client</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeModal()">
+              <ion-icon name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="modal-content">
+        <form [formGroup]="clientForm" (ngSubmit)="saveClient()">
+          <div class="form-container">
+            <!-- First Name -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">First Name *</ion-label>
+              <ion-input
+                formControlName="firstName"
+                placeholder="Enter first name"
+                type="text">
+              </ion-input>
+            </ion-item>
+            <div class="error-message" *ngIf="getFieldError('firstName')">
+              {{ getFieldError('firstName') }}
+            </div>
+
+            <!-- Last Name -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">Last Name *</ion-label>
+              <ion-input
+                formControlName="lastName"
+                placeholder="Enter last name"
+                type="text">
+              </ion-input>
+            </ion-item>
+            <div class="error-message" *ngIf="getFieldError('lastName')">
+              {{ getFieldError('lastName') }}
+            </div>
+
+            <!-- Email -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">Email *</ion-label>
+              <ion-input
+                formControlName="email"
+                placeholder="Enter email address"
+                type="email">
+              </ion-input>
+            </ion-item>
+            <div class="error-message" *ngIf="getFieldError('email')">
+              {{ getFieldError('email') }}
+            </div>
+
+            <!-- Phone -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">Phone *</ion-label>
+              <ion-input
+                formControlName="phone"
+                placeholder="Enter phone number"
+                type="tel">
+              </ion-input>
+            </ion-item>
+            <div class="error-message" *ngIf="getFieldError('phone')">
+              {{ getFieldError('phone') }}
+            </div>
+
+            <!-- VIP Status -->
+            <ion-item class="form-item">
+              <ion-label position="stacked">Status</ion-label>
+              <ion-select formControlName="vipStatus" placeholder="Select status">
+                <ion-select-option value="Regular">Regular</ion-select-option>
+                <ion-select-option value="VIP">VIP</ion-select-option>
+                <ion-select-option value="New">New</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </div>
+
+          <div class="modal-buttons">
+            <ion-button fill="outline" (click)="closeModal()" [disabled]="isSubmitting">
+              Cancel
+            </ion-button>
+            <ion-button 
+              type="submit" 
+              [disabled]="clientForm.invalid || isSubmitting"
+              class="save-btn">
+              <ion-spinner *ngIf="isSubmitting" name="crescent"></ion-spinner>
+              <span *ngIf="!isSubmitting">Update Client</span>
+            </ion-button>
+          </div>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</app-main-layout>

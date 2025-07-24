@@ -6,13 +6,11 @@ import { RouterModule } from '@angular/router';
 import { MainLayoutComponent } from '../components/main-layout/main-layout.component';
 
 @NgModule({
-  declarations: [
-    MainLayoutComponent
-  ],
   imports: [
     CommonModule,
     IonicModule,
-    RouterModule
+    RouterModule,
+    MainLayoutComponent
   ],
   exports: [
     MainLayoutComponent
