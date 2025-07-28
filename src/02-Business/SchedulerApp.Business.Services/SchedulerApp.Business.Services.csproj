@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\01-Core\SchedulerApp.Core.Interfaces\SchedulerApp.Core.Interfaces.csproj" />
+    <ProjectReference Include="..\..\01-Core\SchedulerApp.Core.Entities\SchedulerApp.Core.Entities.csproj" />
+    <ProjectReference Include="..\..\03-Data\SchedulerApp.Data.Interfaces\SchedulerApp.Data.Interfaces.csproj" />
+    <ProjectReference Include="..\SchedulerApp.Business.DTOs\SchedulerApp.Business.DTOs.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
