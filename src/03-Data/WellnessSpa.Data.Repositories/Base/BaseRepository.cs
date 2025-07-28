@@ -1,6 +1,6 @@
 using Dapper;
-using Microsoft.Data.Sqlite;
 using System.Data;
+using Microsoft.Data.SqlClient;
 using System.Reflection;
 using WellnessSpa.Core.Entities.Base;
 
@@ -19,7 +19,7 @@ namespace WellnessSpa.Data.Repositories.Base
 
         protected async Task<IDbConnection> GetConnectionAsync()
         {
-            var connection = new SqliteConnection(_connectionString);
+            var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync();
             return connection;
         }
@@ -32,23 +32,18 @@ namespace WellnessSpa.Data.Repositories.Base
             var columns = string.Join(", ", properties.Where(p => p != GetIdPropertyName()).Select(p => $"[{p}]"));
             var values = string.Join(", ", properties.Where(p => p != GetIdPropertyName()).Select(p => $"@{p}"));
             
-            // SQLite doesn't support OUTPUT INSERTED, so we need to do INSERT then SELECT
+            // SQL Server: INSERT and get the inserted record
             var insertSql = $@"
                 INSERT INTO [{_tableName}] ({columns}) 
-                VALUES ({values})";
-            
-            var selectSql = $@"
+                VALUES ({values});
                 SELECT * FROM [{_tableName}] 
-                WHERE [{GetIdPropertyName()}] = last_insert_rowid()";
+                WHERE [{GetIdPropertyName()}] = SCOPE_IDENTITY()";
 
             // Create a parameter object with proper type conversion for enums
             var parameters = CreateParameterObject(entity);
             
-            // Execute the INSERT
-            await connection.ExecuteAsync(insertSql, parameters);
-            
-            // Then SELECT the inserted record
-            var result = await connection.QuerySingleAsync<T>(selectSql);
+            // Execute the INSERT and SELECT in one query
+            var result = await connection.QuerySingleAsync<T>(insertSql, parameters);
             return result;
         }
 

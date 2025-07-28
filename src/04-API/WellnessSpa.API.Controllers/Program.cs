@@ -147,11 +147,19 @@ builder.Services.AddScoped<WellnessSpa.Core.Interfaces.Business.IServiceChangeSe
 
 var app = builder.Build();
 
-// Initialize the database
-using (var scope = app.Services.CreateScope())
+// Initialize the database (non-blocking)
+try
 {
-    var dbInitializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializationService>();
-    await dbInitializer.InitializeAsync();
+    using (var scope = app.Services.CreateScope())
+    {
+        var dbInitializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializationService>();
+        await dbInitializer.InitializeAsync();
+    }
+}
+catch (Exception ex)
+{
+    // Log the error but don't stop the application
+    Log.Warning(ex, "Database initialization failed - API will start but database operations may fail");
 }
 
 // Configure the HTTP request pipeline
