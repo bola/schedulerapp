@@ -6,10 +6,12 @@ namespace WellnessSpa.Business.Services
     public class ServiceManagementService
     {
         private readonly IServiceRepository _serviceRepository;
+        private readonly IServiceTypeRepository _serviceTypeRepository;
 
-        public ServiceManagementService(IServiceRepository serviceRepository)
+        public ServiceManagementService(IServiceRepository serviceRepository, IServiceTypeRepository serviceTypeRepository)
         {
             _serviceRepository = serviceRepository;
+            _serviceTypeRepository = serviceTypeRepository;
         }
 
         public async Task<Service> CreateServiceAsync(Service service)
@@ -82,6 +84,52 @@ namespace WellnessSpa.Business.Services
         {
             var service = await _serviceRepository.GetByIdAsync(serviceId, tenantId);
             return service?.RequiresResource ?? false;
+        }
+
+        // ServiceType Methods
+        public async Task<IEnumerable<ServiceType>> GetActiveServiceTypesAsync(int tenantId)
+        {
+            return await _serviceTypeRepository.GetActiveAsync(tenantId);
+        }
+
+        public async Task<IEnumerable<ServiceType>> GetAllServiceTypesAsync(int tenantId)
+        {
+            return await _serviceTypeRepository.GetAllAsync(tenantId);
+        }
+
+        public async Task<ServiceType?> GetServiceTypeByIdAsync(int serviceTypeId, int tenantId)
+        {
+            return await _serviceTypeRepository.GetByIdAsync(serviceTypeId, tenantId);
+        }
+
+        public async Task<ServiceType?> GetServiceTypeByNameAsync(int tenantId, string name)
+        {
+            return await _serviceTypeRepository.GetByNameAsync(tenantId, name);
+        }
+
+        public async Task<ServiceType> CreateServiceTypeAsync(ServiceType serviceType)
+        {
+            serviceType.CreatedOn = DateTime.UtcNow;
+            serviceType.ModifiedOn = DateTime.UtcNow;
+            serviceType.Status = 1;
+
+            return await _serviceTypeRepository.CreateAsync(serviceType);
+        }
+
+        public async Task<bool> UpdateServiceTypeAsync(ServiceType serviceType)
+        {
+            serviceType.ModifiedOn = DateTime.UtcNow;
+            return await _serviceTypeRepository.UpdateAsync(serviceType);
+        }
+
+        public async Task<bool> ServiceTypeExistsAsync(int tenantId, string name)
+        {
+            return await _serviceTypeRepository.ExistsAsync(tenantId, name);
+        }
+
+        public async Task<bool> ServiceTypeExistsAsync(int tenantId, string name, int excludeId)
+        {
+            return await _serviceTypeRepository.ExistsAsync(tenantId, name, excludeId);
         }
     }
 }

@@ -12,10 +12,14 @@ namespace WellnessSpa.API.Controllers.Controllers
     public class ServiceController : BaseController
     {
         private readonly IServiceRepository _serviceRepository;
+        private readonly IServiceCategoryRepository _serviceCategoryRepository;
+        private readonly IServiceTypeRepository _serviceTypeRepository;
 
-        public ServiceController(IServiceRepository serviceRepository)
+        public ServiceController(IServiceRepository serviceRepository, IServiceCategoryRepository serviceCategoryRepository, IServiceTypeRepository serviceTypeRepository)
         {
             _serviceRepository = serviceRepository;
+            _serviceCategoryRepository = serviceCategoryRepository;
+            _serviceTypeRepository = serviceTypeRepository;
         }
 
         [HttpGet]
@@ -48,7 +52,108 @@ namespace WellnessSpa.API.Controllers.Controllers
             }
         }
 
-        [HttpGet("{id}")]
+        // ServiceType endpoints
+        [HttpGet("service-types")]
+        public async Task<ActionResult<IApiResult<IEnumerable<ServiceType>>>> GetServiceTypesAsync()
+        {
+            try
+            {
+                var serviceTypes = await _serviceTypeRepository.GetActiveAsync(TenantId);
+                return Success<IEnumerable<ServiceType>>(serviceTypes);
+            }
+            catch (Exception ex)
+            {
+                return Error<IEnumerable<ServiceType>>(ex.Message);
+            }
+        }
+
+        [HttpGet("service-types/{id:int}")]
+        public async Task<ActionResult<IApiResult<ServiceType>>> GetServiceTypeAsync(int id)
+        {
+            try
+            {
+                var serviceType = await _serviceTypeRepository.GetByIdAsync(id, TenantId);
+                if (serviceType == null)
+                    return NotFound<ServiceType>("Service type not found");
+                
+                return Success(serviceType);
+            }
+            catch (Exception ex)
+            {
+                return Error<ServiceType>(ex.Message);
+            }
+        }
+
+        [HttpPost("service-types")]
+        public async Task<ActionResult<IApiResult<ServiceType>>> CreateServiceTypeAsync(ServiceType serviceType)
+        {
+            try
+            {
+                // Check if service type name already exists
+                if (await _serviceTypeRepository.ExistsAsync(TenantId, serviceType.Name))
+                {
+                    return Error<ServiceType>("A service type with this name already exists");
+                }
+
+                serviceType.TenantId = TenantId;
+                serviceType.CreatedBy = UserId;
+                serviceType.ModifiedBy = UserId;
+                serviceType.CreatedOn = DateTime.UtcNow;
+                serviceType.ModifiedOn = DateTime.UtcNow;
+                serviceType.Status = 1;
+
+                var result = await _serviceTypeRepository.CreateAsync(serviceType);
+                return Success(result, "Service type created successfully");
+            }
+            catch (Exception ex)
+            {
+                return Error<ServiceType>(ex.Message);
+            }
+        }
+
+        [HttpPut("service-types/{id:int}")]
+        public async Task<ActionResult<IApiResult<ServiceType>>> UpdateServiceTypeAsync(int id, ServiceType serviceType)
+        {
+            try
+            {
+                // Check if service type name already exists (excluding current service type)
+                if (await _serviceTypeRepository.ExistsAsync(TenantId, serviceType.Name, id))
+                {
+                    return Error<ServiceType>("A service type with this name already exists");
+                }
+
+                serviceType.ServiceTypeId = id;
+                serviceType.TenantId = TenantId;
+                serviceType.ModifiedBy = UserId;
+                serviceType.ModifiedOn = DateTime.UtcNow;
+
+                var success = await _serviceTypeRepository.UpdateAsync(serviceType);
+                if (success)
+                    return Success(serviceType, "Service type updated successfully");
+                
+                return Error<ServiceType>("Failed to update service type");
+            }
+            catch (Exception ex)
+            {
+                return Error<ServiceType>(ex.Message);
+            }
+        }
+
+        [HttpDelete("service-types/{id:int}")]
+        public async Task<ActionResult<IApiResult>> DeleteServiceTypeAsync(int id)
+        {
+            try
+            {
+                await _serviceTypeRepository.DeleteAsync(id, TenantId, UserId);
+                return Success("Service type deleted successfully");
+            }
+            catch (Exception ex)
+            {
+                return Error(ex.Message);
+            }
+        }
+
+        [HttpGet("{id:int}")]
         public async Task<ActionResult<IApiResult<Service>>> GetServiceAsync(int id)
         {
             try
@@ -86,7 +191,7 @@ namespace WellnessSpa.API.Controllers.Controllers
             }
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         public async Task<ActionResult<IApiResult<Service>>> UpdateServiceAsync(int id, Service service)
         {
             try
@@ -108,7 +213,7 @@ namespace WellnessSpa.API.Controllers.Controllers
             }
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         public async Task<ActionResult<IApiResult>> DeleteServiceAsync(int id)
         {
             try
@@ -122,7 +227,7 @@ namespace WellnessSpa.API.Controllers.Controllers
             }
         }
 
-        [HttpGet("category/{categoryId}")]
+        [HttpGet("category/{categoryId:int}")]
         public async Task<ActionResult<IApiResult<IEnumerable<Service>>>> GetServicesByCategoryAsync(int categoryId)
         {
             try
@@ -141,13 +246,16 @@ namespace WellnessSpa.API.Controllers.Controllers
         {
             try
             {
-                // This would need a service category repository
-                // For now, return empty result
-                var categories = new List<ServiceCategory>();
+                var categories = await _serviceCategoryRepository.GetActiveAsync(TenantId);
+                
+                // Temporary debugging: Log the results
+                Console.WriteLine($"TenantId: {TenantId}, Categories found: {categories?.Count() ?? 0}");
+                
                 return Success<IEnumerable<ServiceCategory>>(categories);
             }
             catch (Exception ex)
             {
+                Console.WriteLine($"Categories API Error: {ex.Message}");
                 return Error<IEnumerable<ServiceCategory>>(ex.Message);
             }
         }
@@ -157,6 +265,12 @@ namespace WellnessSpa.API.Controllers.Controllers
         {
             try
             {
+                // Check if category name already exists
+                if (await _serviceCategoryRepository.ExistsAsync(TenantId, category.Name))
+                {
+                    return Error<ServiceCategory>("A category with this name already exists");
+                }
+
                 category.TenantId = TenantId;
                 category.CreatedBy = UserId;
                 category.ModifiedBy = UserId;
@@ -164,13 +278,54 @@ namespace WellnessSpa.API.Controllers.Controllers
                 category.ModifiedOn = DateTime.UtcNow;
                 category.Status = 1;
 
-                // This would need a service category repository
-                // For now, return the category as created
-                return Success(category, "Service category created successfully");
+                var result = await _serviceCategoryRepository.CreateAsync(category);
+                return Success(result, "Service category created successfully");
             }
             catch (Exception ex)
             {
                 return Error<ServiceCategory>(ex.Message);
+            }
+        }
+
+        [HttpPut("categories/{id:int}")]
+        public async Task<ActionResult<IApiResult<ServiceCategory>>> UpdateServiceCategoryAsync(int id, ServiceCategory category)
+        {
+            try
+            {
+                // Check if category name already exists (excluding current category)
+                if (await _serviceCategoryRepository.ExistsAsync(TenantId, category.Name, id))
+                {
+                    return Error<ServiceCategory>("A category with this name already exists");
+                }
+
+                category.ServiceCategoryId = id;
+                category.TenantId = TenantId;
+                category.ModifiedBy = UserId;
+                category.ModifiedOn = DateTime.UtcNow;
+
+                var success = await _serviceCategoryRepository.UpdateAsync(category);
+                if (success)
+                    return Success(category, "Service category updated successfully");
+                
+                return Error<ServiceCategory>("Failed to update service category");
+            }
+            catch (Exception ex)
+            {
+                return Error<ServiceCategory>(ex.Message);
+            }
+        }
+
+        [HttpDelete("categories/{id:int}")]
+        public async Task<ActionResult<IApiResult>> DeleteServiceCategoryAsync(int id)
+        {
+            try
+            {
+                await _serviceCategoryRepository.DeleteAsync(id, TenantId, UserId);
+                return Success("Service category deleted successfully");
+            }
+            catch (Exception ex)
+            {
+                return Error(ex.Message);
             }
         }
 
@@ -205,7 +360,7 @@ namespace WellnessSpa.API.Controllers.Controllers
             }
         }
 
-        [HttpPost("{id}/toggle-active")]
+        [HttpPost("{id:int}/toggle-active")]
         public async Task<ActionResult<IApiResult<Service>>> ToggleServiceActiveAsync(int id)
         {
             try
@@ -229,5 +384,6 @@ namespace WellnessSpa.API.Controllers.Controllers
                 return Error<Service>(ex.Message);
             }
         }
+
     }
 }

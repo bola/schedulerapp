@@ -1,0 +1,110 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/settings"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Manage Service Types</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="createServiceType()">
+        <ion-icon name="add" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Search Bar -->
+  <ion-searchbar
+    [(ngModel)]="searchTerm"
+    placeholder="Search service types..."
+    show-clear-button="focus"
+    debounce="300">
+  </ion-searchbar>
+
+  <!-- Pull to Refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading Skeleton -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-card *ngFor="let item of [1,2,3,4,5]">
+      <ion-card-content>
+        <ion-skeleton-text animated style="width: 60%; margin-bottom: 10px;"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 80%; margin-bottom: 5px;"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 40%;"></ion-skeleton-text>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Service Types List -->
+  <div *ngIf="!loading" class="service-types-container">
+    <!-- Empty State -->
+    <div *ngIf="filteredServiceTypes.length === 0" class="empty-state">
+      <ion-icon name="pricetag-outline" size="large"></ion-icon>
+      <h2>No Service Types Found</h2>
+      <p *ngIf="searchTerm">No service types match your search criteria.</p>
+      <p *ngIf="!searchTerm">Create your first service type to get started.</p>
+      <ion-button *ngIf="!searchTerm" fill="outline" (click)="createServiceType()">
+        <ion-icon name="add" slot="start"></ion-icon>
+        Create Service Type
+      </ion-button>
+    </div>
+
+    <!-- Service Types Cards -->
+    <ion-card *ngFor="let serviceType of filteredServiceTypes; trackBy: trackByServiceTypeId" class="service-type-card">
+      <ion-card-header>
+        <div class="card-header-content">
+          <div class="service-type-info">
+            <ion-card-title>{{ serviceType.name }}</ion-card-title>
+            <ion-card-subtitle>{{ serviceType.description }}</ion-card-subtitle>
+          </div>
+          <div class="service-type-actions">
+            <ion-badge 
+              [color]="serviceType.isActive ? 'success' : 'medium'"
+              class="status-badge">
+              {{ serviceType.isActive ? 'Active' : 'Inactive' }}
+            </ion-badge>
+            <ion-button fill="clear" size="small" (click)="editServiceType(serviceType)">
+              <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" size="small" color="danger" (click)="deleteServiceType(serviceType)">
+              <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="service-type-details">
+          <div class="detail-row">
+            <span class="detail-label">Display Order:</span>
+            <span class="detail-value">{{ serviceType.displayOrder }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Created:</span>
+            <span class="detail-value">{{ serviceType.createdOn | date:'short' }}</span>
+          </div>
+        </div>
+
+        <!-- Toggle Status -->
+        <div class="action-row">
+          <ion-item lines="none" class="toggle-item">
+            <ion-label>Active Status</ion-label>
+            <ion-toggle 
+              [checked]="serviceType.isActive" 
+              (ionChange)="toggleServiceTypeStatus(serviceType)">
+            </ion-toggle>
+          </ion-item>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Floating Action Button -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="createServiceType()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

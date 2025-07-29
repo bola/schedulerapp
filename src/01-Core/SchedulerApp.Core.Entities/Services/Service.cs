@@ -7,7 +7,7 @@ namespace WellnessSpa.Core.Entities.Services
     {
         public int ServiceId { get; set; }
         public int TenantId { get; set; }
-        public int CategoryId { get; set; }
+        public int ServiceCategoryId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public int Duration { get; set; } // In minutes

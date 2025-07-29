@@ -18,6 +18,8 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   currentUser: User | null = null;
   userDisplayName: string = '';
   currentRoute: string = '';
+  isUserMenuOpen: boolean = false;
+  popoverEvent: Event | undefined;
   private routerSubscription: Subscription = new Subscription();
 
   constructor(
@@ -60,8 +62,17 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   navigateToProfile() {
-    // TODO: Navigate to profile page when implemented
-    console.log('Navigate to profile');
+    this.router.navigate(['/settings']);
+  }
+
+  toggleUserMenu(event: Event) {
+    event.stopPropagation();
+    this.popoverEvent = event;
+    this.isUserMenuOpen = !this.isUserMenuOpen;
+  }
+
+  closeUserMenu() {
+    this.isUserMenuOpen = false;
   }
 
   logout() {

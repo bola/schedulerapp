@@ -1,0 +1,431 @@
+<app-main-layout>
+  <div class="services-container">
+    <!-- Header Section -->
+    <div class="services-header">
+      <div class="title-section">
+        <h1>Services</h1>
+        <p class="subtitle">Manage your service catalog</p>
+      </div>
+      
+      <div class="header-actions">
+        <ion-button 
+          fill="outline" 
+          color="primary" 
+          (click)="toggleFilters()"
+          [class.active]="showFilters">
+          <ion-icon name="filter" slot="start"></ion-icon>
+          Filters
+        </ion-button>
+        
+        <ion-button 
+          color="primary" 
+          (click)="createService()">
+          <ion-icon name="add" slot="start"></ion-icon>
+          Add Service
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="storefront-outline" class="stat-icon"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ serviceStats.totalServices }}</h3>
+              <p>Total Services</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="checkmark-circle-outline" class="stat-icon active"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ serviceStats.activeServices }}</h3>
+              <p>Active Services</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="folder-outline" class="stat-icon categories"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ serviceStats.totalCategories }}</h3>
+              <p>Categories</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="cash-outline" class="stat-icon revenue"></ion-icon>
+            <div class="stat-details">
+              <h3>${{ serviceStats.avgPrice | number:'1.0-0' }}</h3>
+              <p>Avg. Price</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-section">
+      <ion-searchbar
+        [(ngModel)]="searchQuery"
+        (ionInput)="onSearchInput($event)"
+        placeholder="Search services..."
+        debounce="300"
+        show-clear-button="focus">
+      </ion-searchbar>
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="filters-panel" [class.show]="showFilters">
+      <ion-grid>
+        <ion-row>
+          <!-- Category Filter -->
+          <ion-col size="12" size-md="3">
+            <ion-select
+              [(ngModel)]="filters.categoryId"
+              (ionChange)="applyFilters()"
+              placeholder="All Categories"
+              interface="popover">
+              <ion-select-option value="">All Categories</ion-select-option>
+              <ion-select-option 
+                *ngFor="let category of categories$ | async" 
+                [value]="category.categoryId">
+                {{ category.name }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+
+          <!-- Service Type Filter -->
+          <ion-col size="12" size-md="3">
+            <ion-select
+              [(ngModel)]="filters.serviceType"
+              (ionChange)="applyFilters()"
+              placeholder="All Types"
+              interface="popover">
+              <ion-select-option value="">All Types</ion-select-option>
+              <ion-select-option 
+                *ngFor="let type of serviceTypes" 
+                [value]="type.name">
+                {{ type.name }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+
+          <!-- Price Range Filter -->
+          <ion-col size="12" size-md="3">
+            <ion-select
+              [(ngModel)]="filters.priceRange"
+              (ionChange)="applyFilters()"
+              placeholder="All Prices"
+              interface="popover">
+              <ion-select-option value="">All Prices</ion-select-option>
+              <ion-select-option 
+                *ngFor="let range of priceRanges" 
+                [value]="range.value">
+                {{ range.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+
+          <!-- Sort Options -->
+          <ion-col size="12" size-md="3">
+            <ion-select
+              [(ngModel)]="sortBy"
+              (ionChange)="applyFilters()"
+              placeholder="Sort By"
+              interface="popover">
+              <ion-select-option 
+                *ngFor="let option of sortOptions" 
+                [value]="option.value">
+                {{ option.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+    <!-- View Controls -->
+    <div class="view-controls">
+      <div class="view-toggle">
+        <ion-segment 
+          [(ngModel)]="viewMode" 
+          (ionChange)="onViewModeChange($event)">
+          <ion-segment-button value="list">
+            <ion-icon name="list"></ion-icon>
+          </ion-segment-button>
+          <ion-segment-button value="grid">
+            <ion-icon name="grid"></ion-icon>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <div class="selection-info" *ngIf="hasSelectedServices()">
+        <span>{{ getSelectedCount() }} selected</span>
+        <ion-button 
+          fill="clear" 
+          color="danger" 
+          size="small"
+          (click)="deleteSelected()">
+          <ion-icon name="trash" slot="start"></ion-icon>
+          Delete
+        </ion-button>
+      </div>
+
+      <div class="results-info" *ngIf="!loading">
+        <span>{{ totalServices }} services</span>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading services...</p>
+    </div>
+
+    <!-- Services List/Grid -->
+    <div class="services-content" *ngIf="!loading">
+      <!-- List View -->
+      <div class="services-list" *ngIf="viewMode === 'list'">
+        <ion-card 
+          *ngFor="let service of services$ | async; trackBy: trackByServiceId" 
+          class="service-card list-view"
+          [class.selected]="isSelected(service.serviceId)">
+          
+          <ion-card-content>
+            <div class="service-list-item">
+              <!-- Selection Checkbox -->
+              <ion-checkbox
+                [(ngModel)]="service.selected"
+                (ionChange)="onServiceSelectionChange(service)"
+                class="selection-checkbox">
+              </ion-checkbox>
+
+              <!-- Service Image -->
+              <div class="service-image">
+                <img 
+                  [src]="service.imageUrl || '/assets/images/default-service.jpg'" 
+                  [alt]="service.name"
+                  onerror="this.src='/assets/images/default-service.jpg'">
+              </div>
+
+              <!-- Service Info -->
+              <div class="service-info">
+                <h3>{{ service.name }}</h3>
+                <p class="description">{{ service.description }}</p>
+                <div class="service-meta">
+                  <span class="category">{{ service.categoryName }}</span>
+                  <span class="duration">{{ formatDuration(service.duration) }}</span>
+                  <span class="price">{{ formatPrice(service.price) }}</span>
+                </div>
+              </div>
+
+              <!-- Service Status -->
+              <div class="service-status">
+                <ion-badge 
+                  [color]="service.isActive ? 'success' : 'medium'"
+                  class="status-badge">
+                  {{ service.isActive ? 'Active' : 'Inactive' }}
+                </ion-badge>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="service-actions">
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  (click)="viewService(service)">
+                  <ion-icon name="eye" slot="icon-only"></ion-icon>
+                </ion-button>
+                
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  (click)="editService(service)">
+                  <ion-icon name="create" slot="icon-only"></ion-icon>
+                </ion-button>
+                
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  color="medium"
+                  (click)="toggleServiceStatus(service)">
+                  <ion-icon 
+                    [name]="service.isActive ? 'pause' : 'play'" 
+                    slot="icon-only">
+                  </ion-icon>
+                </ion-button>
+                
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  color="danger"
+                  (click)="deleteService(service)">
+                  <ion-icon name="trash" slot="icon-only"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Grid View -->
+      <div class="services-grid" *ngIf="viewMode === 'grid'">
+        <ion-grid>
+          <ion-row>
+            <ion-col 
+              *ngFor="let service of services$ | async; trackBy: trackByServiceId"
+              size="12" 
+              size-sm="6" 
+              size-md="4" 
+              size-lg="3">
+              
+              <ion-card 
+                class="service-card grid-view"
+                [class.selected]="isSelected(service.serviceId)">
+                
+                <!-- Selection Checkbox -->
+                <div class="card-header">
+                  <ion-checkbox
+                    [(ngModel)]="service.selected"
+                    (ionChange)="onServiceSelectionChange(service)"
+                    class="selection-checkbox">
+                  </ion-checkbox>
+                  
+                  <ion-badge 
+                    [color]="service.isActive ? 'success' : 'medium'"
+                    class="status-badge">
+                    {{ service.isActive ? 'Active' : 'Inactive' }}
+                  </ion-badge>
+                </div>
+
+                <!-- Service Image -->
+                <div class="service-image">
+                  <img 
+                    [src]="service.imageUrl || '/assets/images/default-service.jpg'" 
+                    [alt]="service.name"
+                    onerror="this.src='/assets/images/default-service.jpg'">
+                </div>
+
+                <ion-card-content>
+                  <!-- Service Info -->
+                  <div class="service-info">
+                    <h3>{{ service.name }}</h3>
+                    <p class="description">{{ service.description }}</p>
+                    <div class="service-meta">
+                      <span class="category">{{ service.categoryName }}</span>
+                      <span class="duration">{{ formatDuration(service.duration) }}</span>
+                      <div class="price">{{ formatPrice(service.price) }}</div>
+                    </div>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="service-actions">
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      (click)="viewService(service)">
+                      <ion-icon name="eye" slot="icon-only"></ion-icon>
+                    </ion-button>
+                    
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      (click)="editService(service)">
+                      <ion-icon name="create" slot="icon-only"></ion-icon>
+                    </ion-button>
+                    
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      color="medium"
+                      (click)="toggleServiceStatus(service)">
+                      <ion-icon 
+                        [name]="service.isActive ? 'pause' : 'play'" 
+                        slot="icon-only">
+                      </ion-icon>
+                    </ion-button>
+                    
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      color="danger"
+                      (click)="deleteService(service)">
+                      <ion-icon name="trash" slot="icon-only"></ion-icon>
+                    </ion-button>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="(services$ | async)?.length === 0 && !loading">
+        <ion-icon name="storefront-outline" class="empty-icon"></ion-icon>
+        <h3>No Services Found</h3>
+        <p *ngIf="hasActiveFilters()">Try adjusting your filters or search terms.</p>
+        <p *ngIf="!hasActiveFilters()">Start by creating your first service.</p>
+        <ion-button 
+          color="primary" 
+          (click)="createService()"
+          *ngIf="!hasActiveFilters()">
+          <ion-icon name="add" slot="start"></ion-icon>
+          Create Service
+        </ion-button>
+        <ion-button 
+          fill="outline" 
+          color="primary" 
+          (click)="clearFilters()"
+          *ngIf="hasActiveFilters()">
+          Clear Filters
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container" *ngIf="totalPages > 1 && !loading">
+      <ion-grid>
+        <ion-row class="ion-align-items-center">
+          <ion-col size="auto">
+            <ion-button 
+              fill="clear" 
+              [disabled]="currentPage === 1"
+              (click)="goToPage(currentPage - 1)">
+              <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-col>
+          
+          <ion-col class="ion-text-center">
+            <span class="pagination-info">
+              Page {{ currentPage }} of {{ totalPages }}
+            </span>
+          </ion-col>
+          
+          <ion-col size="auto">
+            <ion-button 
+              fill="clear" 
+              [disabled]="currentPage === totalPages"
+              (click)="goToPage(currentPage + 1)">
+              <ion-icon name="chevron-forward" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+  </div>
+</app-main-layout>

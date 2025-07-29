@@ -1,0 +1,326 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      <span *ngIf="mode === 'service'">{{ isEditMode ? 'Edit Service' : 'Create New Service' }}</span>
+      <span *ngIf="mode === 'category'">{{ category ? 'Edit Category' : 'Create New Category' }}</span>
+      <span *ngIf="mode === 'service-type'">{{ serviceType ? 'Edit Service Type' : 'Create New Service Type' }}</span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="dismiss()">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Category Form -->
+  <form *ngIf="mode === 'category'" [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="category-form">
+    <!-- Category Name -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Category Name <span class="required">*</span>
+      </ion-label>
+      <ion-input
+        formControlName="name"
+        placeholder="Enter category name"
+        [class.ion-invalid]="isFieldInvalid('name')"
+        [class.ion-touched]="categoryForm.get('name')?.touched">
+      </ion-input>
+      <ion-note slot="error" *ngIf="isFieldInvalid('name')">
+        {{ getFieldError('name') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Category Description -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Description <span class="required">*</span>
+      </ion-label>
+      <ion-textarea
+        formControlName="description"
+        placeholder="Enter category description"
+        rows="3"
+        [class.ion-invalid]="isFieldInvalid('description')"
+        [class.ion-touched]="categoryForm.get('description')?.touched">
+      </ion-textarea>
+      <ion-note slot="error" *ngIf="isFieldInvalid('description')">
+        {{ getFieldError('description') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Display Order -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Display Order <span class="required">*</span>
+      </ion-label>
+      <ion-input
+        type="number"
+        formControlName="displayOrder"
+        placeholder="Enter display order (1, 2, 3...)"
+        [class.ion-invalid]="isFieldInvalid('displayOrder')"
+        [class.ion-touched]="categoryForm.get('displayOrder')?.touched">
+      </ion-input>
+      <ion-note slot="error" *ngIf="isFieldInvalid('displayOrder')">
+        {{ getFieldError('displayOrder') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Image URL -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">Image URL (Optional)</ion-label>
+      <ion-input
+        formControlName="imageUrl"
+        placeholder="Enter image URL"
+        [class.ion-invalid]="isFieldInvalid('imageUrl')"
+        [class.ion-touched]="categoryForm.get('imageUrl')?.touched">
+      </ion-input>
+    </ion-item>
+
+    <!-- Active Status -->
+    <ion-item class="form-item">
+      <ion-label>Active</ion-label>
+      <ion-toggle formControlName="isActive" slot="end"></ion-toggle>
+    </ion-item>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <ion-button 
+        type="submit" 
+        expand="block" 
+        color="primary"
+        [disabled]="!categoryForm.valid">
+        {{ category ? 'Update Category' : 'Create Category' }}
+      </ion-button>
+    </div>
+  </form>
+
+  <!-- Service Type Form -->
+  <form *ngIf="mode === 'service-type'" [formGroup]="serviceTypeForm" (ngSubmit)="onSubmit()" class="service-type-form">
+    <!-- Service Type Name -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Service Type Name <span class="required">*</span>
+      </ion-label>
+      <ion-input
+        formControlName="name"
+        placeholder="Enter service type name"
+        [class.ion-invalid]="isFieldInvalid('name')"
+        [class.ion-touched]="serviceTypeForm.get('name')?.touched">
+      </ion-input>
+      <ion-note slot="error" *ngIf="isFieldInvalid('name')">
+        {{ getFieldError('name') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Service Type Description -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Description <span class="required">*</span>
+      </ion-label>
+      <ion-textarea
+        formControlName="description"
+        placeholder="Enter service type description"
+        rows="3"
+        [class.ion-invalid]="isFieldInvalid('description')"
+        [class.ion-touched]="serviceTypeForm.get('description')?.touched">
+      </ion-textarea>
+      <ion-note slot="error" *ngIf="isFieldInvalid('description')">
+        {{ getFieldError('description') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Display Order -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Display Order <span class="required">*</span>
+      </ion-label>
+      <ion-input
+        type="number"
+        formControlName="displayOrder"
+        placeholder="Enter display order (1, 2, 3...)"
+        [class.ion-invalid]="isFieldInvalid('displayOrder')"
+        [class.ion-touched]="serviceTypeForm.get('displayOrder')?.touched">
+      </ion-input>
+      <ion-note slot="error" *ngIf="isFieldInvalid('displayOrder')">
+        {{ getFieldError('displayOrder') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Active Status -->
+    <ion-item class="form-item">
+      <ion-label>Active</ion-label>
+      <ion-toggle formControlName="isActive" slot="end"></ion-toggle>
+    </ion-item>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <ion-button 
+        type="submit" 
+        expand="block" 
+        color="primary"
+        [disabled]="!serviceTypeForm.valid || loading">
+        <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+        <span *ngIf="!loading">
+          {{ serviceType ? 'Update Service Type' : 'Create Service Type' }}
+        </span>
+      </ion-button>
+    </div>
+  </form>
+
+  <!-- Service Form -->
+  <form *ngIf="mode === 'service'" [formGroup]="serviceForm" (ngSubmit)="onSubmit()" class="service-form">
+    <!-- Service Name -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Service Name <span class="required">*</span>
+      </ion-label>
+      <ion-input
+        formControlName="name"
+        placeholder="Enter service name"
+        [class.ion-invalid]="isFieldInvalid('name')"
+        [class.ion-touched]="serviceForm.get('name')?.touched">
+      </ion-input>
+      <ion-note slot="error" *ngIf="isFieldInvalid('name')">
+        {{ getFieldError('name') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Service Description -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Description <span class="required">*</span>
+      </ion-label>
+      <ion-textarea
+        formControlName="description"
+        placeholder="Enter service description"
+        rows="3"
+        [class.ion-invalid]="isFieldInvalid('description')"
+        [class.ion-touched]="serviceForm.get('description')?.touched">
+      </ion-textarea>
+      <ion-note slot="error" *ngIf="isFieldInvalid('description')">
+        {{ getFieldError('description') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Service Category -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Category <span class="required">*</span>
+      </ion-label>
+      <ion-select
+        formControlName="serviceCategoryId"
+        placeholder="Select a category"
+        [class.ion-invalid]="isFieldInvalid('serviceCategoryId')"
+        [class.ion-touched]="serviceForm.get('serviceCategoryId')?.touched">
+        <ion-select-option 
+          *ngFor="let category of categories" 
+          [value]="category.serviceCategoryId">
+          {{ category.name }}
+        </ion-select-option>
+      </ion-select>
+      <ion-note slot="error" *ngIf="isFieldInvalid('serviceCategoryId')">
+        {{ getFieldError('serviceCategoryId') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Service Type -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Service Type <span class="required">*</span>
+      </ion-label>
+      <ion-select
+        formControlName="serviceType"
+        placeholder="Select service type"
+        [class.ion-invalid]="isFieldInvalid('serviceType')"
+        [class.ion-touched]="serviceForm.get('serviceType')?.touched">
+        <ion-select-option 
+          *ngFor="let type of serviceTypes" 
+          [value]="type.name">
+          {{ type.name }}
+        </ion-select-option>
+      </ion-select>
+      <ion-note slot="error" *ngIf="isFieldInvalid('serviceType')">
+        {{ getFieldError('serviceType') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Duration -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Duration (minutes) <span class="required">*</span>
+      </ion-label>
+      <ion-input
+        type="number"
+        formControlName="duration"
+        placeholder="Enter duration in minutes"
+        [class.ion-invalid]="isFieldInvalid('duration')"
+        [class.ion-touched]="serviceForm.get('duration')?.touched">
+      </ion-input>
+      <ion-note slot="helper" *ngIf="serviceForm.get('duration')?.value">
+        {{ formatDurationDisplay(serviceForm.get('duration')?.value) }}
+      </ion-note>
+      <ion-note slot="error" *ngIf="isFieldInvalid('duration')">
+        {{ getFieldError('duration') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Price -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">
+        Price <span class="required">*</span>
+      </ion-label>
+      <ion-input
+        type="number"
+        step="0.01"
+        formControlName="price"
+        placeholder="Enter price"
+        [class.ion-invalid]="isFieldInvalid('price')"
+        [class.ion-touched]="serviceForm.get('price')?.touched">
+      </ion-input>
+      <ion-note slot="helper" *ngIf="serviceForm.get('price')?.value">
+        {{ currencyService.formatPrice(serviceForm.get('price')?.value) }}
+      </ion-note>
+      <ion-note slot="error" *ngIf="isFieldInvalid('price')">
+        {{ getFieldError('price') }}
+      </ion-note>
+    </ion-item>
+
+    <!-- Image URL -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">Image URL (Optional)</ion-label>
+      <ion-input
+        formControlName="imageUrl"
+        placeholder="Enter image URL"
+        [class.ion-invalid]="isFieldInvalid('imageUrl')"
+        [class.ion-touched]="serviceForm.get('imageUrl')?.touched">
+      </ion-input>
+    </ion-item>
+
+    <!-- Requires Resource -->
+    <ion-item class="form-item">
+      <ion-label>Requires Resource</ion-label>
+      <ion-toggle formControlName="requiresResource" slot="end"></ion-toggle>
+    </ion-item>
+
+    <!-- Active Status -->
+    <ion-item class="form-item">
+      <ion-label>Active</ion-label>
+      <ion-toggle formControlName="isActive" slot="end"></ion-toggle>
+    </ion-item>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <ion-button 
+        type="submit" 
+        expand="block" 
+        color="primary"
+        [disabled]="!serviceForm.valid || loading">
+        <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+        <span *ngIf="!loading">
+          {{ isEditMode ? 'Update Service' : 'Create Service' }}
+        </span>
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

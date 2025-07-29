@@ -1,0 +1,175 @@
+<app-main-layout>
+  <div class="settings-container">
+    <h1>Settings</h1>
+    
+    <!-- Settings Tabs -->
+    <ion-segment [(ngModel)]="selectedTab" (ionChange)="onTabChange($event)">
+      <ion-segment-button value="profile">
+        <ion-icon name="person-outline"></ion-icon>
+        <ion-label>Profile</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="business">
+        <ion-icon name="business-outline"></ion-icon>
+        <ion-label>Business</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="categories">
+        <ion-icon name="folder-outline"></ion-icon>
+        <ion-label>Categories</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="service-types">
+        <ion-icon name="pricetag-outline"></ion-icon>
+        <ion-label>Service Types</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      <!-- Profile Settings Tab -->
+      <div *ngIf="selectedTab === 'profile'" class="tab-panel">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Profile Settings</ion-card-title>
+            <ion-card-subtitle>Manage your personal information</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label>Email</ion-label>
+              <ion-input [value]="currentUser?.email" readonly></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-label>Role</ion-label>
+              <ion-input [value]="currentUser?.role" readonly></ion-input>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Business Settings Tab -->
+      <div *ngIf="selectedTab === 'business'" class="tab-panel">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Business Settings</ion-card-title>
+            <ion-card-subtitle>Configure your business preferences</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label>Currency</ion-label>
+              <ion-select [(ngModel)]="businessSettings.currency">
+                <ion-select-option value="USD">USD - US Dollar</ion-select-option>
+                <ion-select-option value="NGN">NGN - Nigerian Naira</ion-select-option>
+                <ion-select-option value="EUR">EUR - Euro</ion-select-option>
+                <ion-select-option value="GBP">GBP - British Pound</ion-select-option>
+              </ion-select>
+            </ion-item>
+            <ion-item>
+              <ion-label>Time Zone</ion-label>
+              <ion-input [(ngModel)]="businessSettings.timeZone"></ion-input>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Categories Management Tab -->
+      <div *ngIf="selectedTab === 'categories'" class="tab-panel">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Manage Service Categories</ion-card-title>
+            <ion-card-subtitle>Add, edit, and organize your service categories</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <!-- Add New Category Button -->
+            <ion-button 
+              fill="solid" 
+              color="primary" 
+              (click)="openCategoryModal()"
+              class="add-category-btn">
+              <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+              Add New Category
+            </ion-button>
+
+            <!-- Categories List -->
+            <div class="categories-list" *ngIf="categories.length > 0">
+              <ion-item *ngFor="let category of categories" class="category-item">
+                <ion-label>
+                  <h3>{{ category.name }}</h3>
+                  <p>{{ category.description }}</p>
+                  <p class="category-meta">Display Order: {{ category.displayOrder }} | Status: {{ category.isActive ? 'Active' : 'Inactive' }}</p>
+                </ion-label>
+                <ion-button 
+                  fill="clear" 
+                  color="primary" 
+                  (click)="editCategory(category)">
+                  <ion-icon name="create-outline"></ion-icon>
+                </ion-button>
+                <ion-button 
+                  fill="clear" 
+                  color="danger" 
+                  (click)="deleteCategory(category)">
+                  <ion-icon name="trash-outline"></ion-icon>
+                </ion-button>
+              </ion-item>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="categories.length === 0" class="empty-state">
+              <ion-icon name="folder-outline" class="empty-icon"></ion-icon>
+              <h3>No Categories Yet</h3>
+              <p>Create your first service category to get started</p>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Service Types Management Tab -->
+      <div *ngIf="selectedTab === 'service-types'" class="tab-panel">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Manage Service Types</ion-card-title>
+            <ion-card-subtitle>Add, edit, and organize your service types</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <!-- Add New Service Type Button -->
+            <ion-button 
+              fill="solid" 
+              color="primary" 
+              (click)="openServiceTypeModal()"
+              class="add-service-type-btn">
+              <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+              Add New Service Type
+            </ion-button>
+
+            <!-- Service Types List -->
+            <div class="service-types-list" *ngIf="serviceTypes.length > 0">
+              <ion-item *ngFor="let serviceType of serviceTypes" class="service-type-item">
+                <ion-label>
+                  <h3>{{ serviceType.name }}</h3>
+                  <p>{{ serviceType.description }}</p>
+                  <p class="service-type-meta">Display Order: {{ serviceType.displayOrder }} | Status: {{ serviceType.isActive ? 'Active' : 'Inactive' }}</p>
+                </ion-label>
+                <ion-button 
+                  fill="clear" 
+                  color="primary" 
+                  (click)="editServiceType(serviceType)">
+                  <ion-icon name="create-outline"></ion-icon>
+                </ion-button>
+                <ion-button 
+                  fill="clear" 
+                  color="danger" 
+                  (click)="deleteServiceType(serviceType)">
+                  <ion-icon name="trash-outline"></ion-icon>
+                </ion-button>
+              </ion-item>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="serviceTypes.length === 0" class="empty-state">
+              <ion-icon name="pricetag-outline" class="empty-icon"></ion-icon>
+              <h3>No Service Types Yet</h3>
+              <p>Create your first service type to get started</p>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+  </div>
+</app-main-layout>
