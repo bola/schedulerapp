@@ -8,6 +8,10 @@ export interface LoginResponse {
   success: boolean;
   token?: string;
   user?: User;
+  tenantId?: string;
+  tenantSubdomain?: string;
+  currency?: string;
+  timeZone?: string;
   message?: string;
 }
 

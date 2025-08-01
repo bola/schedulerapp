@@ -1,0 +1,636 @@
+.staff-container {
+  padding: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  // Header Section
+  .staff-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+
+    .title-section {
+      h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--ion-color-dark);
+      }
+
+      .subtitle {
+        margin: 0.25rem 0 0 0;
+        color: var(--ion-color-medium);
+        font-size: 0.9rem;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+
+      ion-button.active {
+        --background: var(--ion-color-primary);
+        --color: var(--ion-color-primary-contrast);
+      }
+    }
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: stretch;
+      
+      .header-actions {
+        justify-content: flex-end;
+      }
+    }
+  }
+
+  // Statistics Cards
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    .stat-card {
+      margin: 0;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      }
+
+      ion-card-content {
+        padding: 1.25rem;
+      }
+
+      .stat-content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        .stat-icon {
+          font-size: 2.5rem;
+          color: var(--ion-color-primary);
+          
+          &.active {
+            color: var(--ion-color-success);
+          }
+          
+          &.available {
+            color: var(--ion-color-secondary);
+          }
+          
+          &.rating {
+            color: var(--ion-color-warning);
+          }
+        }
+
+        .stat-details {
+          flex: 1;
+
+          h3 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--ion-color-dark);
+          }
+
+          p {
+            margin: 0.25rem 0 0 0;
+            color: var(--ion-color-medium);
+            font-size: 0.85rem;
+            font-weight: 500;
+          }
+        }
+      }
+    }
+  }
+
+  // Search Section
+  .search-section {
+    margin-bottom: 1rem;
+
+    ion-searchbar {
+      --background: var(--ion-color-light);
+      --border-radius: 12px;
+      --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      --color: var(--ion-color-dark);
+    }
+  }
+
+  // Filters Panel
+  .filters-panel {
+    background: var(--ion-color-light);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+
+    &.show {
+      max-height: 200px;
+      opacity: 1;
+    }
+
+    ion-select {
+      --background: white;
+      --border-radius: 8px;
+      --padding-start: 12px;
+      --padding-end: 12px;
+      border: 1px solid var(--ion-color-light-shade);
+    }
+  }
+
+  // View Controls
+  .view-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--ion-color-light);
+    border-radius: 12px;
+
+    .view-toggle {
+      ion-segment {
+        --background: white;
+        border-radius: 8px;
+        min-width: 120px;
+      }
+    }
+
+    .selection-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--ion-color-medium);
+      font-size: 0.9rem;
+    }
+
+    .results-info {
+      color: var(--ion-color-medium);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: 1rem;
+      align-items: stretch;
+    }
+  }
+
+  // Loading State
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    color: var(--ion-color-medium);
+
+    ion-spinner {
+      margin-bottom: 1rem;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+  }
+
+  // Staff Content
+  .staff-content {
+    // List View
+    .staff-list {
+      .staff-card {
+        margin-bottom: 1rem;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+        &.selected {
+          border: 2px solid var(--ion-color-primary);
+        }
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .staff-list-item {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          padding: 0.5rem 0;
+
+          .selection-checkbox {
+            margin: 0;
+            flex-shrink: 0;
+          }
+
+          // Staff Avatar
+          .staff-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            position: relative;
+
+            img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+            }
+
+            .avatar-initials {
+              width: 100%;
+              height: 100%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
+              color: white;
+              font-weight: 600;
+              font-size: 1.2rem;
+            }
+          }
+
+          // Staff Info
+          .staff-info {
+            flex: 1;
+            min-width: 0;
+
+            h3 {
+              margin: 0 0 0.25rem 0;
+              font-size: 1.1rem;
+              font-weight: 600;
+              color: var(--ion-color-dark);
+            }
+
+            .title {
+              margin: 0 0 0.5rem 0;
+              color: var(--ion-color-primary);
+              font-size: 0.9rem;
+              font-weight: 500;
+            }
+
+            .staff-meta {
+              display: flex;
+              gap: 1rem;
+              margin-bottom: 0.5rem;
+              font-size: 0.8rem;
+              color: var(--ion-color-medium);
+
+              @media (max-width: 768px) {
+                flex-direction: column;
+                gap: 0.25rem;
+              }
+            }
+
+            .specialties {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 0.25rem;
+              align-items: center;
+
+              ion-chip {
+                --background: var(--ion-color-primary-tint);
+                --color: var(--ion-color-primary);
+                font-size: 0.7rem;
+                height: 24px;
+
+                &.hidden {
+                  display: none;
+                }
+              }
+
+              .more-count {
+                font-size: 0.75rem;
+                color: var(--ion-color-medium);
+              }
+            }
+          }
+
+          // Staff Status
+          .staff-status {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+
+            .status-badge {
+              font-size: 0.75rem;
+            }
+
+            .availability-indicator {
+              display: flex;
+              align-items: center;
+              gap: 0.25rem;
+              font-size: 0.7rem;
+              color: var(--ion-color-medium);
+
+              ion-icon {
+                font-size: 0.8rem;
+                
+                &.available {
+                  color: var(--ion-color-success);
+                }
+                
+                &.busy {
+                  color: var(--ion-color-warning);
+                }
+              }
+            }
+          }
+
+          // Action Buttons
+          .staff-actions {
+            display: flex;
+            gap: 0.25rem;
+            flex-shrink: 0;
+
+            ion-button {
+              --padding-start: 8px;
+              --padding-end: 8px;
+              height: 32px;
+              width: 32px;
+            }
+
+            @media (max-width: 768px) {
+              flex-direction: column;
+            }
+          }
+
+          @media (max-width: 768px) {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+
+            .staff-info {
+              order: 1;
+            }
+
+            .staff-status {
+              order: 2;
+              flex-direction: row;
+              justify-content: space-between;
+            }
+
+            .staff-actions {
+              order: 3;
+              justify-content: center;
+            }
+          }
+        }
+      }
+    }
+
+    // Grid View
+    .staff-grid {
+      .staff-card {
+        margin-bottom: 1rem;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+        &.selected {
+          border: 2px solid var(--ion-color-primary);
+        }
+
+        &:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 1rem 1rem 0.5rem 1rem;
+
+          .selection-checkbox {
+            margin: 0;
+          }
+
+          .status-badge {
+            font-size: 0.75rem;
+          }
+        }
+
+        // Staff Avatar Large
+        .staff-avatar-large {
+          width: 80px;
+          height: 80px;
+          border-radius: 50%;
+          overflow: hidden;
+          margin: 0 auto 1rem auto;
+          position: relative;
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+
+          .avatar-initials-large {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
+            color: white;
+            font-weight: 600;
+            font-size: 1.5rem;
+          }
+
+          .availability-dot {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid white;
+
+            &.available {
+              background-color: var(--ion-color-success);
+            }
+
+            &.busy {
+              background-color: var(--ion-color-warning);
+            }
+          }
+        }
+
+        ion-card-content {
+          padding: 0 1rem 1rem 1rem;
+          text-align: center;
+
+          .staff-info {
+            margin-bottom: 1rem;
+
+            h3 {
+              margin: 0 0 0.25rem 0;
+              font-size: 1.1rem;
+              font-weight: 600;
+              color: var(--ion-color-dark);
+            }
+
+            .title {
+              margin: 0 0 0.5rem 0;
+              color: var(--ion-color-primary);
+              font-size: 0.9rem;
+              font-weight: 500;
+            }
+
+            .staff-meta {
+              display: flex;
+              justify-content: center;
+              gap: 1rem;
+              margin-bottom: 0.5rem;
+              font-size: 0.8rem;
+              color: var(--ion-color-medium);
+
+              @media (max-width: 480px) {
+                flex-direction: column;
+                gap: 0.25rem;
+              }
+            }
+
+            .specialties {
+              display: flex;
+              justify-content: center;
+              flex-wrap: wrap;
+              gap: 0.25rem;
+              align-items: center;
+
+              ion-chip {
+                --background: var(--ion-color-primary-tint);
+                --color: var(--ion-color-primary);
+                font-size: 0.7rem;
+                height: 24px;
+              }
+
+              .more-count {
+                font-size: 0.75rem;
+                color: var(--ion-color-medium);
+              }
+            }
+          }
+
+          .staff-actions {
+            display: flex;
+            justify-content: center;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+
+            ion-button {
+              --padding-start: 8px;
+              --padding-end: 8px;
+              height: 32px;
+              width: 32px;
+            }
+          }
+        }
+      }
+    }
+
+    // Empty State
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--ion-color-medium);
+
+      .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        color: var(--ion-color-light-shade);
+      }
+
+      h3 {
+        margin: 0 0 1rem 0;
+        font-size: 1.2rem;
+        color: var(--ion-color-dark);
+      }
+
+      p {
+        margin: 0 0 1.5rem 0;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      ion-button {
+        margin: 0.5rem;
+      }
+    }
+  }
+
+  // Pagination
+  .pagination-container {
+    margin-top: 2rem;
+    padding: 1rem;
+    background: var(--ion-color-light);
+    border-radius: 12px;
+
+    .pagination-info {
+      color: var(--ion-color-medium);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    ion-button {
+      --padding-start: 12px;
+      --padding-end: 12px;
+    }
+  }
+
+  // Responsive Design
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .staff-content .staff-grid {
+      .staff-card .staff-avatar-large {
+        width: 60px;
+        height: 60px;
+
+        .avatar-initials-large {
+          font-size: 1.2rem;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 480px) {
+    .stats-grid {
+      .stat-card {
+        .stat-content {
+          .stat-icon {
+            font-size: 2rem;
+          }
+
+          .stat-details {
+            h3 {
+              font-size: 1.5rem;
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,283 @@
+.staff-form {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-y: auto;
+
+  // Form Sections
+  .form-section {
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: var(--ion-color-light);
+    border-radius: 12px;
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0 0 1rem 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ion-color-primary);
+
+      ion-icon {
+        font-size: 1.2rem;
+      }
+    }
+  }
+
+  // Form Items
+  .form-item {
+    margin-bottom: 1rem;
+    --background: white;
+    --border-radius: 8px;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    border: 1px solid var(--ion-color-light-shade);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    ion-label {
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+
+      .required {
+        color: var(--ion-color-danger);
+        font-weight: 600;
+      }
+    }
+
+    ion-input,
+    ion-textarea,
+    ion-datetime {
+      --padding-top: 12px;
+      --padding-bottom: 12px;
+    }
+
+    ion-note[slot="error"] {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--ion-color-danger);
+    }
+
+    // Invalid field styling
+    &:has(.ion-invalid.ion-touched) {
+      border-color: var(--ion-color-danger);
+    }
+  }
+
+  // Specialties Input
+  .specialties-input {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    ion-input {
+      flex: 1;
+    }
+
+    ion-button {
+      --padding-start: 8px;
+      --padding-end: 8px;
+      height: 36px;
+      width: 36px;
+    }
+  }
+
+  .specialties-list {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    ion-chip {
+      --background: var(--ion-color-primary-tint);
+      --color: var(--ion-color-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        --background: var(--ion-color-primary);
+        --color: var(--ion-color-primary-contrast);
+      }
+
+      ion-icon {
+        margin-left: 0.25rem;
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  // Image Preview
+  .image-preview {
+    margin-top: 1rem;
+    text-align: center;
+
+    .preview-image {
+      max-width: 150px;
+      max-height: 150px;
+      border-radius: 50%;
+      border: 3px solid var(--ion-color-primary);
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  // Checkbox styling
+  ion-item:has(ion-checkbox) {
+    --padding-start: 16px;
+    
+    ion-checkbox {
+      margin-right: 1rem;
+    }
+
+    ion-label p {
+      margin: 0.25rem 0 0 0;
+      font-size: 0.85rem;
+      color: var(--ion-color-medium);
+    }
+  }
+
+  // Form Actions
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1.5rem 1rem 1rem 1rem;
+    border-top: 1px solid var(--ion-color-light-shade);
+    margin-top: 2rem;
+    background: white;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+
+    ion-button {
+      min-width: 120px;
+      --border-radius: 8px;
+
+      ion-spinner {
+        margin-right: 0.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      flex-direction: column-reverse;
+      
+      ion-button {
+        width: 100%;
+      }
+    }
+  }
+
+  // Debug Info (development only)
+  .debug-info {
+    margin-top: 2rem;
+    padding: 1rem;
+    background: var(--ion-color-warning-tint);
+    border-radius: 8px;
+    border: 1px solid var(--ion-color-warning);
+
+    h4 {
+      margin: 0 0 0.5rem 0;
+      color: var(--ion-color-warning-shade);
+    }
+
+    p {
+      margin: 0.25rem 0;
+      font-family: monospace;
+      font-size: 0.8rem;
+      word-break: break-all;
+    }
+  }
+}
+
+// Modal specific styling
+ion-header {
+  ion-toolbar {
+    --background: var(--ion-color-primary);
+    --color: var(--ion-color-primary-contrast);
+
+    ion-title {
+      font-weight: 600;
+    }
+
+    ion-button {
+      --color: var(--ion-color-primary-contrast);
+    }
+  }
+}
+
+ion-content {
+  --background: var(--ion-color-light-tint);
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .staff-form {
+    .form-section {
+      margin-bottom: 1.5rem;
+      padding: 0.75rem;
+
+      .section-title {
+        font-size: 1rem;
+      }
+    }
+
+    .form-item {
+      --padding-start: 12px;
+      --padding-end: 12px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .staff-form {
+    .specialties-list {
+      ion-chip {
+        font-size: 0.8rem;
+        height: 28px;
+      }
+    }
+
+    .image-preview .preview-image {
+      max-width: 120px;
+      max-height: 120px;
+    }
+  }
+}
+
+// Form validation animations
+.form-item {
+  transition: border-color 0.2s ease;
+
+  &:has(.ion-invalid.ion-touched) {
+    animation: shake 0.5s ease-in-out;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+// Loading state
+.form-actions ion-button[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+// Modal specific styling for staff form
+ion-modal.staff-form-modal {
+  ion-content {
+    --overflow: auto;
+    
+    .scroll-content {
+      overflow-y: auto;
+      height: 100%;
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { ApiService } from './api.service';
+import { CurrencyService } from './currency.service';
 import { LoginRequest, LoginResponse, User } from '../interfaces/auth.interface';
 
 @Injectable({
@@ -14,19 +15,28 @@ export class AuthService {
   public currentUser$ = this.currentUserSubject.asObservable();
   public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
 
-  constructor(private apiService: ApiService) {
+  constructor(
+    private apiService: ApiService,
+    private currencyService: CurrencyService
+  ) {
     this.initializeAuth();
   }
 
   private initializeAuth(): void {
     const token = localStorage.getItem('jwt_token');
     const userData = localStorage.getItem('user_data');
+    const tenantCurrency = localStorage.getItem('tenant_currency');
     
     if (token && userData) {
       try {
         const user = JSON.parse(userData);
         this.currentUserSubject.next(user);
         this.isAuthenticatedSubject.next(true);
+        
+        // Restore tenant currency if available
+        if (tenantCurrency) {
+          this.currencyService.setCurrency(tenantCurrency);
+        }
       } catch (error) {
         console.error('Error parsing stored user data:', error);
         this.logout();
@@ -38,13 +48,17 @@ export class AuthService {
     return this.apiService.post<any>('/auth/login', credentials, false)
       .pipe(
         map(response => {
-          // API returns {success: true, data: {token, user, tenantId, tenantSubdomain}}
+          // API returns {success: true, data: {token, user, tenantId, tenantSubdomain, currency, timeZone}}
           // Convert to LoginResponse format
           if (response.success && response.data) {
             return {
               success: response.success,
               token: response.data.token,
               user: response.data.user,
+              tenantId: response.data.tenantId,
+              tenantSubdomain: response.data.tenantSubdomain,
+              currency: response.data.currency,
+              timeZone: response.data.timeZone,
               message: response.message
             } as LoginResponse;
           }
@@ -53,6 +67,17 @@ export class AuthService {
         tap(response => {
           if (response.success && response.token && response.user) {
             this.setSession(response.token, response.user);
+            
+            // Set tenant currency if provided
+            if (response.currency) {
+              this.currencyService.setCurrency(response.currency);
+              localStorage.setItem('tenant_currency', response.currency);
+            }
+            
+            // Store tenant timezone if provided
+            if (response.timeZone) {
+              localStorage.setItem('tenant_timezone', response.timeZone);
+            }
           }
         })
       );
@@ -68,6 +93,8 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem('jwt_token');
     localStorage.removeItem('user_data');
+    localStorage.removeItem('tenant_currency');
+    localStorage.removeItem('tenant_timezone');
     this.currentUserSubject.next(null);
     this.isAuthenticatedSubject.next(false);
   }

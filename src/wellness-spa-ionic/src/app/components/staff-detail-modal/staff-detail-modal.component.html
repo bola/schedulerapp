@@ -1,0 +1,328 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      Staff Details - {{ staff?.fullName }}
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="dismiss()">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="staff-detail-container">
+    
+    <!-- Staff Header -->
+    <div class="staff-header">
+      <div class="staff-avatar">
+        <img 
+          *ngIf="staff?.imageUrl" 
+          [src]="staff.imageUrl" 
+          [alt]="staff.fullName"
+          onerror="this.style.display='none'">
+        <div 
+          *ngIf="!staff?.imageUrl" 
+          class="avatar-initials">
+          {{ staff?.initials }}
+        </div>
+      </div>
+      
+      <div class="staff-basic-info">
+        <h1>{{ staff?.fullName }}</h1>
+        <p class="title">{{ staff?.title }}</p>
+        <div class="status-info">
+          <ion-badge 
+            [color]="getStatusColor(staff?.isActive || false)"
+            class="status-badge">
+            {{ getStatusText(staff?.isActive || false) }}
+          </ion-badge>
+          <span class="availability">{{ getStaffAvailability() }}</span>
+        </div>
+        
+        <div class="quick-stats" *ngIf="!loading">
+          <div class="stat-item">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>{{ getExperienceYears() }} years</span>
+          </div>
+          <div class="stat-item">
+            <ion-icon name="flower-outline"></ion-icon>
+            <span>{{ getServiceCount() }} services</span>
+          </div>
+          <div class="stat-item" *ngIf="staffStats?.averageRating">
+            <ion-icon name="star"></ion-icon>
+            <span>{{ staffStats.averageRating.toFixed(1) }} rating</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <ion-button fill="outline" size="small" (click)="editStaff()">
+          <ion-icon name="create-outline" slot="start"></ion-icon>
+          Edit
+        </ion-button>
+        <ion-button 
+          fill="outline" 
+          size="small"
+          [color]="staff?.isActive ? 'medium' : 'success'"
+          (click)="toggleStatus()">
+          <ion-icon 
+            [name]="staff?.isActive ? 'pause-outline' : 'play-outline'" 
+            slot="start"></ion-icon>
+          {{ staff?.isActive ? 'Deactivate' : 'Activate' }}
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading staff details...</p>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-section" *ngIf="!loading">
+      <ion-segment 
+        [(ngModel)]="selectedTab" 
+        (ionChange)="onTabChange($event)">
+        <ion-segment-button 
+          *ngFor="let tab of tabs" 
+          [value]="tab.value">
+          <ion-icon [name]="tab.icon"></ion-icon>
+          <ion-label>{{ tab.label }}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <!-- Tab Content -->
+      <div class="tab-content">
+        
+        <!-- Overview Tab -->
+        <div class="tab-panel" *ngIf="selectedTab === 'overview'">
+          <div class="overview-grid">
+            
+            <!-- Personal Information -->
+            <div class="info-section">
+              <h3 class="section-title">
+                <ion-icon name="person-outline"></ion-icon>
+                Personal Information
+              </h3>
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="label">Full Name:</span>
+                  <span class="value">{{ staff?.fullName }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Email:</span>
+                  <span class="value">{{ staff?.email }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Phone:</span>
+                  <span class="value">{{ staff?.phoneNumber || 'Not provided' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Hire Date:</span>
+                  <span class="value">{{ formatDate(staff?.hireDate || '') }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Experience:</span>
+                  <span class="value">{{ getExperienceYears() }} years</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Hourly Rate:</span>
+                  <span class="value">{{ formatHourlyRate(staff?.hourlyRate || 0) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Specialties -->
+            <div class="info-section" *ngIf="getStaffSpecialties().length > 0">
+              <h3 class="section-title">
+                <ion-icon name="medal-outline"></ion-icon>
+                Specialties
+              </h3>
+              <div class="specialties-list">
+                <ion-chip 
+                  *ngFor="let specialty of getStaffSpecialties()" 
+                  color="primary">
+                  {{ specialty }}
+                </ion-chip>
+              </div>
+            </div>
+
+            <!-- Bio/Notes -->
+            <div class="info-section" *ngIf="staff?.notes">
+              <h3 class="section-title">
+                <ion-icon name="document-text-outline"></ion-icon>
+                Bio / Notes
+              </h3>
+              <p class="bio-text">{{ staff?.notes }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Services Tab -->
+        <div class="tab-panel" *ngIf="selectedTab === 'services'">
+          <div class="services-section">
+            <div class="section-header">
+              <h3 class="section-title">
+                <ion-icon name="flower-outline"></ion-icon>
+                Assigned Services ({{ assignedServices.length }})
+              </h3>
+              <ion-button fill="outline" size="small" (click)="manageServices()">
+                <ion-icon name="create-outline" slot="start"></ion-icon>
+                Manage Services
+              </ion-button>
+            </div>
+
+            <div class="services-grid" *ngIf="assignedServices.length > 0">
+              <div 
+                *ngFor="let service of assignedServices" 
+                class="service-card">
+                <h4>{{ service.serviceName }}</h4>
+                <p class="service-status">
+                  <ion-badge 
+                    [color]="service.status === 1 ? 'success' : 'medium'">
+                    {{ service.status === 1 ? 'Active' : 'Inactive' }}
+                  </ion-badge>
+                </p>
+              </div>
+            </div>
+
+            <div class="empty-state" *ngIf="assignedServices.length === 0">
+              <ion-icon name="flower-outline" class="empty-icon"></ion-icon>
+              <h4>No Services Assigned</h4>
+              <p>This staff member hasn't been assigned to any services yet.</p>
+              <ion-button fill="outline" (click)="manageServices()">
+                Assign Services
+              </ion-button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schedule Tab -->
+        <div class="tab-panel" *ngIf="selectedTab === 'schedule'">
+          <div class="schedule-section">
+            <div class="section-header">
+              <h3 class="section-title">
+                <ion-icon name="time-outline"></ion-icon>
+                Weekly Schedule
+              </h3>
+              <ion-button fill="outline" size="small" (click)="manageSchedule()">
+                <ion-icon name="create-outline" slot="start"></ion-icon>
+                Edit Schedule
+              </ion-button>
+            </div>
+
+            <div class="schedule-info" *ngIf="staffSchedule && staffSchedule.length > 0">
+              <div class="schedule-summary">
+                <div class="summary-item">
+                  <span class="label">Working Days:</span>
+                  <span class="value">{{ getWorkingDays().join(', ') || 'Not set' }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Typical Hours:</span>
+                  <span class="value">{{ getWorkingHours() }}</span>
+                </div>
+              </div>
+
+              <div class="weekly-schedule">
+                <div 
+                  *ngFor="let availability of staffSchedule" 
+                  class="day-schedule"
+                  [class.available]="availability.isAvailable">
+                  <strong>{{ getDayName(availability.dayOfWeek) }}:</strong> 
+                  <span *ngIf="availability.isAvailable">
+                    {{ availability.startTime }} - {{ availability.endTime }}
+                  </span>
+                  <span *ngIf="!availability.isAvailable" class="unavailable">
+                    Not available
+                  </span>
+                  <small *ngIf="availability.notes" class="notes">
+                    ({{ availability.notes }})
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <div class="empty-state" *ngIf="!staffSchedule || staffSchedule.length === 0">
+              <ion-icon name="time-outline" class="empty-icon"></ion-icon>
+              <h4>No Schedule Set</h4>
+              <p>This staff member doesn't have a weekly schedule configured yet.</p>
+              <ion-button fill="outline" (click)="manageSchedule()">
+                Set Schedule
+              </ion-button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Tab -->
+        <div class="tab-panel" *ngIf="selectedTab === 'performance'">
+          <div class="performance-section">
+            <h3 class="section-title">
+              <ion-icon name="bar-chart-outline"></ion-icon>
+              Performance Metrics
+            </h3>
+
+            <div class="metrics-grid" *ngIf="staffStats">
+              <div class="metric-card">
+                <div class="metric-icon">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                </div>
+                <div class="metric-info">
+                  <h4>Total Bookings</h4>
+                  <p class="metric-value">{{ staffStats.totalBookings || 0 }}</p>
+                </div>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-icon">
+                  <ion-icon name="cash-outline"></ion-icon>
+                </div>
+                <div class="metric-info">
+                  <h4>Total Revenue</h4>
+                  <p class="metric-value">{{ formatCurrency(staffStats.totalRevenue || 0) }}</p>
+                </div>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-icon">
+                  <ion-icon name="star-outline"></ion-icon>
+                </div>
+                <div class="metric-info">
+                  <h4>Average Rating</h4>
+                  <p class="metric-value">
+                    {{ (staffStats.averageRating || 0).toFixed(1) }}/5
+                  </p>
+                  <div class="rating-stars">
+                    <ion-icon 
+                      *ngFor="let star of getRatingStars(staffStats.averageRating || 0)"
+                      [name]="star"
+                      [color]="star === 'star-outline' ? 'medium' : 'warning'">
+                    </ion-icon>
+                  </div>
+                </div>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-icon">
+                  <ion-icon name="checkmark-circle-outline"></ion-icon>
+                </div>
+                <div class="metric-info">
+                  <h4>Completion Rate</h4>
+                  <p class="metric-value">{{ formatPercentage(staffStats.completionRate || 0) }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="empty-state" *ngIf="!staffStats">
+              <ion-icon name="bar-chart-outline" class="empty-icon"></ion-icon>
+              <h4>No Performance Data</h4>
+              <p>Performance metrics will appear here once this staff member completes some bookings.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

@@ -27,6 +27,13 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
         // Allow special characters in JSON strings (fixes password with ! character)
         options.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+        // Add property name policy to handle case sensitivity
+        options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+    })
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        // Temporarily disable automatic model validation for troubleshooting
+        options.SuppressModelStateInvalidFilter = true;
     });
 
 // API Versioning
@@ -122,6 +129,8 @@ builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IClientRepository, Wellne
 builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IPaymentRepository, WellnessSpa.Data.Repositories.PaymentRepository>();
 builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IStaffRepository, WellnessSpa.Data.Repositories.StaffRepository>();
 builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IServiceRepository, WellnessSpa.Data.Repositories.ServiceRepository>();
+builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IServiceCategoryRepository, WellnessSpa.Data.Repositories.ServiceCategoryRepository>();
+builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IServiceTypeRepository, WellnessSpa.Data.Repositories.ServiceTypeRepository>();
 builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IInventoryRepository, WellnessSpa.Data.Repositories.InventoryRepository>();
 builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IPackageRepository, WellnessSpa.Data.Repositories.PackageRepository>();
 builder.Services.AddScoped<WellnessSpa.Data.Interfaces.IVisitRepository, WellnessSpa.Data.Repositories.VisitRepository>();

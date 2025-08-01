@@ -155,6 +155,7 @@ namespace WellnessSpa.API.Controllers.Controllers
             try
             {
                 availability.StaffId = id;
+                availability.TenantId = TenantId;
                 availability.ModifiedBy = UserId;
                 availability.ModifiedOn = DateTime.UtcNow;
                 if (availability.CreatedBy == null)

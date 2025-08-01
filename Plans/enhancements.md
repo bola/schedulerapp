@@ -1,3 +1,17 @@
+# Enhancement Suggestions - SchedulerApp
+
+## Recently Completed Enhancements
+
+### ✅ COMPLETED - ServiceType Management (July 29, 2025)
+**Status**: Implementation Complete
+- Full CRUD functionality for ServiceType management in Settings page
+- Data-driven service type dropdowns throughout application
+- Multi-tenant support with database integration
+- Backend API endpoints at `/api/v1/services/service-types`
+- Frontend integration with service creation workflows
+- Complete UI implementation with form validation
+- Routing and navigation integration in Settings menu
+
 # Enhancement Suggestions - Wellness Spa Scheduler App
 
 ## Frontend Enhancements

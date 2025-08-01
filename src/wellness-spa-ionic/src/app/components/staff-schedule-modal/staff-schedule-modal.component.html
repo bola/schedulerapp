@@ -1,0 +1,293 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      Manage Schedule - {{ staffMember?.fullName }}
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="dismiss()">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="schedule-container">
+    
+    <!-- Staff Info Header -->
+    <div class="staff-header">
+      <div class="staff-avatar">
+        <img 
+          *ngIf="staffMember?.imageUrl" 
+          [src]="staffMember.imageUrl" 
+          [alt]="staffMember.fullName"
+          onerror="this.style.display='none'">
+        <div 
+          *ngIf="!staffMember?.imageUrl" 
+          class="avatar-initials">
+          {{ staffMember?.initials }}
+        </div>
+      </div>
+      <div class="staff-info">
+        <h2>{{ staffMember?.fullName }}</h2>
+        <p class="title">{{ staffMember?.title }}</p>
+        <p class="email">{{ staffMember?.email }}</p>
+      </div>
+    </div>
+
+    <!-- Schedule Form -->
+    <form (ngSubmit)="onSubmit()" class="schedule-form">
+      
+      <!-- Weekly Schedule -->
+      <div class="schedule-section">
+        <h3 class="section-title">
+          <ion-icon name="calendar-outline"></ion-icon>
+          Weekly Schedule
+        </h3>
+        
+        <div class="schedule-grid">
+          <div 
+            *ngFor="let day of daysOfWeek; let i = index" 
+            class="day-schedule"
+            [class.inactive]="!isDayActive(i)">
+            
+            <!-- Day Header -->
+            <div class="day-header">
+              <ion-checkbox
+                [ngModel]="isDayActive(i)"
+                (ionChange)="toggleDay(i, $event.detail.checked)">
+              </ion-checkbox>
+              <h4>{{ day.name }}</h4>
+            </div>
+
+            <!-- Time Inputs -->
+            <div class="time-inputs" *ngIf="isDayActive(i)">
+              <div class="time-group">
+                <ion-label>Start Time</ion-label>
+                <ion-input
+                  type="time"
+                  [value]="getStartTime(i)"
+                  (ionChange)="updateStartTime(i, $event.detail.value)"
+                  placeholder="HH:MM">
+                </ion-input>
+              </div>
+              
+              <div class="time-group">
+                <ion-label>End Time</ion-label>
+                <ion-input
+                  type="time"
+                  [value]="getEndTime(i)"
+                  (ionChange)="updateEndTime(i, $event.detail.value)"
+                  placeholder="HH:MM">
+                </ion-input>
+              </div>
+            </div>
+
+            <!-- Break Times (Optional) -->
+            <div class="break-section" *ngIf="isDayActive(i) && showBreaks">
+              <ion-label>Break Time</ion-label>
+              <div class="break-inputs">
+                <ion-input
+                  type="time"
+                  [value]="getBreakStart(i)"
+                  (ionChange)="updateBreakStart(i, $event.detail.value)"
+                  placeholder="Break Start">
+                </ion-input>
+                <span class="break-separator">to</span>
+                <ion-input
+                  type="time"
+                  [value]="getBreakEnd(i)"
+                  (ionChange)="updateBreakEnd(i, $event.detail.value)"
+                  placeholder="Break End">
+                </ion-input>
+              </div>
+            </div>
+
+            <!-- Notes for this day -->
+            <div class="day-notes" *ngIf="isDayActive(i)">
+              <ion-textarea
+                [ngModel]="getDayNotes(i)"
+                (ionInput)="updateDayNotes(i, $event.detail.value)"
+                placeholder="Notes for {{ day.name }}"
+                rows="2">
+              </ion-textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <h3 class="section-title">
+          <ion-icon name="flash-outline"></ion-icon>
+          Quick Actions
+        </h3>
+        
+        <div class="action-buttons">
+          <ion-button 
+            fill="outline" 
+            size="small"
+            (click)="applyToAllDays()">
+            <ion-icon name="copy-outline" slot="start"></ion-icon>
+            Copy Monday to All
+          </ion-button>
+          
+          <ion-button 
+            fill="outline" 
+            size="small"
+            (click)="setBusinessHours()">
+            <ion-icon name="business-outline" slot="start"></ion-icon>
+            Standard Hours (9-5)
+          </ion-button>
+          
+          <ion-button 
+            fill="outline" 
+            size="small"
+            (click)="clearAllSchedule()">
+            <ion-icon name="trash-outline" slot="start"></ion-icon>
+            Clear All
+          </ion-button>
+          
+          <ion-button 
+            fill="outline" 
+            size="small"
+            [class.active]="showBreaks"
+            (click)="toggleBreaks()">
+            <ion-icon name="pause-outline" slot="start"></ion-icon>
+            {{ showBreaks ? 'Hide' : 'Show' }} Breaks
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Special Dates Section -->
+      <div class="special-dates-section">
+        <h3 class="section-title">
+          <ion-icon name="star-outline"></ion-icon>
+          Special Dates & Overrides
+        </h3>
+        
+        <div class="special-dates-list">
+          <div 
+            *ngFor="let override of dateOverrides; let i = index" 
+            class="date-override">
+            
+            <div class="override-header">
+              <ion-datetime
+                presentation="date"
+                [ngModel]="override.date"
+                (ionChange)="updateOverrideDate(i, $event.detail.value)"
+                display-format="MMM DD, YYYY">
+              </ion-datetime>
+              
+              <ion-button 
+                fill="clear" 
+                color="danger" 
+                size="small"
+                (click)="removeOverride(i)">
+                <ion-icon name="trash" slot="icon-only"></ion-icon>
+              </ion-button>
+            </div>
+            
+            <div class="override-content">
+              <div class="override-type">
+                <ion-segment 
+                  [ngModel]="override.type"
+                  (ionChange)="updateOverrideType(i, $event.detail.value)">
+                  <ion-segment-button value="unavailable">
+                    <ion-label>Unavailable</ion-label>
+                  </ion-segment-button>
+                  <ion-segment-button value="custom">
+                    <ion-label>Custom Hours</ion-label>
+                  </ion-segment-button>
+                </ion-segment>
+              </div>
+              
+              <div class="custom-hours" *ngIf="override.type === 'custom'">
+                <div class="time-group">
+                  <ion-label>Start Time</ion-label>
+                  <ion-input
+                    type="time"
+                    [value]="dateOverrides[i]?.startTime || '09:00'"
+                    (ionChange)="updateOverrideStartTime(i, $event.detail.value)"
+                    placeholder="Start Time">
+                  </ion-input>
+                </div>
+                
+                <div class="time-group">
+                  <ion-label>End Time</ion-label>
+                  <ion-input
+                    type="time"
+                    [value]="dateOverrides[i]?.endTime || '17:00'"
+                    (ionChange)="updateOverrideEndTime(i, $event.detail.value)"
+                    placeholder="End Time">
+                  </ion-input>
+                </div>
+              </div>
+              
+              <div class="override-notes">
+                <ion-textarea
+                  [ngModel]="override.notes"
+                  (ionInput)="updateOverrideNotes(i, $event.detail.value)"
+                  placeholder="Notes (vacation, training, etc.)"
+                  rows="2">
+                </ion-textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <ion-button 
+          fill="outline" 
+          expand="block"
+          (click)="addDateOverride()">
+          <ion-icon name="add" slot="start"></ion-icon>
+          Add Special Date
+        </ion-button>
+      </div>
+
+      <!-- Schedule Summary -->
+      <div class="schedule-summary">
+        <h3 class="section-title">
+          <ion-icon name="time-outline"></ion-icon>
+          Schedule Summary
+        </h3>
+        
+        <div class="summary-content">
+          <div class="summary-item">
+            <span class="label">Total Weekly Hours:</span>
+            <span class="value">{{ getTotalWeeklyHours() }} hours</span>
+          </div>
+          
+          <div class="summary-item">
+            <span class="label">Working Days:</span>
+            <span class="value">{{ getWorkingDaysCount() }} days</span>
+          </div>
+          
+          <div class="summary-item">
+            <span class="label">Average Daily Hours:</span>
+            <span class="value">{{ getAverageDailyHours() }} hours</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <ion-button 
+          type="button" 
+          fill="clear" 
+          color="medium"
+          (click)="dismiss()">
+          Cancel
+        </ion-button>
+        
+        <ion-button 
+          type="submit" 
+          [disabled]="isSubmitting"
+          color="primary">
+          <ion-spinner *ngIf="isSubmitting" name="crescent"></ion-spinner>
+          <span *ngIf="!isSubmitting">Save Schedule</span>
+        </ion-button>
+      </div>
+    </form>
+  </div>
+</ion-content>

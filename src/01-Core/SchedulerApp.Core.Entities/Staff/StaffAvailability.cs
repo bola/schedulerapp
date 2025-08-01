@@ -5,8 +5,9 @@ namespace WellnessSpa.Core.Entities.Staff
 {
     public class StaffAvailability : BaseEntity
     {
-        public int AvailabilityId { get; set; }
+        public int StaffAvailabilityId { get; set; }
         public int StaffId { get; set; }
+        public int TenantId { get; set; }
         public int DayOfWeek { get; set; } // 0 = Sunday, 1 = Monday, etc.
         public string StartTime { get; set; } = string.Empty;
         public string EndTime { get; set; } = string.Empty;

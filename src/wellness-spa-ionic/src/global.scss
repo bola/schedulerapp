@@ -71,3 +71,91 @@ app-staff {
   height: 100%;
   overflow-y: auto;
 }
+
+/**
+ * Modal Styles
+ * -----------------------------------------------------
+ * Custom modal styling for expandable modals
+ */
+
+// Staff Schedule Modal - Expandable and Responsive
+.staff-schedule-modal {
+  --height: auto;
+  --min-height: 70vh;
+  --max-height: 95vh;
+  --width: 95vw;
+  --max-width: 1400px;
+  --border-radius: 16px 16px 0 0;
+  --backdrop-opacity: 0.4;
+
+  @media (min-width: 768px) {
+    --max-width: 1600px;
+    --border-radius: 16px;
+    --min-height: 75vh;
+    --width: 90vw;
+  }
+
+  @media (min-width: 1024px) {
+    --max-width: 1800px;
+    --min-height: 80vh;
+    --width: 85vw;
+  }
+
+  @media (min-width: 1440px) {
+    --max-width: 2000px;
+    --width: 80vw;
+  }
+
+  ion-backdrop {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .modal-wrapper {
+    .modal-shadow {
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+  }
+}
+
+// Staff Form Modal Styles
+.staff-form-modal {
+  --width: 90%;
+  --max-width: 700px;
+  --height: 85%;
+  --max-height: 800px;
+  --border-radius: 12px;
+  
+  @media (max-width: 768px) {
+    --width: 95%;
+    --height: 90%;
+  }
+}
+
+// Staff Detail Modal Styles  
+.staff-detail-modal {
+  --height: auto;
+  --min-height: 60vh;
+  --max-height: 85vh;
+  --width: 100%;
+  --max-width: 800px;
+  --border-radius: 16px 16px 0 0;
+
+  @media (min-width: 768px) {
+    --border-radius: 16px;
+    --max-width: 900px;
+  }
+}
+
+// Staff Schedule Modal
+ion-modal.staff-schedule-modal {
+  --width: 85%;
+  --max-width: 800px;
+  --height: 80%;
+  --max-height: 650px;
+  --border-radius: 12px;
+  
+  @media (max-width: 768px) {
+    --width: 95%;
+    --height: 85%;
+  }
+}

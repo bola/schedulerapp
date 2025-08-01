@@ -1,0 +1,309 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      {{ isEditMode ? 'Edit Staff Member' : 'Add New Staff Member' }}
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="dismiss()">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="staffForm" (ngSubmit)="onSubmit()" class="staff-form">
+    
+    <!-- Personal Information Section -->
+    <div class="form-section">
+      <h3 class="section-title">
+        <ion-icon name="person-outline"></ion-icon>
+        Personal Information
+      </h3>
+
+      <!-- First Name -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          First Name <span class="required">*</span>
+        </ion-label>
+        <ion-input
+          formControlName="firstName"
+          placeholder="Enter first name"
+          [class.ion-invalid]="isFieldInvalid('firstName')"
+          [class.ion-touched]="staffForm.get('firstName')?.touched">
+        </ion-input>
+        <ion-note slot="error" *ngIf="isFieldInvalid('firstName')">
+          {{ getFieldError('firstName') }}
+        </ion-note>
+      </ion-item>
+
+      <!-- Last Name -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Last Name <span class="required">*</span>
+        </ion-label>
+        <ion-input
+          formControlName="lastName"
+          placeholder="Enter last name"
+          [class.ion-invalid]="isFieldInvalid('lastName')"
+          [class.ion-touched]="staffForm.get('lastName')?.touched">
+        </ion-input>
+        <ion-note slot="error" *ngIf="isFieldInvalid('lastName')">
+          {{ getFieldError('lastName') }}
+        </ion-note>
+      </ion-item>
+
+      <!-- Email -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Email Address <span class="required">*</span>
+        </ion-label>
+        <ion-input
+          type="email"
+          formControlName="email"
+          placeholder="Enter email address"
+          [class.ion-invalid]="isFieldInvalid('email')"
+          [class.ion-touched]="staffForm.get('email')?.touched">
+        </ion-input>
+        <ion-note slot="error" *ngIf="isFieldInvalid('email')">
+          {{ getFieldError('email') }}
+        </ion-note>
+      </ion-item>
+
+      <!-- Phone -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Phone Number <span class="required">*</span>
+        </ion-label>
+        <ion-input
+          type="tel"
+          formControlName="phone"
+          placeholder="e.g., +2348012345678 or 08012345678"
+          [class.ion-invalid]="isFieldInvalid('phone')"
+          [class.ion-touched]="staffForm.get('phone')?.touched">
+        </ion-input>
+        <ion-note slot="error" *ngIf="isFieldInvalid('phone')">
+          {{ getFieldError('phone') }}
+        </ion-note>
+      </ion-item>
+    </div>
+
+    <!-- Professional Information Section -->
+    <div class="form-section">
+      <h3 class="section-title">
+        <ion-icon name="briefcase-outline"></ion-icon>
+        Professional Information
+      </h3>
+
+      <!-- Title/Position -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Job Title <span class="required">*</span>
+        </ion-label>
+        <ion-input
+          formControlName="title"
+          placeholder="Enter job title"
+          [class.ion-invalid]="isFieldInvalid('title')"
+          [class.ion-touched]="staffForm.get('title')?.touched">
+        </ion-input>
+        <ion-note slot="error" *ngIf="isFieldInvalid('title')">
+          {{ getFieldError('title') }}
+        </ion-note>
+      </ion-item>
+
+      <!-- Bio/Description -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Bio/Description
+        </ion-label>
+        <ion-textarea
+          formControlName="bio"
+          placeholder="Enter staff member bio/description"
+          rows="3"
+          [class.ion-invalid]="isFieldInvalid('bio')"
+          [class.ion-touched]="staffForm.get('bio')?.touched">
+        </ion-textarea>
+        <ion-note slot="error" *ngIf="isFieldInvalid('bio')">
+          {{ getFieldError('bio') }}
+        </ion-note>
+      </ion-item>
+
+      <!-- Specialties -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Specialties
+        </ion-label>
+        <div class="specialties-input">
+          <ion-input
+            #specialtyInput
+            placeholder="Add specialty and press Enter"
+            (keydown.enter)="addSpecialty(specialtyInput.value); specialtyInput.value = ''"
+            (keydown)="$event.stopPropagation()">
+          </ion-input>
+          <ion-button 
+            fill="clear" 
+            size="small"
+            (click)="addSpecialty(specialtyInput.value); specialtyInput.value = ''">
+            <ion-icon name="add" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="specialties-list" *ngIf="specialties.length > 0">
+          <ion-chip 
+            *ngFor="let specialty of specialties; let i = index"
+            color="primary" 
+            outline="true"
+            (click)="removeSpecialty(i)">
+            {{ specialty }}
+            <ion-icon name="close" slot="end"></ion-icon>
+          </ion-chip>
+        </div>
+      </ion-item>
+
+      <!-- Hire Date -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Hire Date <span class="required">*</span>
+        </ion-label>
+        <ion-datetime
+          formControlName="hireDate"
+          presentation="date"
+          display-format="MM/DD/YYYY"
+          [class.ion-invalid]="isFieldInvalid('hireDate')"
+          [class.ion-touched]="staffForm.get('hireDate')?.touched">
+        </ion-datetime>
+        <ion-note slot="error" *ngIf="isFieldInvalid('hireDate')">
+          {{ getFieldError('hireDate') }}
+        </ion-note>
+      </ion-item>
+    </div>
+
+    <!-- Compensation Section -->
+    <div class="form-section">
+      <h3 class="section-title">
+        <ion-icon name="cash-outline"></ion-icon>
+        Compensation
+      </h3>
+
+      <!-- Hourly Rate -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Hourly Rate ({{ getCurrencySymbol() }}) <span class="required">*</span>
+        </ion-label>
+        <ion-input
+          type="number"
+          formControlName="hourlyRate"
+          placeholder="Enter hourly rate"
+          min="0"
+          step="0.01"
+          [class.ion-invalid]="isFieldInvalid('hourlyRate')"
+          [class.ion-touched]="staffForm.get('hourlyRate')?.touched">
+        </ion-input>
+        <ion-note slot="error" *ngIf="isFieldInvalid('hourlyRate')">
+          {{ getFieldError('hourlyRate') }}
+        </ion-note>
+      </ion-item>
+
+      <!-- Commission Rate -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Commission Rate (%)
+        </ion-label>
+        <ion-input
+          type="number"
+          formControlName="commissionRate"
+          placeholder="Enter commission rate"
+          min="0"
+          max="100"
+          step="0.1"
+          [class.ion-invalid]="isFieldInvalid('commissionRate')"
+          [class.ion-touched]="staffForm.get('commissionRate')?.touched">
+        </ion-input>
+        <ion-note slot="error" *ngIf="isFieldInvalid('commissionRate')">
+          {{ getFieldError('commissionRate') }}
+        </ion-note>
+      </ion-item>
+    </div>
+
+    <!-- Profile Image Section -->
+    <div class="form-section">
+      <h3 class="section-title">
+        <ion-icon name="image-outline"></ion-icon>
+        Profile Image
+      </h3>
+
+      <!-- Image URL -->
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Profile Image URL
+        </ion-label>
+        <ion-input
+          formControlName="imageUrl"
+          placeholder="Enter image URL (optional)"
+          [class.ion-invalid]="isFieldInvalid('imageUrl')"
+          [class.ion-touched]="staffForm.get('imageUrl')?.touched">
+        </ion-input>
+        <ion-note slot="error" *ngIf="isFieldInvalid('imageUrl')">
+          {{ getFieldError('imageUrl') }}
+        </ion-note>
+      </ion-item>
+
+      <!-- Image Preview -->
+      <div class="image-preview" *ngIf="staffForm.get('imageUrl')?.value">
+        <img 
+          [src]="staffForm.get('imageUrl')?.value" 
+          [alt]="getFullName()"
+          (error)="onImageError($event)"
+          class="preview-image">
+      </div>
+    </div>
+
+    <!-- Status Section -->
+    <div class="form-section">
+      <h3 class="section-title">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        Status
+      </h3>
+
+      <!-- Active Status -->
+      <ion-item class="form-item">
+        <ion-checkbox 
+          formControlName="isActive"
+          slot="start">
+        </ion-checkbox>
+        <ion-label>
+          Active Staff Member
+          <p>Inactive staff members will not appear in booking selections</p>
+        </ion-label>
+      </ion-item>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <ion-button 
+        type="button" 
+        fill="clear" 
+        color="medium"
+        (click)="dismiss()">
+        Cancel
+      </ion-button>
+      
+      <ion-button 
+        type="submit" 
+        [disabled]="!staffForm.valid || isSubmitting"
+        color="primary">
+        <ion-spinner *ngIf="isSubmitting" name="crescent"></ion-spinner>
+        <span *ngIf="!isSubmitting">
+          {{ isEditMode ? 'Update Staff' : 'Create Staff' }}
+        </span>
+      </ion-button>
+    </div>
+
+    <!-- Debug Info (remove in production) -->
+    <div class="debug-info" *ngIf="showDebugInfo">
+      <h4>Form Debug Info:</h4>
+      <p>Form Valid: {{ staffForm.valid }}</p>
+      <p>Form Value: {{ staffForm.value | json }}</p>
+      <p>Form Errors: {{ getFormErrors() | json }}</p>
+    </div>
+  </form>
+</ion-content>

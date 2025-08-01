@@ -1,0 +1,509 @@
+<app-main-layout>
+  <div class="staff-container">
+    <!-- Header Section -->
+    <div class="staff-header">
+      <div class="title-section">
+        <h1>Staff</h1>
+        <p class="subtitle">Manage your team members</p>
+      </div>
+      
+      <div class="header-actions">
+        <ion-button 
+          fill="outline" 
+          color="primary" 
+          (click)="toggleFilters()"
+          [class.active]="showFilters">
+          <ion-icon name="filter" slot="start"></ion-icon>
+          Filters
+        </ion-button>
+        
+        <ion-button 
+          color="primary" 
+          (click)="createStaff()">
+          <ion-icon name="add" slot="start"></ion-icon>
+          Add Staff
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="people-outline" class="stat-icon"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ staffStats.totalStaff }}</h3>
+              <p>Total Staff</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="checkmark-circle-outline" class="stat-icon active"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ staffStats.activeStaff }}</h3>
+              <p>Active Staff</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="time-outline" class="stat-icon available"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ staffStats.availableNow }}</h3>
+              <p>Available Now</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-content">
+            <ion-icon name="star-outline" class="stat-icon rating"></ion-icon>
+            <div class="stat-details">
+              <h3>{{ staffStats.averageRating | number:'1.1-1' }}</h3>
+              <p>Avg. Rating</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-section">
+      <ion-searchbar
+        [(ngModel)]="searchQuery"
+        (ionInput)="onSearchInput($event)"
+        placeholder="Search staff members..."
+        debounce="300"
+        show-clear-button="focus">
+      </ion-searchbar>
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="filters-panel" [class.show]="showFilters">
+      <ion-grid>
+        <ion-row>
+          <!-- Role Filter -->
+          <ion-col size="12" size-md="3">
+            <ion-select
+              [(ngModel)]="filters.role"
+              (ionChange)="applyFilters()"
+              placeholder="All Roles"
+              interface="popover">
+              <ion-select-option value="">All Roles</ion-select-option>
+              <ion-select-option 
+                *ngFor="let role of staffRoles" 
+                [value]="role.value">
+                {{ role.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+
+          <!-- Service Filter -->
+          <ion-col size="12" size-md="3">
+            <ion-select
+              [(ngModel)]="filters.serviceId"
+              (ionChange)="applyFilters()"
+              placeholder="All Services"
+              interface="popover">
+              <ion-select-option value="">All Services</ion-select-option>
+              <ion-select-option 
+                *ngFor="let service of availableServices" 
+                [value]="service.serviceId">
+                {{ service.name }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+
+          <!-- Availability Filter -->
+          <ion-col size="12" size-md="3">
+            <ion-select
+              [(ngModel)]="filters.availability"
+              (ionChange)="applyFilters()"
+              placeholder="All Availability"
+              interface="popover">
+              <ion-select-option value="all">All Availability</ion-select-option>
+              <ion-select-option value="available">Available</ion-select-option>
+              <ion-select-option value="busy">Busy</ion-select-option>
+              <ion-select-option value="off">Off Duty</ion-select-option>
+            </ion-select>
+          </ion-col>
+
+          <!-- Sort Options -->
+          <ion-col size="12" size-md="3">
+            <ion-select
+              [(ngModel)]="sortBy"
+              (ionChange)="applyFilters()"
+              placeholder="Sort By"
+              interface="popover">
+              <ion-select-option 
+                *ngFor="let option of sortOptions" 
+                [value]="option.value">
+                {{ option.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+    <!-- View Controls -->
+    <div class="view-controls">
+      <div class="view-toggle">
+        <ion-segment 
+          [(ngModel)]="viewMode" 
+          (ionChange)="onViewModeChange($event)">
+          <ion-segment-button value="list">
+            <ion-icon name="list"></ion-icon>
+          </ion-segment-button>
+          <ion-segment-button value="grid">
+            <ion-icon name="grid"></ion-icon>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <div class="selection-info" *ngIf="hasSelectedStaff()">
+        <span>{{ getSelectedCount() }} selected</span>
+        <ion-button 
+          fill="clear" 
+          color="danger" 
+          size="small"
+          (click)="deleteSelected()">
+          <ion-icon name="trash" slot="start"></ion-icon>
+          Delete
+        </ion-button>
+      </div>
+
+      <div class="results-info" *ngIf="!loading">
+        <span>{{ totalStaff }} staff members</span>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading staff members...</p>
+    </div>
+
+    <!-- Staff List/Grid -->
+    <div class="staff-content" *ngIf="!loading">
+      <!-- List View -->
+      <div class="staff-list" *ngIf="viewMode === 'list'">
+        <ion-card 
+          *ngFor="let staff of staff$ | async; trackBy: trackByStaffId" 
+          class="staff-card list-view"
+          [class.selected]="isSelected(staff.staffId)">
+          
+          <ion-card-content>
+            <div class="staff-list-item">
+              <!-- Selection Checkbox -->
+              <ion-checkbox
+                [(ngModel)]="staff.selected"
+                (ionChange)="onStaffSelectionChange(staff)"
+                class="selection-checkbox">
+              </ion-checkbox>
+
+              <!-- Staff Avatar -->
+              <div class="staff-avatar">
+                <img 
+                  *ngIf="staff.imageUrl" 
+                  [src]="staff.imageUrl" 
+                  [alt]="staff.fullName"
+                  onerror="this.style.display='none'">
+                <div 
+                  *ngIf="!staff.imageUrl" 
+                  class="avatar-initials">
+                  {{ staff.initials }}
+                </div>
+              </div>
+
+              <!-- Staff Info -->
+              <div class="staff-info">
+                <h3>{{ staff.fullName }}</h3>
+                <p class="title">{{ staff.title }}</p>
+                <div class="staff-meta">
+                  <span class="email">{{ staff.email }}</span>
+                  <span class="phone">{{ staff.phone }}</span>
+                  <span class="rate">${{ formatHourlyRate(staff.hourlyRate) }}/hr</span>
+                </div>
+                <div class="specialties" *ngIf="getSpecialties(staff).length > 0">
+                  <ion-chip 
+                    *ngFor="let specialty of getSpecialties(staff); let i = index"
+                    [class.hidden]="i >= 3"
+                    color="primary" 
+                    outline="true">
+                    {{ specialty }}
+                  </ion-chip>
+                  <span *ngIf="getSpecialties(staff).length > 3" class="more-count">
+                    +{{ getSpecialties(staff).length - 3 }} more
+                  </span>
+                </div>
+              </div>
+
+              <!-- Staff Status -->
+              <div class="staff-status">
+                <ion-badge 
+                  [color]="staff.isActive ? 'success' : 'medium'"
+                  class="status-badge">
+                  {{ staff.isActive ? 'Active' : 'Inactive' }}
+                </ion-badge>
+                <div class="availability-indicator">
+                  <ion-icon 
+                    name="ellipse" 
+                    [class.available]="isStaffAvailable(staff)"
+                    [class.busy]="!isStaffAvailable(staff)">
+                  </ion-icon>
+                  <span class="availability-text">
+                    {{ isStaffAvailable(staff) ? 'Available' : 'Busy' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="staff-actions">
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  (click)="viewStaff(staff)">
+                  <ion-icon name="eye" slot="icon-only"></ion-icon>
+                </ion-button>
+                
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  (click)="editStaff(staff)">
+                  <ion-icon name="create" slot="icon-only"></ion-icon>
+                </ion-button>
+                
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  color="secondary"
+                  (click)="manageSchedule(staff)">
+                  <ion-icon name="calendar" slot="icon-only"></ion-icon>
+                </ion-button>
+                
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  color="tertiary"
+                  (click)="manageServices(staff)">
+                  <ion-icon name="settings" slot="icon-only"></ion-icon>
+                </ion-button>
+                
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  color="medium"
+                  (click)="toggleStaffStatus(staff)">
+                  <ion-icon 
+                    [name]="staff.isActive ? 'pause' : 'play'" 
+                    slot="icon-only">
+                  </ion-icon>
+                </ion-button>
+                
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  color="danger"
+                  (click)="deleteStaff(staff)">
+                  <ion-icon name="trash" slot="icon-only"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Grid View -->
+      <div class="staff-grid" *ngIf="viewMode === 'grid'">
+        <ion-grid>
+          <ion-row>
+            <ion-col 
+              *ngFor="let staff of staff$ | async; trackBy: trackByStaffId"
+              size="12" 
+              size-sm="6" 
+              size-md="4" 
+              size-lg="3">
+              
+              <ion-card 
+                class="staff-card grid-view"
+                [class.selected]="isSelected(staff.staffId)">
+                
+                <!-- Selection Checkbox -->
+                <div class="card-header">
+                  <ion-checkbox
+                    [(ngModel)]="staff.selected"
+                    (ionChange)="onStaffSelectionChange(staff)"
+                    class="selection-checkbox">
+                  </ion-checkbox>
+                  
+                  <ion-badge 
+                    [color]="staff.isActive ? 'success' : 'medium'"
+                    class="status-badge">
+                    {{ staff.isActive ? 'Active' : 'Inactive' }}
+                  </ion-badge>
+                </div>
+
+                <!-- Staff Avatar -->
+                <div class="staff-avatar-large">
+                  <img 
+                    *ngIf="staff.imageUrl" 
+                    [src]="staff.imageUrl" 
+                    [alt]="staff.fullName"
+                    onerror="this.style.display='none'">
+                  <div 
+                    *ngIf="!staff.imageUrl" 
+                    class="avatar-initials-large">
+                    {{ staff.initials }}
+                  </div>
+                  <div class="availability-dot" 
+                       [class.available]="isStaffAvailable(staff)"
+                       [class.busy]="!isStaffAvailable(staff)">
+                  </div>
+                </div>
+
+                <ion-card-content>
+                  <!-- Staff Info -->
+                  <div class="staff-info">
+                    <h3>{{ staff.fullName }}</h3>
+                    <p class="title">{{ staff.title }}</p>
+                    <div class="staff-meta">
+                      <span class="rate">${{ formatHourlyRate(staff.hourlyRate) }}/hr</span>
+                      <span class="hire-date">{{ formatHireDate(staff.hireDate) }}</span>
+                    </div>
+                    <div class="specialties" *ngIf="getSpecialties(staff).length > 0">
+                      <ion-chip 
+                        *ngFor="let specialty of getSpecialties(staff).slice(0, 2)"
+                        color="primary" 
+                        outline="true">
+                        {{ specialty }}
+                      </ion-chip>
+                      <span *ngIf="getSpecialties(staff).length > 2" class="more-count">
+                        +{{ getSpecialties(staff).length - 2 }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="staff-actions">
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      (click)="viewStaff(staff)">
+                      <ion-icon name="eye" slot="icon-only"></ion-icon>
+                    </ion-button>
+                    
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      (click)="editStaff(staff)">
+                      <ion-icon name="create" slot="icon-only"></ion-icon>
+                    </ion-button>
+                    
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      color="secondary"
+                      (click)="manageSchedule(staff)">
+                      <ion-icon name="calendar" slot="icon-only"></ion-icon>
+                    </ion-button>
+                    
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      color="tertiary"
+                      (click)="manageServices(staff)">
+                      <ion-icon name="settings" slot="icon-only"></ion-icon>
+                    </ion-button>
+                    
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      color="medium"
+                      (click)="toggleStaffStatus(staff)">
+                      <ion-icon 
+                        [name]="staff.isActive ? 'pause' : 'play'" 
+                        slot="icon-only">
+                      </ion-icon>
+                    </ion-button>
+                    
+                    <ion-button 
+                      fill="clear" 
+                      size="small"
+                      color="danger"
+                      (click)="deleteStaff(staff)">
+                      <ion-icon name="trash" slot="icon-only"></ion-icon>
+                    </ion-button>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="(staff$ | async)?.length === 0 && !loading">
+        <ion-icon name="people-outline" class="empty-icon"></ion-icon>
+        <h3>No Staff Members Found</h3>
+        <p *ngIf="hasActiveFilters()">Try adjusting your filters or search terms.</p>
+        <p *ngIf="!hasActiveFilters()">Start by adding your first staff member.</p>
+        <ion-button 
+          color="primary" 
+          (click)="createStaff()"
+          *ngIf="!hasActiveFilters()">
+          <ion-icon name="add" slot="start"></ion-icon>
+          Add Staff Member
+        </ion-button>
+        <ion-button 
+          fill="outline" 
+          color="primary" 
+          (click)="clearFilters()"
+          *ngIf="hasActiveFilters()">
+          Clear Filters
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container" *ngIf="totalPages > 1 && !loading">
+      <ion-grid>
+        <ion-row class="ion-align-items-center">
+          <ion-col size="auto">
+            <ion-button 
+              fill="clear" 
+              [disabled]="currentPage === 1"
+              (click)="goToPage(currentPage - 1)">
+              <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-col>
+          
+          <ion-col class="ion-text-center">
+            <span class="pagination-info">
+              Page {{ currentPage }} of {{ totalPages }}
+            </span>
+          </ion-col>
+          
+          <ion-col size="auto">
+            <ion-button 
+              fill="clear" 
+              [disabled]="currentPage === totalPages"
+              (click)="goToPage(currentPage + 1)">
+              <ion-icon name="chevron-forward" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+  </div>
+</app-main-layout>

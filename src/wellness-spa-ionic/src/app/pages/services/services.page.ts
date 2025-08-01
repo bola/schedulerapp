@@ -49,6 +49,14 @@ export class ServicesPage implements OnInit, OnDestroy {
   sortBy = 'name_asc';
   sortOption = 'name_asc';
 
+  // Stats
+  serviceStats = {
+    totalServices: 0,
+    activeServices: 0,
+    totalCategories: 0,
+    avgPrice: 0
+  };
+
   // UI state properties
   showFilters = false;
   isSearchVisible = false;
@@ -156,6 +164,9 @@ export class ServicesPage implements OnInit, OnDestroy {
         this.totalServices = response.totalCount;
         this.totalPages = Math.ceil(this.totalCount / this.pageSize);
         this.servicesSubject.next(this.services);
+        
+        // Update stats
+        this.updateStats();
       }
     } catch (error) {
       console.error('Error loading services:', error);
@@ -163,6 +174,19 @@ export class ServicesPage implements OnInit, OnDestroy {
     } finally {
       this.loading = false;
     }
+  }
+
+  private updateStats() {
+    const activeServices = this.services.filter(s => s.isActive).length;
+    const totalPrice = this.services.reduce((sum, s) => sum + s.price, 0);
+    const avgPrice = this.services.length > 0 ? totalPrice / this.services.length : 0;
+
+    this.serviceStats = {
+      totalServices: this.totalServices,
+      activeServices: activeServices,
+      totalCategories: this.categories.length,
+      avgPrice: avgPrice
+    };
   }
 
   // Search and filter methods

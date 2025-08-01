@@ -33,6 +33,11 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
+    path: 'staff',
+    loadChildren: () => import('./pages/staff/staff.module').then( m => m.StaffPageModule),
+    canActivate: [AuthGuard]
+  },
+  {
     path: 'settings',
     loadChildren: () => import('./settings/settings.module').then( m => m.SettingsPageModule),
     canActivate: [AuthGuard]

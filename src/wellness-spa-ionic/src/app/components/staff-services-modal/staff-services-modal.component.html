@@ -1,0 +1,233 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      Manage Services - {{ staffMember?.fullName }}
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="dismiss()">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="services-container">
+    
+    <!-- Staff Info Header -->
+    <div class="staff-header">
+      <div class="staff-avatar">
+        <img 
+          *ngIf="staffMember?.imageUrl" 
+          [src]="staffMember.imageUrl" 
+          [alt]="staffMember.fullName"
+          onerror="this.style.display='none'">
+        <div 
+          *ngIf="!staffMember?.imageUrl" 
+          class="avatar-initials">
+          {{ staffMember?.initials }}
+        </div>
+      </div>
+      <div class="staff-info">
+        <h2>{{ staffMember?.fullName }}</h2>
+        <p class="title">{{ staffMember?.title }}</p>
+        <p class="specialties" *ngIf="getStaffSpecialties().length > 0">
+          Specialties: {{ getStaffSpecialties().join(', ') }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-section">
+      <ion-searchbar
+        [(ngModel)]="searchQuery"
+        (ionInput)="onSearchInput($event)"
+        placeholder="Search services..."
+        debounce="300"
+        show-clear-button="focus">
+      </ion-searchbar>
+      
+      <div class="filter-section">
+        <ion-segment 
+          [(ngModel)]="filterMode" 
+          (ionChange)="onFilterChange($event)">
+          <ion-segment-button value="all">
+            <ion-label>All Services</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="assigned">
+            <ion-label>Assigned ({{ assignedServices.length }})</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="available">
+            <ion-label>Available ({{ getAvailableServices().length }})</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+    </div>
+
+    <!-- Services List -->
+    <div class="services-content">
+      <!-- Loading State -->
+      <div class="loading-container" *ngIf="loading">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Loading services...</p>
+      </div>
+
+      <!-- Services Grid -->
+      <div class="services-grid" *ngIf="!loading">
+        <div 
+          *ngFor="let service of getFilteredServices(); trackBy: trackByServiceId" 
+          class="service-card"
+          [class.assigned]="isServiceAssigned(service.serviceId)"
+          [class.assigning]="isAssigning(service.serviceId)"
+          [class.removing]="isRemoving(service.serviceId)">
+          
+          <!-- Service Image -->
+          <div class="service-image">
+            <img 
+              [src]="service.imageUrl || '/assets/images/default-service.jpg'" 
+              [alt]="service.name"
+              onerror="this.src='/assets/images/default-service.jpg'">
+          </div>
+
+          <!-- Service Info -->
+          <div class="service-info">
+            <h3>{{ service.name }}</h3>
+            <p class="category">{{ service.category?.name }}</p>
+            <p class="duration">{{ formatDuration(service.duration) }}</p>
+            <p class="price">{{ formatPrice(service.price) }}</p>
+            
+            <div class="service-description" *ngIf="service.description">
+              <p>{{ service.description }}</p>
+            </div>
+          </div>
+
+          <!-- Assignment Status -->
+          <div class="assignment-status">
+            <ion-badge 
+              [color]="isServiceAssigned(service.serviceId) ? 'success' : 'medium'"
+              class="status-badge">
+              {{ isServiceAssigned(service.serviceId) ? 'Assigned' : 'Available' }}
+            </ion-badge>
+          </div>
+
+          <!-- Action Button -->
+          <div class="service-actions">
+            <ion-button 
+              *ngIf="!isServiceAssigned(service.serviceId)"
+              fill="solid"
+              color="primary"
+              size="small"
+              [disabled]="isAssigning(service.serviceId)"
+              (click)="assignService(service)">
+              <ion-spinner *ngIf="isAssigning(service.serviceId)" name="crescent"></ion-spinner>
+              <ion-icon *ngIf="!isAssigning(service.serviceId)" name="add" slot="start"></ion-icon>
+              <span *ngIf="!isAssigning(service.serviceId)">Assign</span>
+            </ion-button>
+            
+            <ion-button 
+              *ngIf="isServiceAssigned(service.serviceId)"
+              fill="outline"
+              color="danger"
+              size="small"
+              [disabled]="isRemoving(service.serviceId)"
+              (click)="removeService(service)">
+              <ion-spinner *ngIf="isRemoving(service.serviceId)" name="crescent"></ion-spinner>
+              <ion-icon *ngIf="!isRemoving(service.serviceId)" name="remove" slot="start"></ion-icon>
+              <span *ngIf="!isRemoving(service.serviceId)">Remove</span>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="!loading && getFilteredServices().length === 0">
+        <ion-icon name="flower-outline" class="empty-icon"></ion-icon>
+        <h3>No Services Found</h3>
+        <p *ngIf="searchQuery">Try adjusting your search terms.</p>
+        <p *ngIf="!searchQuery && filterMode === 'assigned'">No services are currently assigned to this staff member.</p>
+        <p *ngIf="!searchQuery && filterMode === 'available'">All available services have been assigned.</p>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions" *ngIf="!loading">
+      <h3 class="section-title">
+        <ion-icon name="flash-outline"></ion-icon>
+        Quick Actions
+      </h3>
+      
+      <div class="action-buttons">
+        <ion-button 
+          fill="outline" 
+          size="small"
+          [disabled]="isProcessing"
+          (click)="assignAllInCategory()">
+          <ion-icon name="layers-outline" slot="start"></ion-icon>
+          Assign All in Category
+        </ion-button>
+        
+        <ion-button 
+          fill="outline" 
+          size="small"
+          [disabled]="isProcessing || assignedServices.length === 0"
+          (click)="removeAllServices()">
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          Remove All Services
+        </ion-button>
+        
+        <ion-button 
+          fill="outline" 
+          size="small"
+          [disabled]="isProcessing"
+          (click)="copyFromAnotherStaff()">
+          <ion-icon name="copy-outline" slot="start"></ion-icon>
+          Copy from Another Staff
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Assignment Summary -->
+    <div class="assignment-summary">
+      <h3 class="section-title">
+        <ion-icon name="bar-chart-outline"></ion-icon>
+        Assignment Summary
+      </h3>
+      
+      <div class="summary-content">
+        <div class="summary-item">
+          <span class="label">Total Services Assigned:</span>
+          <span class="value">{{ assignedServices.length }}</span>
+        </div>
+        
+        <div class="summary-item">
+          <span class="label">Total Available Services:</span>
+          <span class="value">{{ allServices.length }}</span>
+        </div>
+        
+        <div class="summary-item">
+          <span class="label">Assignment Coverage:</span>
+          <span class="value">{{ getAssignmentPercentage() }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <ion-button 
+        fill="clear" 
+        color="medium"
+        [disabled]="isProcessing"
+        (click)="dismiss()">
+        Close
+      </ion-button>
+      
+      <ion-button 
+        color="primary"
+        [disabled]="isProcessing || !hasChanges"
+        (click)="saveChanges()">
+        <ion-spinner *ngIf="isProcessing" name="crescent"></ion-spinner>
+        <span *ngIf="!isProcessing">Save Changes</span>
+      </ion-button>
+    </div>
+  </div>
+</ion-content>
