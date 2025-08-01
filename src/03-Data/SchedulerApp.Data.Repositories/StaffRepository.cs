@@ -105,7 +105,7 @@ namespace WellnessSpa.Data.Repositories
                     AND (FirstName LIKE @SearchTerm 
                          OR LastName LIKE @SearchTerm 
                          OR Email LIKE @SearchTerm
-                         OR Position LIKE @SearchTerm)
+                         OR Title LIKE @SearchTerm)
                 ORDER BY FirstName, LastName";
 
             var searchPattern = $"%{searchTerm}%";
@@ -145,19 +145,38 @@ namespace WellnessSpa.Data.Repositories
         {
             using var connection = await _connectionFactory.CreateConnectionAsync();
             
-            var sql = @"
-                UPDATE StaffAvailability 
-                SET DayOfWeek = @DayOfWeek,
-                    StartTime = @StartTime,
-                    EndTime = @EndTime,
-                    IsAvailable = @IsAvailable,
-                    Notes = @Notes,
-                    ModifiedOn = @ModifiedOn,
-                    ModifiedBy = @ModifiedBy
-                WHERE StaffAvailabilityId = @StaffAvailabilityId AND TenantId = @TenantId";
+            // Check if record exists by StaffId, DayOfWeek, and TenantId
+            var existingRecord = await connection.QueryFirstOrDefaultAsync<StaffAvailability>(@"
+                SELECT * FROM StaffAvailability 
+                WHERE StaffId = @StaffId AND DayOfWeek = @DayOfWeek AND TenantId = @TenantId",
+                new { availability.StaffId, availability.DayOfWeek, availability.TenantId });
 
-            var rowsAffected = await connection.ExecuteAsync(sql, availability);
-            return rowsAffected > 0;
+            if (existingRecord != null)
+            {
+                // UPDATE existing record
+                var updateSql = @"
+                    UPDATE StaffAvailability 
+                    SET StartTime = @StartTime,
+                        EndTime = @EndTime,
+                        IsAvailable = @IsAvailable,
+                        Notes = @Notes,
+                        ModifiedOn = @ModifiedOn,
+                        ModifiedBy = @ModifiedBy
+                    WHERE StaffId = @StaffId AND DayOfWeek = @DayOfWeek AND TenantId = @TenantId";
+
+                var rowsAffected = await connection.ExecuteAsync(updateSql, availability);
+                return rowsAffected > 0;
+            }
+            else
+            {
+                // INSERT new record
+                var insertSql = @"
+                    INSERT INTO StaffAvailability (StaffId, TenantId, DayOfWeek, StartTime, EndTime, IsAvailable, Notes, CreatedOn, CreatedBy, ModifiedOn, ModifiedBy, Status)
+                    VALUES (@StaffId, @TenantId, @DayOfWeek, @StartTime, @EndTime, @IsAvailable, @Notes, @CreatedOn, @CreatedBy, @ModifiedOn, @ModifiedBy, @Status)";
+
+                var rowsAffected = await connection.ExecuteAsync(insertSql, availability);
+                return rowsAffected > 0;
+            }
         }
 
         public async Task<IEnumerable<Staff>> GetAvailableStaffAsync(int tenantId, DateTime date, TimeSpan startTime, TimeSpan endTime)
